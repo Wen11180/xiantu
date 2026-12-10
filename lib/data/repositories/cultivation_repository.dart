@@ -51,6 +51,11 @@ abstract class CultivationRepository {
   Future<void> savePracticeSession(ActivePracticeSession session);
   Future<void> clearPracticeSession();
 
+  /// Conditionally clears the persisted practice session ONLY if its stored
+  /// `sessionEventId` matches [expectedSessionEventId]. Prevents stale async
+  /// settlement cleanup from accidentally deleting a newly started session.
+  Future<bool> clearPracticeSessionIfMatches(String expectedSessionEventId);
+
   Future<AppSettings> loadSettings();
   Future<void> saveSettings(AppSettings settings);
 }
@@ -63,6 +68,7 @@ class InMemoryCultivationRepository implements CultivationRepository {
     ActivePracticeSession? initialSession,
     AppSettings? initialSettings,
     this.failOnSave = false,
+    this.failOnCultivatorSave = false,
     this.simulatedLoadStatus = StateLoadStatus.loaded,
     this.saveDelay = Duration.zero,
   })  : _state = initialState ?? CultivatorState.initial(),
@@ -74,6 +80,7 @@ class InMemoryCultivationRepository implements CultivationRepository {
   AppSettings _settings;
 
   bool failOnSave;
+  bool failOnCultivatorSave;
   StateLoadStatus simulatedLoadStatus;
   Duration saveDelay;
   int saveCount = 0;
@@ -94,7 +101,7 @@ class InMemoryCultivationRepository implements CultivationRepository {
     if (saveDelay > Duration.zero) {
       await Future<void>.delayed(saveDelay);
     }
-    if (failOnSave) {
+    if (failOnSave || failOnCultivatorSave) {
       throw const StorageSaveException('模拟本地存储写入失败');
     }
     saveCount += 1;
@@ -121,6 +128,17 @@ class InMemoryCultivationRepository implements CultivationRepository {
   @override
   Future<void> clearPracticeSession() async {
     _session = const ActivePracticeSession.idle();
+  }
+
+  @override
+  Future<bool> clearPracticeSessionIfMatches(
+    String expectedSessionEventId,
+  ) async {
+    if (_session.sessionEventId != expectedSessionEventId) {
+      return false;
+    }
+    _session = const ActivePracticeSession.idle();
+    return true;
   }
 
   @override

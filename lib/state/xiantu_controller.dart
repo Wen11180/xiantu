@@ -39,12 +39,14 @@ class XiantuController extends ChangeNotifier {
   String? _lastFeedbackMessage;
   MovementEvent? _lastSimulatedEvent;
 
-  // Data reliability & recovery telemetry
+  // Data reliability, recovery & transactional settlement state
   StateLoadStatus _loadStatus = StateLoadStatus.fresh;
   String? _storageWarning;
   String? _persistenceError;
   String? _rawCorruptPayload;
   bool _hasUnsavedState = false;
+  String? _pendingSettlementSessionEventId;
+  MovementEvent? _pendingSettlementEvent;
 
   // Serialized async write queue preventing concurrent save races
   Future<void> _saveQueue = Future<void>.value();
@@ -65,6 +67,9 @@ class XiantuController extends ChangeNotifier {
   String? get persistenceError => _persistenceError;
   String? get rawCorruptPayload => _rawCorruptPayload;
   bool get hasUnsavedState => _hasUnsavedState;
+  String? get pendingSettlementSessionEventId =>
+      _pendingSettlementSessionEventId;
+  MovementEvent? get pendingSettlementEvent => _pendingSettlementEvent;
   bool get isCorruptedStorageBlocked =>
       _loadStatus == StateLoadStatus.corruptedRequiresAttention;
 
@@ -79,8 +84,6 @@ class XiantuController extends ChangeNotifier {
   int get todaySteps => _state.stepsForDate(todayDateKey);
 
   /// Real normalized cultivation resonance [0.0, 1.0] passed into SceneComposer.
-  /// - Mortal: 0..100 maps linearly to 0.0..1.0.
-  /// - Qi Refining: starts at 0.55 resonance and deepens smoothly toward 1.0.
   double get cultivationProgress {
     if (_state.realmId == RealmId.mortal) {
       return (_state.cultivation / 100.0).clamp(0.0, 1.0);
@@ -90,7 +93,8 @@ class XiantuController extends ChangeNotifier {
   }
 
   /// Loads persisted state, active practice session, and settings on startup.
-  /// Recovers interrupted practice sessions in paused mode without phantom time gains.
+  /// Recovers interrupted or unsettled practice sessions in paused mode without
+  /// phantom time gains, and cleans up already-settled stale sessions safely.
   Future<void> initialize() async {
     final StateLoadResult loadResult = await _repository.loadCultivatorState();
     _loadStatus = loadResult.status;
@@ -99,16 +103,15 @@ class XiantuController extends ChangeNotifier {
     _rawCorruptPayload = loadResult.rawCorruptPayload;
     _settings = await _repository.loadSettings();
 
-    // Recover any interrupted active practice session in paused state so user
-    // never loses steps and can settle idempotently with original eventId.
     if (!isCorruptedStorageBlocked) {
       final ActivePracticeSession savedSession =
           await _repository.loadPracticeSession();
       if (savedSession.isActive) {
         final String? eventId = savedSession.sessionEventId;
         if (eventId != null && _state.processedEventIds.contains(eventId)) {
-          // Already settled before crash; clear stale session file cleanly.
-          await _repository.clearPracticeSession();
+          // Cultivation was already persisted before crash; clean stale session
+          // conditionally so we never delete a newer session.
+          await _repository.clearPracticeSessionIfMatches(eventId);
           _practiceSession = const ActivePracticeSession.idle();
         } else {
           _practiceSession = savedSession.copyWith(
@@ -138,11 +141,14 @@ class XiantuController extends ChangeNotifier {
   /// Explicitly resets corrupted storage ONLY after user confirmation.
   Future<void> acknowledgeCorruptStorageAndReset() async {
     await _repository.clearCultivatorState();
+    await _repository.clearPracticeSession();
     _loadStatus = StateLoadStatus.fresh;
     _storageWarning = null;
     _persistenceError = null;
     _rawCorruptPayload = null;
     _hasUnsavedState = false;
+    _pendingSettlementSessionEventId = null;
+    _pendingSettlementEvent = null;
     _state = CultivatorState.initial();
     _practiceSession = const ActivePracticeSession.idle();
     await _persistCultivatorState(_state);
@@ -150,8 +156,22 @@ class XiantuController extends ChangeNotifier {
   }
 
   /// Retries persisting the latest in-memory state after a transient save failure.
+  /// Only after cultivation persistence succeeds will any pending settlement
+  /// practice session be conditionally cleared by its exact [sessionEventId].
   Future<bool> retrySave() async {
-    return _persistCultivatorState(_state);
+    final bool saved = await _persistCultivatorState(_state);
+    if (saved && _pendingSettlementSessionEventId != null) {
+      final String settledId = _pendingSettlementSessionEventId!;
+      await _clearPracticeSessionIfMatchesQueued(settledId);
+      _pendingSettlementSessionEventId = null;
+      _pendingSettlementEvent = null;
+      if (_practiceSession.sessionEventId == settledId) {
+        _practiceSession = const ActivePracticeSession.idle();
+      }
+      _lastFeedbackMessage = '修为存档已重试保存成功，待结算修炼会话已安全归档。';
+      notifyListeners();
+    }
+    return saved;
   }
 
   /// Waits for all queued async saves to finish (useful in tests & shutdown).
@@ -161,7 +181,6 @@ class XiantuController extends ChangeNotifier {
     final Completer<bool> completer = Completer<bool>();
     _saveQueue = _saveQueue.then((_) async {
       if (isCorruptedStorageBlocked) {
-        // Never overwrite corrupted storage until user explicitly decides.
         completer.complete(false);
         return;
       }
@@ -170,8 +189,9 @@ class XiantuController extends ChangeNotifier {
         _persistenceError = null;
         _hasUnsavedState = false;
         completer.complete(true);
+        notifyListeners();
       } catch (e) {
-        _persistenceError = '存档保存失败，请点击重试（$e）';
+        _persistenceError = '存档保存失败，已保留待结算记录，请点击重试（$e）';
         _hasUnsavedState = true;
         completer.complete(false);
         notifyListeners();
@@ -180,8 +200,8 @@ class XiantuController extends ChangeNotifier {
     return completer.future;
   }
 
-  Future<void> _persistPracticeSession(ActivePracticeSession session) {
-    final Completer<void> completer = Completer<void>();
+  Future<bool> _persistPracticeSession(ActivePracticeSession session) {
+    final Completer<bool> completer = Completer<bool>();
     _saveQueue = _saveQueue.then((_) async {
       try {
         if (session.isActive) {
@@ -189,11 +209,29 @@ class XiantuController extends ChangeNotifier {
         } else {
           await _repository.clearPracticeSession();
         }
+        completer.complete(true);
       } catch (e) {
         _persistenceError = '修炼会话暂存失败：$e';
+        completer.complete(false);
         notifyListeners();
-      } finally {
-        completer.complete();
+      }
+    });
+    return completer.future;
+  }
+
+  Future<bool> _clearPracticeSessionIfMatchesQueued(
+    String expectedSessionEventId,
+  ) {
+    final Completer<bool> completer = Completer<bool>();
+    _saveQueue = _saveQueue.then((_) async {
+      try {
+        final bool cleared = await _repository
+            .clearPracticeSessionIfMatches(expectedSessionEventId);
+        completer.complete(cleared);
+      } catch (e) {
+        _persistenceError = '修炼会话清理失败：$e';
+        completer.complete(false);
+        notifyListeners();
       }
     });
     return completer.future;
@@ -229,15 +267,15 @@ class XiantuController extends ChangeNotifier {
   }
 
   /// Applies a simulated passive walking event.
-  /// Blocked while an active practice session is open to prevent double counting.
+  /// Blocked while an active or pending-settlement practice session is open.
   Future<CultivationApplyResult?> recordSimulatedWalking({
     required int steps,
     String? customEventId,
     DateTime? timestampOverride,
   }) async {
     if (isCorruptedStorageBlocked) return null;
-    if (_practiceSession.isActive) {
-      _lastFeedbackMessage = '主动修炼进行中，日常步数暂不重复计入。';
+    if (_practiceSession.isActive || _pendingSettlementSessionEventId != null) {
+      _lastFeedbackMessage = '主动修炼进行中或待结算，日常步数暂不重复计入。';
       notifyListeners();
       return null;
     }
@@ -260,7 +298,8 @@ class XiantuController extends ChangeNotifier {
     return applyMovementEvent(last);
   }
 
-  Future<CultivationApplyResult> applyMovementEvent(MovementEvent event) async {
+  Future<({CultivationApplyResult result, bool persisted})>
+      _applyAndPersistMovementEvent(MovementEvent event) async {
     final CultivationApplyResult result =
         CultivationEngine.applyEvent(_state, event);
 
@@ -286,14 +325,24 @@ class XiantuController extends ChangeNotifier {
     }
 
     notifyListeners();
-    await _persistCultivatorState(_state);
-    return result;
+    final bool persisted = await _persistCultivatorState(_state);
+    return (result: result, persisted: persisted);
+  }
+
+  Future<CultivationApplyResult> applyMovementEvent(MovementEvent event) async {
+    final ({CultivationApplyResult result, bool persisted}) outcome =
+        await _applyAndPersistMovementEvent(event);
+    return outcome.result;
   }
 
   // --- Active Practice Session (修炼) ---
 
   Future<void> startPracticeSession() async {
-    if (isCorruptedStorageBlocked || _practiceSession.isActive) return;
+    if (isCorruptedStorageBlocked ||
+        _practiceSession.isActive ||
+        _pendingSettlementSessionEventId != null) {
+      return;
+    }
     final DateTime now = _clock();
     _practiceSession = ActivePracticeSession(
       status: PracticeSessionStatus.running,
@@ -344,31 +393,80 @@ class XiantuController extends ChangeNotifier {
     await _persistPracticeSession(_practiceSession);
   }
 
-  /// Finishes the active practice session and settles its accumulated steps
-  /// idempotently via [sessionEventId], then clears the persisted session.
+  /// Transactional active-practice settlement (M1.2):
+  /// 1. Transitions the session to `settling` while KEEPING it persisted with
+  ///    its exact `sessionEventId` and `accumulatedSteps`.
+  /// 2. Applies and persists cultivation state.
+  /// 3. ONLY IF cultivation persistence succeeds does it conditionally clear the
+  ///    persisted practice session by matching `sessionEventId` (so stale
+  ///    cleanups can never delete a newer session).
+  /// 4. If cultivation persistence fails, keeps the pending session & event
+  ///    intact for `retrySave()` or crash-restart idempotent recovery.
   Future<CultivationApplyResult?> finishPracticeSession() async {
     if (!_practiceSession.isActive) return null;
-    _practiceTimer?.cancel();
-    final ActivePracticeSession completed = _practiceSession;
-    _practiceSession = const ActivePracticeSession.idle();
-    notifyListeners();
-
-    if (completed.accumulatedSteps <= 0) {
-      await _persistPracticeSession(const ActivePracticeSession.idle());
-      _lastFeedbackMessage = '本次修炼未产生有效步数，修为保持不变。';
-      notifyListeners();
+    if (_practiceSession.isSettling) {
+      // Already awaiting save retry; route through idempotent retrySave.
+      await retrySave();
       return null;
     }
+
+    _practiceTimer?.cancel();
+    final ActivePracticeSession completed = _practiceSession;
+    final String? sessionId = completed.sessionEventId;
+
+    if (completed.accumulatedSteps <= 0) {
+      _practiceSession = const ActivePracticeSession.idle();
+      _lastFeedbackMessage = '本次修炼未产生有效步数，修为保持不变。';
+      notifyListeners();
+      if (sessionId != null) {
+        await _clearPracticeSessionIfMatchesQueued(sessionId);
+      } else {
+        await _persistPracticeSession(const ActivePracticeSession.idle());
+      }
+      return null;
+    }
+
+    // Mark session as settling in memory (do NOT delete persisted session yet).
+    final ActivePracticeSession settlingSession = completed.copyWith(
+      status: PracticeSessionStatus.settling,
+      lastUpdatedAt: _clock(),
+    );
+    _practiceSession = settlingSession;
+    _pendingSettlementSessionEventId = sessionId;
 
     final MovementEvent event = _movementSource.createActivePracticeEvent(
       steps: completed.accumulatedSteps,
       durationSeconds: completed.elapsedSeconds,
       timestamp: _clock(),
-      customEventId: completed.sessionEventId,
+      customEventId: sessionId,
     );
-    final CultivationApplyResult result = await applyMovementEvent(event);
-    await _persistPracticeSession(const ActivePracticeSession.idle());
-    return result;
+    _pendingSettlementEvent = event;
+    notifyListeners();
+
+    final ({CultivationApplyResult result, bool persisted}) outcome =
+        await _applyAndPersistMovementEvent(event);
+
+    if (outcome.persisted) {
+      if (sessionId != null) {
+        await _clearPracticeSessionIfMatchesQueued(sessionId);
+      }
+      if (_pendingSettlementSessionEventId == sessionId) {
+        _pendingSettlementSessionEventId = null;
+        _pendingSettlementEvent = null;
+      }
+      if (_practiceSession.sessionEventId == sessionId) {
+        _practiceSession = const ActivePracticeSession.idle();
+      }
+      notifyListeners();
+    } else {
+      // Save failed: DO NOT clear persisted session! Keep `settling` session &
+      // pending event intact for `retrySave()` or cold-start idempotent recovery.
+      _lastFeedbackMessage =
+          '修为保存失败，已完整保留本次修炼会话（${completed.accumulatedSteps} 步）与事件编号，请点击重试保存。';
+      notifyListeners();
+    }
+
+    return outcome.result;
   }
 
   void _startTimer() {
@@ -379,7 +477,6 @@ class XiantuController extends ChangeNotifier {
         elapsedSeconds: _practiceSession.elapsedSeconds + 1,
         lastUpdatedAt: _clock(),
       );
-      // Periodically persist elapsed duration every 5 seconds to survive crash.
       if (_practiceSession.elapsedSeconds % 5 == 0) {
         _persistPracticeSession(_practiceSession);
       }
@@ -460,6 +557,8 @@ class XiantuController extends ChangeNotifier {
   Future<void> resetDemoProgress({bool keepOnboarding = true}) async {
     _practiceTimer?.cancel();
     _practiceSession = const ActivePracticeSession.idle();
+    _pendingSettlementSessionEventId = null;
+    _pendingSettlementEvent = null;
     _activeBreakthroughOverlayRealm = null;
     _isReplayingBreakthrough = false;
     _lastSimulatedEvent = null;

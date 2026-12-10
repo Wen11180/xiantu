@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/assets/art_asset_registry.dart';
-import '../../core/assets/art_asset_slot.dart';
 import '../../core/theme/xiantu_colors.dart';
 import '../../core/theme/xiantu_typography.dart';
 import '../../core/theme/xiantu_widgets.dart';
@@ -10,18 +9,15 @@ import '../../rendering/layers/dantian_aura_layer.dart';
 import '../../rendering/layers/mist_layer.dart';
 import '../../rendering/layers/qi_particle_layer.dart';
 import '../../rendering/media/ambient_audio_service.dart';
+import '../../rendering/media/breakthrough_video_player.dart';
 
 /// 8-second Mortal -> Qi Refining breakthrough ceremony per docs/ART_BIBLE.md:
-/// 0–2s: Thin mist gathers
-/// 2–4s: Pale-gold ink-dots converge
-/// 4–6s: Dantian subtle glow
-/// 6–8s: Ink-wash transition into bamboo forest + programmatic realm stamp.
-///
-/// M1.1 enhancements:
-/// - App lifecycle pause/resume via [WidgetsBindingObserver]
-/// - Formal video readiness check via [AmbientAudioCoordinator] with clean
-///   static/ink-wash fallback when `reducedMotion` is enabled or asset is pending
-/// - Respects `audioMuted`, `allowDevDraftPreview`, and `showDevAssetLabels`
+/// - Plays real MP4 video via [BreakthroughVideoSurface] (`video_player`) when
+///   `breakthrough_qi` is approved (or draft in non-release preview) and
+///   `reducedMotion == false`. NEVER passes video to `Image.asset`.
+/// - Falls back seamlessly to calm ink-wash / static ceremony when
+///   `reducedMotion == true` or `breakthrough_qi` is pending.
+/// - Always skippable; pauses on app background via [WidgetsBindingObserver].
 class BreakthroughOverlay extends StatefulWidget {
   const BreakthroughOverlay({
     super.key,
@@ -34,6 +30,7 @@ class BreakthroughOverlay extends StatefulWidget {
     required this.allowDevDraftPreview,
     required this.showDevAssetLabels,
     required this.onComplete,
+    this.videoControllerFactory,
   });
 
   final RealmId targetRealm;
@@ -45,6 +42,7 @@ class BreakthroughOverlay extends StatefulWidget {
   final bool allowDevDraftPreview;
   final bool showDevAssetLabels;
   final VoidCallback onComplete;
+  final BreakthroughVideoControllerFactory? videoControllerFactory;
 
   @override
   State<BreakthroughOverlay> createState() => _BreakthroughOverlayState();
@@ -111,8 +109,6 @@ class _BreakthroughOverlayState extends State<BreakthroughOverlay>
   @override
   Widget build(BuildContext context) {
     final RealmDefinition realm = RealmCatalog.byId(widget.targetRealm);
-    final bool hasApprovedVideo =
-        widget.audioCoordinator.hasApprovedBreakthroughVideo;
 
     return Material(
       color: XiantuColors.deepInk.withValues(alpha: 0.94),
@@ -132,52 +128,61 @@ class _BreakthroughOverlayState extends State<BreakthroughOverlay>
           return Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              // Ink-wash transition backdrop (also serves as calm static fallback)
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[
-                      Color.lerp(
-                        XiantuColors.deepInk,
-                        XiantuColors.mineralBlue,
-                        revealOpacity * 0.45,
-                      )!,
-                      Color.lerp(
-                        XiantuColors.pineInk,
-                        XiantuColors.mountainGreen,
-                        revealOpacity * 0.35,
-                      )!,
-                      XiantuColors.deepInk,
+              // Real MP4 video surface (only when approved/dev-draft & !reducedMotion),
+              // falling back seamlessly to calm ink-wash + mist + qi convergence.
+              BreakthroughVideoSurface(
+                assetRegistry: widget.assetRegistry,
+                reducedMotion: widget.reducedMotion,
+                audioMuted: widget.audioMuted,
+                allowDevDraftPreview: widget.allowDevDraftPreview,
+                controllerFactory: widget.videoControllerFactory,
+                fallbackBuilder: (BuildContext context) {
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: <Color>[
+                              Color.lerp(
+                                XiantuColors.deepInk,
+                                XiantuColors.mineralBlue,
+                                revealOpacity * 0.45,
+                              )!,
+                              Color.lerp(
+                                XiantuColors.pineInk,
+                                XiantuColors.mountainGreen,
+                                revealOpacity * 0.35,
+                              )!,
+                              XiantuColors.deepInk,
+                            ],
+                          ),
+                        ),
+                      ),
+                      MistLayer(
+                        progress: t,
+                        reducedMotion: widget.reducedMotion,
+                        opacity: 0.36,
+                      ),
+                      QiParticleLayer(
+                        progress: t,
+                        intensity: qiIntensity,
+                        reducedMotion: widget.reducedMotion,
+                        convergeToCenter: t < 0.75,
+                      ),
+                      if (dantianGlow > 0)
+                        DantianAuraLayer(
+                          progress: t,
+                          cultivationProgress: dantianGlow,
+                          reducedMotion: widget.reducedMotion,
+                          isQiRealm: true,
+                        ),
                     ],
-                  ),
-                ),
+                  );
+                },
               ),
-
-              // 0-2s Thin mist
-              MistLayer(
-                progress: t,
-                reducedMotion: widget.reducedMotion,
-                opacity: 0.36,
-              ),
-
-              // 2-4s Pale gold convergence
-              QiParticleLayer(
-                progress: t,
-                intensity: qiIntensity,
-                reducedMotion: widget.reducedMotion,
-                convergeToCenter: t < 0.75,
-              ),
-
-              // 4-6s Dantian subtle glow (no harsh flashing)
-              if (dantianGlow > 0)
-                DantianAuraLayer(
-                  progress: t,
-                  cultivationProgress: dantianGlow,
-                  reducedMotion: widget.reducedMotion,
-                  isQiRealm: true,
-                                  ),
 
               SafeArea(
                 child: Padding(
@@ -221,16 +226,6 @@ class _BreakthroughOverlayState extends State<BreakthroughOverlay>
                           ),
                         ],
                       ),
-                      if (hasApprovedVideo || widget.showDevAssetLabels) ...<Widget>[
-                        const SizedBox(height: 8),
-                        ArtAssetSlot(
-                          assetId: 'breakthrough_qi',
-                          registry: widget.assetRegistry,
-                          kind: ArtSlotKind.breakthroughMedia,
-                          allowDevDraftPreview: widget.allowDevDraftPreview,
-                          showDevAssetLabels: widget.showDevAssetLabels,
-                        ),
-                      ],
                       const Spacer(),
                       AnimatedOpacity(
                         opacity: widget.reducedMotion

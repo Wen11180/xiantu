@@ -4,11 +4,13 @@ enum PracticeSessionStatus {
   idle,
   running,
   paused,
+  settling,
 }
 
 /// Persistent active practice session state.
-/// Persisted across app restarts so an abnormal exit never loses accumulated
-/// steps and always settles idempotently using the exact [sessionEventId].
+/// Persisted across app restarts so an abnormal exit or cultivation save failure
+/// never loses accumulated steps and always settles idempotently using the exact
+/// [sessionEventId].
 @immutable
 class ActivePracticeSession {
   const ActivePracticeSession({
@@ -41,6 +43,7 @@ class ActivePracticeSession {
   bool get isActive => status != PracticeSessionStatus.idle;
   bool get isRunning => status == PracticeSessionStatus.running;
   bool get isPaused => status == PracticeSessionStatus.paused;
+  bool get isSettling => status == PracticeSessionStatus.settling;
 
   ActivePracticeSession copyWith({
     PracticeSessionStatus? status,

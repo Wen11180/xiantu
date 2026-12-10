@@ -1,9 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xiantu/core/assets/art_asset_manifest.dart';
 import 'package:xiantu/core/assets/art_asset_registry.dart';
+import 'package:xiantu/core/assets/asset_release_verifier.dart';
 
 class _FakeAssetBundle extends CachingAssetBundle {
   _FakeAssetBundle(this.files);
@@ -21,8 +24,9 @@ class _FakeAssetBundle extends CachingAssetBundle {
 }
 
 void main() {
-  group('ArtAssetRegistry & approval gate (M1.1)', () {
-    final Uint8List validBytes = Uint8List.fromList(<int>[137, 80, 78, 71, 1, 2, 3, 4]);
+  group('ArtAssetRegistry & runtime approval gate (M1.1/M1.2)', () {
+    final Uint8List validBytes =
+        Uint8List.fromList(<int>[137, 80, 78, 71, 1, 2, 3, 4]);
     final String validSha = sha256.convert(validBytes).toString();
     final String wrongSha = '0' * 64;
 
@@ -33,7 +37,8 @@ void main() {
       });
     }
 
-    test('approves only fully valid assets (status+file+license+sha256)', () async {
+    test('approves only fully valid assets (status+file+license+sha256)',
+        () async {
       final String manifestJson = buildManifestJson(<Map<String, dynamic>>[
         <String, dynamic>{
           'id': 'valid_approved',
@@ -92,7 +97,8 @@ void main() {
       ]);
 
       final _FakeAssetBundle bundle = _FakeAssetBundle(<String, Uint8List>{
-        ArtAssetRegistry.manifestBundlePath: Uint8List.fromList(utf8.encode(manifestJson)),
+        ArtAssetRegistry.manifestBundlePath:
+            Uint8List.fromList(utf8.encode(manifestJson)),
         'assets/mortal/background.webp': validBytes,
         'assets/qi/background.webp': validBytes,
         'assets/characters/male_mortal.png': validBytes,
@@ -142,7 +148,8 @@ void main() {
       );
     });
 
-    test('draft preview works ONLY in non-release builds and never in release builds',
+    test(
+        'draft preview works ONLY in non-release builds and never in release builds',
         () async {
       final String manifestJson = buildManifestJson(<Map<String, dynamic>>[
         <String, dynamic>{
@@ -156,7 +163,8 @@ void main() {
       ]);
 
       final _FakeAssetBundle bundle = _FakeAssetBundle(<String, Uint8List>{
-        ArtAssetRegistry.manifestBundlePath: Uint8List.fromList(utf8.encode(manifestJson)),
+        ArtAssetRegistry.manifestBundlePath:
+            Uint8List.fromList(utf8.encode(manifestJson)),
         'assets/mortal/draft_bg.webp': validBytes,
       });
 
@@ -173,7 +181,6 @@ void main() {
         ResolvedAssetMode.devDraftPreview,
       );
 
-      // Release build MUST strictly refuse draft preview even if flag is true.
       final ArtAssetRegistry releaseRegistry =
           await ArtAssetRegistry.loadFromBundle(
         bundle: bundle,
@@ -184,6 +191,154 @@ void main() {
         ResolvedAssetMode.placeholder,
       );
       expect(releaseRegistry.isProductionReady('draft_scene'), isFalse);
+    });
+  });
+
+  group('AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2)',
+      () {
+    late Directory tempDir;
+
+    setUp(() {
+      tempDir = Directory.systemTemp.createTempSync('xiantu_asset_gate_');
+    });
+
+    tearDown(() {
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    const String basePubspec = '''
+name: xiantu
+flutter:
+  assets:
+    - assets/manifest.json
+''';
+
+    List<Map<String, dynamic>> buildAll12Pending() {
+      return <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'mortal_scene', 'type': 'scene', 'path': 'mortal/background.webp', 'status': 'pending'},
+        <String, dynamic>{'id': 'qi_scene', 'type': 'scene', 'path': 'qi/background.webp', 'status': 'pending'},
+        <String, dynamic>{'id': 'male_mortal', 'type': 'character', 'path': 'characters/male_mortal.png', 'status': 'pending'},
+        <String, dynamic>{'id': 'female_mortal', 'type': 'character', 'path': 'characters/female_mortal.png', 'status': 'pending'},
+        <String, dynamic>{'id': 'male_qi', 'type': 'character', 'path': 'characters/male_qi.png', 'status': 'pending'},
+        <String, dynamic>{'id': 'female_qi', 'type': 'character', 'path': 'characters/female_qi.png', 'status': 'pending'},
+        <String, dynamic>{'id': 'meridian_base', 'type': 'character', 'path': 'practice/meridian.png', 'status': 'pending'},
+        <String, dynamic>{'id': 'mist', 'type': 'overlay', 'path': 'shared/mist.png', 'status': 'pending'},
+        <String, dynamic>{'id': 'mortal_foreground', 'type': 'overlay', 'path': 'mortal/foreground.png', 'status': 'pending'},
+        <String, dynamic>{'id': 'qi_foreground', 'type': 'overlay', 'path': 'qi/foreground.png', 'status': 'pending'},
+        <String, dynamic>{'id': 'breakthrough_qi', 'type': 'video', 'path': 'breakthrough/qi.mp4', 'status': 'pending'},
+        <String, dynamic>{'id': 'ambient_audio', 'type': 'audio', 'path': 'shared/ambient.mp3', 'status': 'pending'},
+      ];
+    }
+
+    test('empty manifest cannot bypass dev or release gate', () {
+      final AssetGateVerificationResult res = AssetReleaseVerifier.verifyContents(
+        manifestJson: jsonEncode(<String, dynamic>{'assets': <dynamic>[]}),
+        pubspecYaml: basePubspec,
+        projectRoot: tempDir,
+        strictRelease: true,
+      );
+      expect(res.passed, isFalse);
+      expect(res.isReleaseReady, isFalse);
+      expect(
+        res.errors.any((String e) => e.contains('empty')),
+        isTrue,
+      );
+    });
+
+    test('detects missing required ID, wrong type, and duplicate path', () {
+      final List<Map<String, dynamic>> entries = buildAll12Pending();
+      // 1. Delete required id `mortal_scene`
+      entries.removeWhere((Map<String, dynamic> e) => e['id'] == 'mortal_scene');
+      // 2. Corrupt type of `breakthrough_qi` from video -> scene
+      entries.firstWhere((Map<String, dynamic> e) => e['id'] == 'breakthrough_qi')['type'] = 'scene';
+      // 3. Duplicate path between `male_qi` and `female_qi`
+      entries.firstWhere((Map<String, dynamic> e) => e['id'] == 'female_qi')['path'] = 'characters/male_qi.png';
+
+      final AssetGateVerificationResult res = AssetReleaseVerifier.verifyContents(
+        manifestJson: jsonEncode(<String, dynamic>{'assets': entries}),
+        pubspecYaml: basePubspec,
+        projectRoot: tempDir,
+        strictRelease: false,
+      );
+
+      expect(res.passed, isFalse);
+      expect(res.errors.any((String e) => e.contains('Missing required M1 asset id "mortal_scene"')), isTrue);
+      expect(res.errors.any((String e) => e.contains('[breakthrough_qi] Type mismatch')), isTrue);
+      expect(res.errors.any((String e) => e.contains('Duplicate asset path')), isTrue);
+    });
+
+    test('detects 0-byte invalid file, SHA256 mismatch, and structured YAML bundling', () {
+      final List<Map<String, dynamic>> entries = buildAll12Pending();
+      final File emptyFile = File('${tempDir.path}/assets/mortal/background.webp')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(<int>[]);
+      expect(emptyFile.lengthSync(), 0);
+
+      final List<int> realBytes = <int>[1, 2, 3, 4, 5];
+      File('${tempDir.path}/assets/qi/background.webp')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(realBytes);
+
+      entries.firstWhere((Map<String, dynamic> e) => e['id'] == 'mortal_scene')
+        ..['status'] = 'approved'
+        ..['license'] = 'Internal'
+        ..['sha256'] = sha256.convert(<int>[]).toString();
+
+      entries.firstWhere((Map<String, dynamic> e) => e['id'] == 'qi_scene')
+        ..['status'] = 'approved'
+        ..['license'] = 'Internal'
+        ..['sha256'] = 'f' * 64; // Wrong hash
+
+      const String pubspecWithMortalDir = '''
+name: xiantu
+flutter:
+  assets:
+    - assets/manifest.json
+    - assets/mortal/
+''';
+
+      final AssetGateVerificationResult res = AssetReleaseVerifier.verifyContents(
+        manifestJson: jsonEncode(<String, dynamic>{'assets': entries}),
+        pubspecYaml: pubspecWithMortalDir,
+        projectRoot: tempDir,
+        strictRelease: false,
+      );
+
+      expect(res.passed, isFalse);
+      // mortal_scene is covered by directory prefix `assets/mortal/`, so only empty-file error triggers:
+      expect(res.errors.any((String e) => e.contains('empty (0 bytes)')), isTrue);
+      expect(
+        res.errors.any((String e) => e.contains('[mortal_scene]') && e.contains('pubspec.yaml')),
+        isFalse,
+      );
+      // qi_scene fails both SHA256 mismatch and missing YAML registration:
+      expect(res.errors.any((String e) => e.contains('[qi_scene] SHA256 mismatch')), isTrue);
+      expect(
+        res.errors.any((String e) => e.contains('[qi_scene]') && e.contains('pubspec.yaml')),
+        isTrue,
+      );
+    });
+
+    test('current project manifest passes DEV_CI but strictly FAILS --release gate while pending', () {
+      final AssetGateVerificationResult devRes =
+          AssetReleaseVerifier.verifyDirectory(
+        Directory.current,
+        strictRelease: false,
+      );
+      expect(devRes.passed, isTrue);
+      expect(devRes.isReleaseReady, isFalse);
+      expect(devRes.statusCounts['pending'], 12);
+
+      final AssetGateVerificationResult releaseRes =
+          AssetReleaseVerifier.verifyDirectory(
+        Directory.current,
+        strictRelease: true,
+      );
+      expect(releaseRes.passed, isFalse);
+      expect(releaseRes.isReleaseReady, isFalse);
+      expect(releaseRes.errors.length, 12);
     });
   });
 }

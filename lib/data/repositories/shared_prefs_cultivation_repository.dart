@@ -175,6 +175,18 @@ class SharedPrefsCultivationRepository implements CultivationRepository {
   }
 
   @override
+  Future<bool> clearPracticeSessionIfMatches(
+    String expectedSessionEventId,
+  ) async {
+    final ActivePracticeSession current = await loadPracticeSession();
+    if (current.sessionEventId != expectedSessionEventId) {
+      return false;
+    }
+    await _prefs.remove(practiceSessionKey);
+    return true;
+  }
+
+  @override
   Future<AppSettings> loadSettings() async {
     final String? raw = _prefs.getString(settingsStorageKey);
     if (raw == null || raw.isEmpty) {

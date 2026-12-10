@@ -43,7 +43,20 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _audioCoordinator = AmbientAudioCoordinator(
       assetRegistry: widget.controller.assetRegistry,
-    )..setMuted(widget.controller.settings.audioMuted);
+    );
+    _syncAudioCoordinator();
+  }
+
+  void _syncAudioCoordinator() {
+    final XiantuController ctrl = widget.controller;
+    final bool hasModalOverlay = ctrl.activeBreakthroughOverlayRealm != null ||
+        ctrl.isCorruptedStorageBlocked;
+    final bool ambientVisible = (_currentTab == 0 || _currentTab == 1) && !hasModalOverlay;
+    _audioCoordinator.setAllowDevDraftPreview(
+      ctrl.settings.effectiveDevDraftPreview,
+    );
+    _audioCoordinator.setPageVisible(ambientVisible);
+    _audioCoordinator.setMuted(ctrl.settings.audioMuted);
   }
 
   @override
@@ -61,7 +74,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final XiantuController ctrl = widget.controller;
-    _audioCoordinator.setMuted(ctrl.settings.audioMuted);
+    _syncAudioCoordinator();
     final RealmId? overlayRealm = ctrl.activeBreakthroughOverlayRealm;
     final bool hasModalOverlay =
         overlayRealm != null || ctrl.isCorruptedStorageBlocked;

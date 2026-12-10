@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/xiantu_colors.dart';
 import '../theme/xiantu_typography.dart';
+import 'art_asset_manifest.dart';
 import 'art_asset_registry.dart';
 
 enum ArtSlotKind {
@@ -51,7 +52,13 @@ class ArtAssetSlot extends StatelessWidget {
       allowDevDraftPreview: allowDevDraftPreview,
     );
 
-    if (resolved.shouldRenderAssetFile && resolved.entry != null) {
+    final bool isImageAsset = resolved.entry != null &&
+        (resolved.entry!.type == ArtAssetType.scene ||
+            resolved.entry!.type == ArtAssetType.character ||
+            resolved.entry!.type == ArtAssetType.overlay);
+
+    // Strictly prohibit passing video/audio assets to Image.asset.
+    if (resolved.shouldRenderAssetFile && isImageAsset) {
       final Widget image = Image.asset(
         resolved.entry!.bundlePath,
         fit: fit,

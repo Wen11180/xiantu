@@ -12,55 +12,72 @@ import 'package:xiantu/data/sources/simulated_movement_source.dart';
 import 'package:xiantu/domain/models/cultivator.dart';
 import 'package:xiantu/state/xiantu_controller.dart';
 
-Future<void> _loadRealFonts() async {
+/// Locked deterministic rendering parameters for reproducible Skia goldens.
+/// Must match `.github/workflows/ci.yml` (ubuntu-24.04, Flutter 3.50.2,
+/// `fonts-noto-cjk` installed).
+const Size kGoldenPhysicalSize = Size(780, 1688);
+const double kGoldenDevicePixelRatio = 2.0;
+final DateTime kGoldenDeterministicClock = DateTime(2026, 6, 1, 8, 0);
+
+const String kPinnedSerifCjkFont =
+    '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc';
+const String kPinnedSansCjkFont =
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc';
+
+Future<void> _loadPinnedFontsStrict() async {
   final String flutterRoot = Platform.environment['FLUTTER_ROOT'] ??
       '${Platform.environment['HOME']}/flutter';
   final String fontDir = '$flutterRoot/bin/cache/artifacts/material_fonts';
 
-  Future<void> loadFontFamily(String family, List<String> paths) async {
+  Future<void> loadRequiredFontFamily(
+    String family,
+    List<String> requiredPaths,
+  ) async {
     final FontLoader loader = FontLoader(family);
-    bool anyAdded = false;
-    for (final String p in paths) {
+    for (final String p in requiredPaths) {
       final File f = File(p);
-      if (f.existsSync()) {
-        loader.addFont(
-          Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())),
+      if (!f.existsSync()) {
+        throw StateError(
+          'Missing required golden test font for "$family": $p. '
+          'Install `fonts-noto-cjk` and pin Flutter SDK 3.50.2 before running golden tests.',
         );
-        anyAdded = true;
       }
+      loader.addFont(
+        Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())),
+      );
     }
-    if (anyAdded) {
-      await loader.load();
-    }
+    await loader.load();
   }
 
-  await loadFontFamily('Roboto', <String>[
+  await loadRequiredFontFamily('Roboto', <String>[
     '$fontDir/Roboto-Regular.ttf',
     '$fontDir/Roboto-Medium.ttf',
     '$fontDir/Roboto-Bold.ttf',
   ]);
-  await loadFontFamily('MaterialIcons', <String>[
+  await loadRequiredFontFamily('MaterialIcons', <String>[
     '$fontDir/MaterialIcons-Regular.otf',
   ]);
-
-  const String serifPath = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc';
-  const String sansPath = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc';
-
-  await loadFontFamily('Songti SC', <String>[serifPath, sansPath]);
-  await loadFontFamily('Noto Serif CJK SC', <String>[serifPath, sansPath]);
-  await loadFontFamily('PingFang SC', <String>[sansPath]);
-  await loadFontFamily('Noto Sans CJK SC', <String>[sansPath]);
+  await loadRequiredFontFamily('Songti SC', <String>[
+    kPinnedSerifCjkFont,
+    kPinnedSansCjkFont,
+  ]);
+  await loadRequiredFontFamily('Noto Serif CJK SC', <String>[
+    kPinnedSerifCjkFont,
+    kPinnedSansCjkFont,
+  ]);
+  await loadRequiredFontFamily('PingFang SC', <String>[kPinnedSansCjkFont]);
+  await loadRequiredFontFamily('Noto Sans CJK SC', <String>[kPinnedSansCjkFont]);
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Capture M1.1 remediated runtime screenshots via Flutter Skia',
+  testWidgets('Capture M1.2 deterministic runtime screenshots via Flutter Skia',
       (WidgetTester tester) async {
-    await _loadRealFonts();
+    await _loadPinnedFontsStrict();
 
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
+    tester.view.physicalSize = kGoldenPhysicalSize;
+    tester.view.devicePixelRatio = kGoldenDevicePixelRatio;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
@@ -75,7 +92,7 @@ void main() {
       assetRegistry: ArtAssetRegistry(
         ArtAssetManifest.fromJsonString(manifestRaw),
       ),
-      clock: () => DateTime(2026, 6, 1, 8, 0),
+      clock: () => kGoldenDeterministicClock,
     );
     await controller.initialize();
     addTearDown(controller.dispose);

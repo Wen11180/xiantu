@@ -9,29 +9,49 @@ on:
 jobs:
   verify:
     name: Asset Gate, Analyze, Test & Web Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
+      - name: Install pinned Noto CJK fonts for deterministic Skia golden rendering
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          test -f /usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc
+          test -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+
+      - name: Setup pinned Flutter SDK (3.50.2)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.2'
           channel: stable
           cache: true
+
+      - name: Verify Flutter & Dart versions
+        run: flutter --version
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Verify AI art asset manifest and bundling gate
+      - name: Verify AI art asset manifest and structured pubspec bundling (Dev CI mode)
         run: dart run tool/verify_assets.dart
 
       - name: Run static analysis
         run: flutter analyze --no-fatal-infos
 
-      - name: Run unit, persistence, rendering and widget tests
+      - name: Run unit, transactional, media, asset gate, rendering, widget & golden tests
         run: flutter test --reporter expanded
+
+      - name: Upload golden failure screenshots and diff artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-test-failures
+          path: test/failures/**
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Build web release bundle (verification target)
         run: flutter build web --release

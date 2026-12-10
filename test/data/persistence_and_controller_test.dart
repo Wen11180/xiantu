@@ -8,11 +8,12 @@ import 'package:xiantu/data/repositories/cultivation_repository.dart';
 import 'package:xiantu/data/repositories/shared_prefs_cultivation_repository.dart';
 import 'package:xiantu/data/sources/simulated_movement_source.dart';
 import 'package:xiantu/domain/models/cultivator.dart';
+import 'package:xiantu/domain/models/practice_session.dart';
 import 'package:xiantu/domain/models/realm.dart';
 import 'package:xiantu/state/xiantu_controller.dart';
 
 void main() {
-  group('Persistence, crash recovery, backup, migration & concurrency (M1.1)',
+  group('Persistence, crash recovery, backup, migration & transactions (M1.2)',
       () {
     setUp(() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -80,17 +81,15 @@ void main() {
       );
       await firstRun.initialize();
 
-      firstRun.startPracticeSession();
+      await firstRun.startPracticeSession();
       final String? originalSessionEventId =
           firstRun.practiceSession.sessionEventId;
       expect(originalSessionEventId, isNotNull);
 
-      firstRun.addSimulatedPracticeSteps(600);
+      await firstRun.addSimulatedPracticeSteps(600);
       await firstRun.flushPendingSaves();
-      // Simulate sudden process kill (dispose WITHOUT calling finishPracticeSession).
       firstRun.dispose();
 
-      // Cold restart: session must recover in paused state with exact steps & eventId.
       final XiantuController recovered = XiantuController(
         repository: SharedPrefsCultivationRepository(prefs),
         movementSource: SimulatedMovementSource(),
@@ -103,7 +102,6 @@ void main() {
       expect(recovered.practiceSession.accumulatedSteps, 600);
       expect(recovered.practiceSession.sessionEventId, originalSessionEventId);
 
-      // Finish recovered session -> 600 active steps * 0.05 * 2 = 60 cultivation.
       final settlement = await recovered.finishPracticeSession();
       expect(settlement, isNotNull);
       expect(settlement!.applied, isTrue);
@@ -114,7 +112,6 @@ void main() {
       );
       expect(recovered.practiceSession.isActive, isFalse);
 
-      // Duplicate settlement attempt with same eventId must be rejected idempotently.
       final dup = await recovered.recordSimulatedWalking(
         steps: 600,
         customEventId: originalSessionEventId,
@@ -124,13 +121,147 @@ void main() {
       recovered.dispose();
     });
 
+    test(
+        'M1.2 transaction fault injection: cultivation save failure keeps practice session persisted until retrySave succeeds',
+        () async {
+      final InMemoryCultivationRepository repo =
+          InMemoryCultivationRepository();
+      final XiantuController ctrl = XiantuController(
+        repository: repo,
+        movementSource: SimulatedMovementSource(),
+        assetRegistry: ArtAssetRegistry(ArtAssetManifest.empty()),
+      );
+      await ctrl.initialize();
+
+      await ctrl.startPracticeSession();
+      final String sessionId = ctrl.practiceSession.sessionEventId!;
+      await ctrl.addSimulatedPracticeSteps(500);
+
+      // Inject failure ONLY on cultivator state persistence during finishPracticeSession.
+      repo.failOnCultivatorSave = true;
+      await ctrl.finishPracticeSession();
+      await ctrl.flushPendingSaves();
+
+      // CRITICAL: persisted session MUST STILL EXIST in storage with exact eventId & steps!
+      final ActivePracticeSession stillPersisted =
+          await repo.loadPracticeSession();
+      expect(stillPersisted.isActive, isTrue);
+      expect(stillPersisted.sessionEventId, sessionId);
+      expect(stillPersisted.accumulatedSteps, 500);
+      expect(ctrl.practiceSession.isSettling, isTrue);
+      expect(ctrl.pendingSettlementSessionEventId, sessionId);
+      expect(ctrl.hasUnsavedState, isTrue);
+
+      // Clearing fault and calling retrySave persists cultivation AND then clears session.
+      repo.failOnCultivatorSave = false;
+      final bool retried = await ctrl.retrySave();
+      expect(retried, isTrue);
+      expect(ctrl.hasUnsavedState, isFalse);
+      expect(ctrl.pendingSettlementSessionEventId, isNull);
+      expect(ctrl.practiceSession.isActive, isFalse);
+
+      final ActivePracticeSession afterRetry = await repo.loadPracticeSession();
+      expect(afterRetry.isActive, isFalse);
+      final StateLoadResult savedState = await repo.loadCultivatorState();
+      expect(savedState.state.cultivation, 50.0);
+      expect(savedState.state.processedEventIds, contains(sessionId));
+      ctrl.dispose();
+    });
+
+    test(
+        'M1.2 transaction fault injection: save failure -> forced kill -> cold start recovers & settles idempotently',
+        () async {
+      final InMemoryCultivationRepository repo =
+          InMemoryCultivationRepository();
+      final XiantuController crashedCtrl = XiantuController(
+        repository: repo,
+        movementSource: SimulatedMovementSource(),
+        assetRegistry: ArtAssetRegistry(ArtAssetManifest.empty()),
+      );
+      await crashedCtrl.initialize();
+
+      await crashedCtrl.startPracticeSession();
+      final String sessionId = crashedCtrl.practiceSession.sessionEventId!;
+      await crashedCtrl.addSimulatedPracticeSteps(800);
+
+      // Fail cultivation save, then immediately force-kill (dispose) without retrySave.
+      repo.failOnCultivatorSave = true;
+      await crashedCtrl.finishPracticeSession();
+      await crashedCtrl.flushPendingSaves();
+      crashedCtrl.dispose();
+
+      // Storage recovers; cold-start a brand-new controller against the same repository.
+      repo.failOnCultivatorSave = false;
+      final XiantuController coldStart = XiantuController(
+        repository: repo,
+        movementSource: SimulatedMovementSource(),
+        assetRegistry: ArtAssetRegistry(ArtAssetManifest.empty()),
+      );
+      await coldStart.initialize();
+
+      // Cultivation was not saved before crash, so session MUST recover with 800 steps & same eventId.
+      expect(coldStart.state.cultivation, 0.0);
+      expect(coldStart.practiceSession.isPaused, isTrue);
+      expect(coldStart.practiceSession.recoveredFromCrash, isTrue);
+      expect(coldStart.practiceSession.accumulatedSteps, 800);
+      expect(coldStart.practiceSession.sessionEventId, sessionId);
+
+      // Settle recovered session -> 800 active steps * 0.05 * 2 = 80 cultivation.
+      final res = await coldStart.finishPracticeSession();
+      expect(res?.applied, isTrue);
+      expect(coldStart.state.cultivation, 80.0);
+      expect((await repo.loadPracticeSession()).isActive, isFalse);
+
+      // Attempting duplicate settlement with the same sessionId must be rejected.
+      final dup = await coldStart.recordSimulatedWalking(
+        steps: 800,
+        customEventId: sessionId,
+      );
+      expect(dup?.wasDuplicate, isTrue);
+      expect(coldStart.state.cultivation, 80.0);
+      coldStart.dispose();
+    });
+
+    test(
+        'M1.2 stale session cleanup cannot delete a newly started session with a different eventId',
+        () async {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final SharedPrefsCultivationRepository repo =
+          SharedPrefsCultivationRepository(prefs);
+
+      final ActivePracticeSession newSession = ActivePracticeSession(
+        status: PracticeSessionStatus.running,
+        elapsedSeconds: 12,
+        accumulatedSteps: 250,
+        sessionEventId: 'sim_practice_NEW_SESSION',
+        startedAt: DateTime(2026, 6, 1, 9, 0),
+        lastUpdatedAt: DateTime(2026, 6, 1, 9, 0, 12),
+      );
+      await repo.savePracticeSession(newSession);
+
+      // Stale cleanup for an older session ID must return false and leave newSession intact.
+      final bool deletedOld =
+          await repo.clearPracticeSessionIfMatches('sim_practice_OLD_SESSION');
+      expect(deletedOld, isFalse);
+
+      final ActivePracticeSession loaded = await repo.loadPracticeSession();
+      expect(loaded.isActive, isTrue);
+      expect(loaded.sessionEventId, 'sim_practice_NEW_SESSION');
+      expect(loaded.accumulatedSteps, 250);
+
+      // Matching session ID cleans up properly.
+      final bool deletedNew =
+          await repo.clearPracticeSessionIfMatches('sim_practice_NEW_SESSION');
+      expect(deletedNew, isTrue);
+      expect((await repo.loadPracticeSession()).isActive, isFalse);
+    });
+
     test('corrupted primary archive automatically recovers from rolling backup',
         () async {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final SharedPrefsCultivationRepository repo =
           SharedPrefsCultivationRepository(prefs);
 
-      // Save twice so backup slot holds a valid verified snapshot.
       final XiantuController ctrl = XiantuController(
         repository: repo,
         movementSource: SimulatedMovementSource(),
@@ -142,7 +273,6 @@ void main() {
       await ctrl.flushPendingSaves();
       ctrl.dispose();
 
-      // Corrupt primary key while leaving backup intact.
       await prefs.setString(
         SharedPrefsCultivationRepository.primaryStateKeyV2,
         '{"version":2,"sha256":"deadbeef","payload":"corrupted"}',
@@ -158,7 +288,6 @@ void main() {
       expect(restarted.loadStatus, StateLoadStatus.recoveredFromBackup);
       expect(restarted.isCorruptedStorageBlocked, isFalse);
       expect(restarted.storageWarning, isNotNull);
-      // Backup holds state right before the final write (50 cultivation from e1).
       expect(restarted.state.cultivation, 50.0);
       restarted.dispose();
     });
@@ -187,13 +316,11 @@ void main() {
       expect(ctrl.loadStatus, StateLoadStatus.corruptedRequiresAttention);
       expect(ctrl.isCorruptedStorageBlocked, isTrue);
       expect(ctrl.rawCorruptPayload, badPrimary);
-      // Raw primary key must NOT have been overwritten silently!
       expect(
         prefs.getString(SharedPrefsCultivationRepository.primaryStateKeyV2),
         badPrimary,
       );
 
-      // Only after explicit user confirmation does reset clear and recreate storage.
       await ctrl.acknowledgeCorruptStorageAndReset();
       await ctrl.flushPendingSaves();
       expect(ctrl.isCorruptedStorageBlocked, isFalse);
@@ -208,7 +335,10 @@ void main() {
         daoName: '古风旧友',
         gender: CultivatorGender.female,
         hasCompletedOnboarding: true,
-      ).copyWith(cultivationScaled: 75 * kCultivationPrecisionScale, totalSteps: 1500);
+      ).copyWith(
+        cultivationScaled: 75 * kCultivationPrecisionScale,
+        totalSteps: 1500,
+      );
 
       await prefs.setString(
         SharedPrefsCultivationRepository.legacyStateKeyV1,
@@ -247,7 +377,6 @@ void main() {
       );
       await ctrl.initialize();
 
-      // Fire 5 concurrent walking updates without awaiting between them.
       await Future.wait(<Future<dynamic>>[
         ctrl.recordSimulatedWalking(steps: 200, customEventId: 'c1'),
         ctrl.recordSimulatedWalking(steps: 200, customEventId: 'c2'),
@@ -257,14 +386,12 @@ void main() {
       ]);
       await ctrl.flushPendingSaves();
 
-      // 5 * 200 = 1000 steps = 50 cultivation, persisted in strict order.
       expect(ctrl.state.totalSteps, 1000);
       expect(ctrl.state.cultivation, 50.0);
       final StateLoadResult persisted = await repo.loadCultivatorState();
       expect(persisted.state.totalSteps, 1000);
       expect(persisted.state.cultivation, 50.0);
 
-      // Inject save failure and verify explicit error & retry recovery.
       repo.failOnSave = true;
       await ctrl.recordSimulatedWalking(steps: 400, customEventId: 'c6');
       await ctrl.flushPendingSaves();
@@ -292,18 +419,15 @@ void main() {
       );
       await ctrl.initialize();
 
-      // Day 1: 9000 steps -> enters Qi Refining & hits 8000-step attenuation.
       await ctrl.recordSimulatedWalking(steps: 9000, customEventId: 'day1_e1');
       expect(ctrl.todaySteps, 9000);
       final double endOfDay1Cultivation = ctrl.state.cultivation;
 
-      // Cross midnight to Day 2: todaySteps resets to 0, full 1.15x rate restored.
       fakeNow = DateTime(2026, 6, 2, 8, 30);
       expect(ctrl.todaySteps, 0);
 
       await ctrl.recordSimulatedWalking(steps: 1000, customEventId: 'day2_e1');
       expect(ctrl.todaySteps, 1000);
-      // Qi Refining 1000 full-rate passive steps = 50 * 1.15 = 57.5
       expect(ctrl.state.cultivation - endOfDay1Cultivation, closeTo(57.5, 1e-6));
       ctrl.dispose();
     });

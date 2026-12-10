@@ -1,16 +1,19 @@
 name: xiantu
-description: "仙途 Xiantu — 国风艺术品级沉浸式修仙运动应用 (M1.1 独立审查整改)"
+description: "仙途 Xiantu — 国风艺术品级沉浸式修仙运动应用 (M1.2 最终工程整改)"
 publish_to: 'none'
-version: 0.2.1+2
+version: 0.2.2+3
 
 environment:
   sdk: ^3.11.0
 
 dependencies:
+  audioplayers: ^6.1.0
   crypto: ^3.0.6
   flutter:
     sdk: flutter
   shared_preferences: ^2.5.6
+  video_player: ^2.9.2
+  yaml: ^3.1.2
 
 dev_dependencies:
   flutter_test:
@@ -21,5 +24,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/manifest.json
-    # Approved AI art assets are automatically verified against assets/manifest.json
-    # by `dart run tool/verify_assets.dart` before release.
+    # Approved AI art assets are verified against assets/manifest.json
+    # via `dart run tool/verify_assets.dart` (dev) and `--release` (release gate).
