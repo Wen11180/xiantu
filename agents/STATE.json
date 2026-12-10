@@ -108,7 +108,7 @@
     {
       "id": "CODEX-003",
       "owner": "Codex",
-      "status": "review_required",
+      "status": "accepted",
       "spec": "agents/tasks/CODEX-003.md",
       "authorization": "user approved 2026-12-10; realtime draft prototype integration only",
       "motion_sha": "04fec097551cc5f46aa818e73197ca0cadf99c81",
@@ -120,33 +120,50 @@
       "delivery_sha": "adeba9b7af3c4d7780a2d942a49a2d0dce575a3f",
       "report": "agents/reports/CODEX-003.md",
       "review": "agents/reviews/CODEX-003-review-01.md",
-      "followup": "agents/tasks/CODEX-003-R1.md",
-      "recommendation": "conditional development preview acceptance recommended after R1; owner sign-off pending; switching peak/device/license gates outstanding",
-      "r1_review": "agents/reviews/CODEX-003-R1-review-01.md"
+      "followup": "agents/tasks/DEVICE-001.md",
+      "recommendation": "owner approved within development preview scope",
+      "r1_review": "agents/reviews/CODEX-003-R1-review-01.md",
+      "acceptance_scope": "user approved 2026-12-10; conditional M1.4 joint development preview only",
+      "owner_approval": "agents/reviews/M1.4-owner-approval.md"
     },
     {
       "id": "CODEX-003-R1",
       "owner": "Codex",
-      "status": "review_required",
+      "status": "accepted",
       "spec": "agents/tasks/CODEX-003-R1.md",
       "report": "agents/reports/CODEX-003-R1.md",
       "review": "agents/reviews/CODEX-003-R1-review-01.md",
       "reported_implementation_sha": "b9254c02e7226298c0ac2b4e688d113751deb11d",
       "delivery_sha": "e6ffd7ce2b0b3af5538732b5353c68b55a463bc5",
-      "recommendation": "engineering remediation pass recommended; owner sign-off pending; no release approval",
-      "asset_status": "draft"
+      "recommendation": "owner approved within development preview scope",
+      "asset_status": "draft",
+      "acceptance_scope": "user approved 2026-12-10; engineering remediation only; no formal asset/release approval",
+      "owner_approval": "agents/reviews/M1.4-owner-approval.md",
+      "followup": "agents/tasks/DEVICE-001.md"
+    },
+    {
+      "id": "DEVICE-001",
+      "owner": "Codex",
+      "status": "assigned",
+      "spec": "agents/tasks/DEVICE-001.md",
+      "authorization": "user approved 2026-12-10; M1 mobile physical-device validation, performance convergence and actual ambient audio playback only",
+      "engineering_baseline": "b9254c02e7226298c0ac2b4e688d113751deb11d",
+      "art_baseline": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
+      "motion_sha": "04fec097551cc5f46aa818e73197ca0cadf99c81",
+      "asset_status": "draft/pending",
+      "scope": "M1 only; no main merge, release or M2; physical device gaps blocked/not_run"
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
   "approval": "user final sign-off",
-  "engineering_reviewed_sha": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
+  "engineering_reviewed_sha": "b9254c02e7226298c0ac2b4e688d113751deb11d",
   "preview_stage": "M1.4",
   "preview_authorization": {
     "date": "2026-12-10",
-    "scope": "M1.3 accepted; MOTION-001 conditional draft technical acceptance; M1.4 CODEX-003 realtime prototype integration authorized; no formal release, main merge or M2",
+    "scope": "M1.4 conditional joint development preview accepted; DEVICE-001 authorized for M1 device validation; no formal release, main merge or M2",
     "formal_release_approved": false,
     "asset_status": "draft",
-    "review": "agents/reviews/DOJO-001-review-01.md"
+    "review": "agents/reviews/M1.4-owner-approval.md"
   },
   "m1_3_acceptance": {
     "date": "2026-12-10",
@@ -158,7 +175,7 @@
   },
   "m1_4_authorization": {
     "date": "2026-12-10",
-    "status": "conditional_preview_recommended_pending_owner",
+    "status": "conditional_preview_accepted",
     "motion_sha": "04fec097551cc5f46aa818e73197ca0cadf99c81",
     "review": "agents/reviews/MOTION-001-review-01.md",
     "formal_release_approved": false,
@@ -173,6 +190,19 @@
       "switching peak and device performance",
       "actual player loop and human audition",
       "asset license approval"
-    ]
-  }
+    ],
+    "owner_approval": "agents/reviews/M1.4-owner-approval.md",
+    "followup": "agents/tasks/DEVICE-001.md",
+    "peak_risk": "temporarily retained for development preview only; formal 36MB budget unchanged"
+  },
+  "m1_4_acceptance": {
+    "date": "2026-12-10",
+    "status": "accepted",
+    "scope": "conditional joint development preview only",
+    "engineering_sha": "b9254c02e7226298c0ac2b4e688d113751deb11d",
+    "review": "agents/reviews/CODEX-003-R1-review-01.md",
+    "owner_approval": "agents/reviews/M1.4-owner-approval.md",
+    "formal_release_approved": false
+  },
+  "active_task": "DEVICE-001"
 }
