@@ -438,7 +438,8 @@ GitHub Actions Run [48550518028](https://github.com/Wen11180/xiantu/actions/runs
 | 分支 | `phase/m1-art-slice` |
 | 开工 HEAD | `7bf66cdd3d20283890f6f97938b6ddf181d9b546` |
 | 本次实现提交 | `af5ba1374fe058b7059f148f8ae464a8d5666d84` |
-| CI Run | `https://github.com/Wen11180/xiantu/actions/runs/48550518028`（Job `149165964598`，head `7ad26a7`） |
+| CI Run（最终提交 `064749f`） | `https://github.com/Wen11180/xiantu/actions/runs/48552616474` — **success** |
+| CI Run（实现提交 `7ad26a7` 链） | `https://github.com/Wen11180/xiantu/actions/runs/48550518028`（Job `149165964598`）— **success** |
 | CI 结果 | **success**，12/12 步骤通过：Dev 资产门禁、**正式 release 门禁负向断言 `exit=1` 且 18 项阻断**、静态分析、全量测试「+65 ~3: All tests passed!」、Web 编译验证 |
 | CI 耗时 | 创建 `2026-12-10T12:54:39Z`，完成 `12:56:40Z`（约 2 min） |
 
