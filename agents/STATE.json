@@ -108,14 +108,20 @@
     {
       "id": "CODEX-003",
       "owner": "Codex",
-      "status": "assigned",
+      "status": "changes_requested",
       "spec": "agents/tasks/CODEX-003.md",
       "authorization": "user approved 2026-12-10; realtime draft prototype integration only",
       "motion_sha": "04fec097551cc5f46aa818e73197ca0cadf99c81",
       "engineering_baseline": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
       "art_baseline": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
       "asset_status": "draft",
-      "scope": "M1.4 mortal dojo only; no main merge, release or M2"
+      "scope": "M1.4 mortal dojo only; no main merge, release or M2",
+      "reported_implementation_sha": "0013dcdd138c5bca258c77e780ce020e7de8fbd7",
+      "delivery_sha": "adeba9b7af3c4d7780a2d942a49a2d0dce575a3f",
+      "report": "agents/reports/CODEX-003.md",
+      "review": "agents/reviews/CODEX-003-review-01.md",
+      "followup": "agents/tasks/CODEX-003-R1.md",
+      "recommendation": "targeted remediation required before M1.4 preview owner sign-off"
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
@@ -139,7 +145,7 @@
   },
   "m1_4_authorization": {
     "date": "2026-12-10",
-    "status": "integration_authorized",
+    "status": "integration_review_changes_requested",
     "motion_sha": "04fec097551cc5f46aa818e73197ca0cadf99c81",
     "review": "agents/reviews/MOTION-001-review-01.md",
     "formal_release_approved": false,
@@ -147,6 +153,7 @@
       "robe and hair motion",
       "moon/window independent glow",
       "interaction SFX"
-    ]
+    ],
+    "integration_review": "agents/reviews/CODEX-003-review-01.md"
   }
 }
