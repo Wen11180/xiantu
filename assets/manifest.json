@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "CODEX-002-R1 dev preview integration: 5 core Mortal Dojo assets + 2 optional night-pair assets from art/dojo-001@c863d31a07482fd79f5c9ae0ccb22eec7669c752 are staged as unapproved draft (license: null, blocked by --release gate); remaining 7 canonical M1 assets stay pending.",
+  "note": "CODEX-003 dev preview integration: 7 Mortal Dojo art assets (art/dojo-001@c863d31a07482fd79f5c9ae0ccb22eec7669c752) + 4 optional MOTION-001 overlay/ambient-audio candidates (art/motion-001@04fec097551cc5f46aa818e73197ca0cadf99c81) are staged as unapproved draft (license: null, blocked by --release gate); all 12 canonical required M1 asset IDs remain unchanged and 7 canonical assets stay pending.",
   "assets": [
     {
       "id": "mortal_scene",
@@ -169,6 +169,54 @@
       "reference": null,
       "prompt": null,
       "sha256": null
+    },
+    {
+      "id": "mortal_water_shimmer",
+      "type": "overlay",
+      "path": "mortal/water_shimmer.png",
+      "status": "draft",
+      "source": "art/motion-001@04fec097551cc5f46aa818e73197ca0cadf99c81 (art/drafts/motion-001/overlays/water_shimmer.png, 384x640 RGBA, local procedural; optional draft candidate, not a new canonical required M1 ID)",
+      "license": null,
+      "model": "MOTION-001 procedural draft",
+      "reference": "art/drafts/motion-001/layer_spec.json",
+      "prompt": null,
+      "sha256": "4214ab9e5ffff13ef3113ce5895f07f403fe3a5fe9c5f0237f543752209d2258"
+    },
+    {
+      "id": "mortal_foliage_dapple",
+      "type": "overlay",
+      "path": "mortal/foliage_dapple.png",
+      "status": "draft",
+      "source": "art/motion-001@04fec097551cc5f46aa818e73197ca0cadf99c81 (art/drafts/motion-001/overlays/foliage_dapple.png, 512x472 RGBA, local procedural; optional draft candidate, not a new canonical required M1 ID)",
+      "license": null,
+      "model": "MOTION-001 procedural draft",
+      "reference": "art/drafts/motion-001/layer_spec.json",
+      "prompt": null,
+      "sha256": "e706b3a2e80776be1b4929ff40fc33b3dd3e012b1e8ec560200ad3f33b131753"
+    },
+    {
+      "id": "ambient_audio_mortal_dawn",
+      "type": "audio",
+      "path": "shared/ambient_mortal_dawn_loop.mp3",
+      "status": "draft",
+      "source": "art/motion-001@04fec097551cc5f46aa818e73197ca0cadf99c81 (art/drafts/motion-001/audio/ambient_mortal_dawn_loop.mp3, 60s MP3 160kbps 44.1kHz stereo, local procedural; optional dawn candidate, canonical ambient_audio stays pending)",
+      "license": null,
+      "model": "MOTION-001 procedural draft",
+      "reference": "art/drafts/motion-001/audio_spec.md",
+      "prompt": null,
+      "sha256": "4aa1a26c86433e06d7b84eea861c6149ea7829915de8d2884a5fb0ce38e94ba1"
+    },
+    {
+      "id": "ambient_audio_mortal_night",
+      "type": "audio",
+      "path": "shared/ambient_mortal_night_loop.mp3",
+      "status": "draft",
+      "source": "art/motion-001@04fec097551cc5f46aa818e73197ca0cadf99c81 (art/drafts/motion-001/audio/ambient_mortal_night_loop.mp3, 60s MP3 160kbps 44.1kHz stereo, local procedural; optional night candidate, canonical ambient_audio stays pending)",
+      "license": null,
+      "model": "MOTION-001 procedural draft",
+      "reference": "art/drafts/motion-001/audio_spec.md",
+      "prompt": null,
+      "sha256": "4332ecd03627b03bfd9a51f4de7ba35f1b0c95a2a82f667fddfe05802f9284e1"
     }
   ]
 }

@@ -137,6 +137,7 @@ class DojoPage extends StatelessWidget {
           settings: controller.settings,
           assetRegistry: controller.assetRegistry,
           isVisible: isVisible,
+          isActivePractice: controller.practiceSession.isActive,
         ),
 
         // Restrained safe-area HUD floating cleanly at top & bottom

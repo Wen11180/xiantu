@@ -11,9 +11,8 @@ import '../dojo_scene_anchors.dart';
 /// When [mistBundlePath] and [coveredSceneRect] are provided (active draft preview
 /// or approved `mist.png`), renders the actual seamlessly horizontally tiled
 /// mist texture (`tile_x: true`) aligned to [anchors] (`y = 550/2560`,
-/// `h = 810/2560`, `alpha_multiplier = 0.42`). When [colorFilter] is provided
-/// (e.g. dedicated night-pair mode where global night tint is disabled), tints
-/// the mist independently to match the moonlit sky.
+/// `h = 810/2560`). Supports independent multi-period active time ([activeSeconds]
+/// / [periodSeconds]: 42s dawn, 54s night) and cultivation-mapped alpha multiplier.
 class MistLayer extends StatelessWidget {
   const MistLayer({
     super.key,
@@ -25,9 +24,12 @@ class MistLayer extends StatelessWidget {
     this.anchors = DojoSceneAnchors.mortalDojoDraft,
     this.cultivationProgress = 0.0,
     this.colorFilter,
+    this.activeSeconds,
+    this.periodSeconds = 42.0,
+    this.alphaMultiplierOverride,
   });
 
-  /// Normalized animation phase [0.0, 1.0).
+  /// Normalized animation phase [0.0, 1.0) (used for procedural fallback).
   final double progress;
   final bool reducedMotion;
   final double opacity;
@@ -47,6 +49,13 @@ class MistLayer extends StatelessWidget {
   /// Optional independent color filter (used in dedicated night-pair mode so
   /// mist matches moonlit palette without tinting the baked night background).
   final ColorFilter? colorFilter;
+
+  /// Continuous accumulated active seconds for incommensurate 42s/54s drift.
+  final double? activeSeconds;
+  final double periodSeconds;
+
+  /// Optional exact cultivation-mapped mist alpha multiplier (`0.378..0.479`).
+  final double? alphaMultiplierOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -78,14 +87,21 @@ class MistLayer extends StatelessWidget {
   }) {
     final Rect bandRect = anchors.computeMistBandRect(sceneRect);
     final double tileWidth = bandRect.height; // 1024x1024 square seamless tile
-    final double phase = reducedMotion ? 0.0 : (progress % 1.0);
+    final double rawPhase = activeSeconds != null && periodSeconds > 0
+        ? (activeSeconds! / periodSeconds) % 1.0
+        : (progress % 1.0);
+    final double phase = reducedMotion ? 0.0 : rawPhase;
     final double shiftX = -phase * tileWidth;
     final int tileCount = (bandRect.width / tileWidth).ceil() + 2;
 
-    // Centered around anchors.mistAlphaMultiplier (0.42), gently scaling with cultivation.
-    final double effectiveAlpha = (anchors.mistAlphaMultiplier *
-            (0.90 + 0.24 * cultivationProgress.clamp(0.0, 1.0)))
-        .clamp(0.28, 0.56);
+    final double baseAlpha = alphaMultiplierOverride ??
+        (anchors.mistAlphaMultiplier *
+            (0.90 + 0.24 * cultivationProgress.clamp(0.0, 1.0)));
+    // Very low-amplitude alpha breathing when active; static in reducedMotion.
+    final double breathMod = reducedMotion || activeSeconds == null
+        ? 0.0
+        : 0.015 * math.sin((activeSeconds! / periodSeconds) * 2.0 * math.pi);
+    final double effectiveAlpha = (baseAlpha + breathMod).clamp(0.28, 0.56);
 
     Widget tiledStack = Stack(
       clipBehavior: Clip.hardEdge,

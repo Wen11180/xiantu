@@ -55,6 +55,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     _audioCoordinator.setAllowDevDraftPreview(
       ctrl.settings.effectiveDevDraftPreview,
     );
+    _audioCoordinator.setTimeOfDay(ctrl.settings.timeOfDay);
     _audioCoordinator.setPageVisible(ambientVisible);
     _audioCoordinator.setMuted(ctrl.settings.audioMuted);
   }

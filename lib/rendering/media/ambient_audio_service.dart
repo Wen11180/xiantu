@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/assets/art_asset_manifest.dart';
 import '../../core/assets/art_asset_registry.dart';
+import '../../core/settings/app_settings.dart';
 
 enum MediaPlaybackState {
   unavailablePendingAsset,
@@ -63,41 +64,89 @@ class AudioplayersBackend implements AmbientAudioBackend {
   Future<void> dispose() => _player.dispose();
 }
 
-/// Real ambient MP3 coordinator bound to [ArtAssetRegistry].
+/// Real ambient MP3 coordinator bound to [ArtAssetRegistry] (M1.2 / CODEX-003).
 ///
 /// Handles:
-/// - Actual MP3 looping playback via [AmbientAudioBackend] once `ambient_audio`
-///   passes the approval gate (or `draft` in non-release dev preview).
-/// - Mute toggle, app foreground/background lifecycle, page visibility pause,
-///   and clean resource disposal.
-/// - Safe silent fallback while `ambient_audio` is `pending` or on playback error.
+/// - Explicit dawn/night candidate mapping (`ambient_audio_mortal_dawn` for
+///   dawn/day/dusk, `ambient_audio_mortal_night` for night) in non-release dev
+///   preview, while preserving canonical `ambient_audio` for approved production.
+/// - Smooth fade-in/fade-out transitions per `MOTION-001/audio_spec.md`:
+///   - First play: 1200ms fade-in to [defaultVolume] (0.65); rebuild never restarts.
+///   - Mute: 250ms fade-out then pause; Unmute: 600ms fade-in.
+///   - Hidden / background: 300ms fade-out then pause; Resume: 600ms fade-in.
+///   - Dawn/Night switch: 800ms fade-out -> stop -> play next -> 800ms fade-in
+///     with generation-token cancellation so rapid switches never overlap tracks.
+/// - Safe silent fallback while pending/release-blocked or on playback error.
+/// - Completely independent from `reducedMotion` (reduced motion never forces mute).
 class AmbientAudioCoordinator extends ChangeNotifier {
   AmbientAudioCoordinator({
     required this.assetRegistry,
     AmbientAudioBackend? backend,
     this.defaultVolume = 0.65,
+    this.fadeStepInterval = const Duration(milliseconds: 50),
   }) : _backend = backend;
+
+  static const String canonicalAmbientAssetId = 'ambient_audio';
+  static const String dawnDraftAudioAssetId = 'ambient_audio_mortal_dawn';
+  static const String nightDraftAudioAssetId = 'ambient_audio_mortal_night';
+
+  static const Duration firstPlayFadeIn = Duration(milliseconds: 1200);
+  static const Duration muteFadeOut = Duration(milliseconds: 250);
+  static const Duration resumeFadeIn = Duration(milliseconds: 600);
+  static const Duration hideFadeOut = Duration(milliseconds: 300);
+  static const Duration switchHalfFade = Duration(milliseconds: 800);
 
   final ArtAssetRegistry assetRegistry;
   final double defaultVolume;
+  final Duration fadeStepInterval;
 
   AmbientAudioBackend? _backend;
   bool _isMuted = true;
   bool _isAppForeground = true;
   bool _isPageVisible = true;
   bool _allowDevDraftPreview = false;
-  bool _hasLoadedSource = false;
+  TimeOfDayMode _timeOfDay = TimeOfDayMode.dawn;
+  String? _loadedBundlePath;
+  double _currentVolume = 0.0;
+  int _transitionGeneration = 0;
   bool _isDisposed = false;
   String? _lastError;
-  MediaPlaybackState _playbackState = MediaPlaybackState.unavailablePendingAsset;
+  MediaPlaybackState _playbackState =
+      MediaPlaybackState.unavailablePendingAsset;
 
   bool get isMuted => _isMuted;
   bool get isAppForeground => _isAppForeground;
   bool get isPageVisible => _isPageVisible;
+  TimeOfDayMode get timeOfDay => _timeOfDay;
+  String? get activeBundlePath => _loadedBundlePath;
+  double get currentVolume => _currentVolume;
   String? get lastError => _lastError;
 
+  /// Explicit dawn/night candidate mapping:
+  /// - Production: canonical `ambient_audio` only when `approved` & verified.
+  /// - Non-release dev preview: `ambient_audio_mortal_night` for night,
+  ///   `ambient_audio_mortal_dawn` for dawn/day/dusk (with fallback to `ambient_audio`).
+  String get targetAmbientAssetId {
+    if (assetRegistry.isProductionReady(canonicalAmbientAssetId)) {
+      return canonicalAmbientAssetId;
+    }
+    if (_allowDevDraftPreview) {
+      final String candidateId = _timeOfDay == TimeOfDayMode.night
+          ? nightDraftAudioAssetId
+          : dawnDraftAudioAssetId;
+      final ResolvedArtAsset candidate = assetRegistry.resolve(
+        candidateId,
+        allowDevDraftPreview: true,
+      );
+      if (candidate.shouldRenderAssetFile) {
+        return candidateId;
+      }
+    }
+    return canonicalAmbientAssetId;
+  }
+
   ResolvedArtAsset get resolvedAmbientAudio => assetRegistry.resolve(
-        'ambient_audio',
+        targetAmbientAssetId,
         allowDevDraftPreview: _allowDevDraftPreview,
       );
 
@@ -111,7 +160,7 @@ class AmbientAudioCoordinator extends ChangeNotifier {
   }
 
   bool get hasApprovedAmbientAudio =>
-      assetRegistry.isProductionReady('ambient_audio');
+      assetRegistry.isProductionReady(canonicalAmbientAssetId);
 
   bool get hasApprovedBreakthroughVideo =>
       assetRegistry.isProductionReady('breakthrough_qi');
@@ -119,7 +168,8 @@ class AmbientAudioCoordinator extends ChangeNotifier {
   MediaPlaybackState get ambientPlaybackState => _playbackState;
 
   Future<void> setMuted(bool muted) async {
-    if (_isMuted == muted && _playbackState != MediaPlaybackState.unavailablePendingAsset) {
+    if (_isMuted == muted &&
+        _playbackState != MediaPlaybackState.unavailablePendingAsset) {
       return;
     }
     _isMuted = muted;
@@ -144,11 +194,51 @@ class AmbientAudioCoordinator extends ChangeNotifier {
     await syncPlayback();
   }
 
-  /// Synchronizes the real audio backend with approval gate, mute, lifecycle,
-  /// and visibility state.
+  Future<void> setTimeOfDay(TimeOfDayMode mode) async {
+    final bool oldIsNight = _timeOfDay == TimeOfDayMode.night;
+    final bool newIsNight = mode == TimeOfDayMode.night;
+    _timeOfDay = mode;
+    if (oldIsNight != newIsNight ||
+        _playbackState == MediaPlaybackState.unavailablePendingAsset) {
+      await syncPlayback();
+    }
+  }
+
+  Future<bool> _fadeVolume({
+    required AmbientAudioBackend player,
+    required double from,
+    required double to,
+    required Duration duration,
+    required int generation,
+  }) async {
+    if (_isDisposed || generation != _transitionGeneration) {
+      return false;
+    }
+    final int stepMs = fadeStepInterval.inMilliseconds;
+    final int steps = (stepMs <= 0 || duration.inMilliseconds <= 0)
+        ? 1
+        : (duration.inMilliseconds / stepMs).ceil().clamp(1, 24);
+    for (int i = 1; i <= steps; i++) {
+      if (_isDisposed || generation != _transitionGeneration) {
+        return false;
+      }
+      final double t = i / steps;
+      final double v = (from + (to - from) * t).clamp(0.0, 1.0);
+      await player.setVolume(v);
+      _currentVolume = v;
+      if (stepMs > 0 && i < steps) {
+        await Future<void>.delayed(fadeStepInterval);
+      }
+    }
+    return !_isDisposed && generation == _transitionGeneration;
+  }
+
+  /// Synchronizes the real audio backend with approval gate, dawn/night mapping,
+  /// mute, fade transitions, lifecycle, and visibility state.
   Future<void> syncPlayback() async {
     if (_isDisposed) return;
 
+    final int gen = ++_transitionGeneration;
     final ResolvedArtAsset resolved = resolvedAmbientAudio;
     final ArtAssetEntry? entry = resolved.entry;
     final bool playable = resolved.shouldRenderAssetFile &&
@@ -156,63 +246,165 @@ class AmbientAudioCoordinator extends ChangeNotifier {
         entry.type == ArtAssetType.audio;
 
     if (!playable) {
-      if (_hasLoadedSource && _backend != null) {
+      if (_loadedBundlePath != null && _backend != null) {
         try {
           await _backend!.stop();
         } catch (_) {}
-        _hasLoadedSource = false;
+        _loadedBundlePath = null;
+        _currentVolume = 0.0;
       }
-      _setState(MediaPlaybackState.unavailablePendingAsset);
+      if (gen == _transitionGeneration) {
+        _setState(MediaPlaybackState.unavailablePendingAsset);
+      }
       return;
     }
 
     if (_isMuted) {
       if (_backend != null) {
         try {
-          await _backend!.setVolume(0.0);
+          if (_loadedBundlePath != null && _currentVolume > 0.0) {
+            final bool ok = await _fadeVolume(
+              player: _backend!,
+              from: _currentVolume,
+              to: 0.0,
+              duration: muteFadeOut,
+              generation: gen,
+            );
+            if (!ok) return;
+          } else {
+            await _backend!.setVolume(0.0);
+            _currentVolume = 0.0;
+          }
           await _backend!.pause();
         } catch (_) {}
       }
-      _setState(MediaPlaybackState.muted);
+      if (gen == _transitionGeneration) {
+        _setState(MediaPlaybackState.muted);
+      }
       return;
     }
 
     if (!_isAppForeground) {
-      if (_backend != null && _hasLoadedSource) {
+      if (_backend != null && _loadedBundlePath != null) {
         try {
+          if (_currentVolume > 0.0) {
+            final bool ok = await _fadeVolume(
+              player: _backend!,
+              from: _currentVolume,
+              to: 0.0,
+              duration: hideFadeOut,
+              generation: gen,
+            );
+            if (!ok) return;
+          }
           await _backend!.pause();
         } catch (_) {}
       }
-      _setState(MediaPlaybackState.pausedByLifecycle);
+      if (gen == _transitionGeneration) {
+        _setState(MediaPlaybackState.pausedByLifecycle);
+      }
       return;
     }
 
     if (!_isPageVisible) {
-      if (_backend != null && _hasLoadedSource) {
+      if (_backend != null && _loadedBundlePath != null) {
         try {
+          if (_currentVolume > 0.0) {
+            final bool ok = await _fadeVolume(
+              player: _backend!,
+              from: _currentVolume,
+              to: 0.0,
+              duration: hideFadeOut,
+              generation: gen,
+            );
+            if (!ok) return;
+          }
           await _backend!.pause();
         } catch (_) {}
       }
-      _setState(MediaPlaybackState.pausedByVisibility);
+      if (gen == _transitionGeneration) {
+        _setState(MediaPlaybackState.pausedByVisibility);
+      }
       return;
     }
 
-    // Play real looping MP3 asset via backend.
+    // Play or smoothly switch real looping MP3 asset via backend.
     try {
       final AmbientAudioBackend player = _backend ??= AudioplayersBackend();
-      await player.setLooping(true);
-      await player.setVolume(defaultVolume);
-      if (!_hasLoadedSource) {
-        await player.playAsset(entry.bundlePath);
-        _hasLoadedSource = true;
-      } else {
-        await player.resume();
+      final String targetPath = entry.bundlePath;
+
+      if (_loadedBundlePath == targetPath &&
+          _playbackState == MediaPlaybackState.playing) {
+        // Already playing the exact target track; rebuilds must NEVER restart it.
+        return;
       }
+
+      if (_loadedBundlePath == null) {
+        // First play: 1200ms fade-in from 0.0 -> defaultVolume.
+        await player.setLooping(true);
+        await player.setVolume(0.0);
+        _currentVolume = 0.0;
+        await player.playAsset(targetPath);
+        _loadedBundlePath = targetPath;
+        final bool ok = await _fadeVolume(
+          player: player,
+          from: 0.0,
+          to: defaultVolume,
+          duration: firstPlayFadeIn,
+          generation: gen,
+        );
+        if (!ok) return;
+      } else if (_loadedBundlePath != targetPath) {
+        // Dawn <-> Night switch: 800ms fade-out -> stop -> play next -> 800ms fade-in.
+        if (_currentVolume > 0.0) {
+          final bool okOut = await _fadeVolume(
+            player: player,
+            from: _currentVolume,
+            to: 0.0,
+            duration: switchHalfFade,
+            generation: gen,
+          );
+          if (!okOut) return;
+        }
+        await player.stop();
+        await player.setLooping(true);
+        await player.setVolume(0.0);
+        _currentVolume = 0.0;
+        await player.playAsset(targetPath);
+        _loadedBundlePath = targetPath;
+        final bool okIn = await _fadeVolume(
+          player: player,
+          from: 0.0,
+          to: defaultVolume,
+          duration: switchHalfFade,
+          generation: gen,
+        );
+        if (!okIn) return;
+      } else {
+        // Resuming same track after mute/hide/background: 600ms fade-in.
+        await player.setLooping(true);
+        await player.setVolume(0.0);
+        _currentVolume = 0.0;
+        await player.resume();
+        final bool ok = await _fadeVolume(
+          player: player,
+          from: 0.0,
+          to: defaultVolume,
+          duration: resumeFadeIn,
+          generation: gen,
+        );
+        if (!ok) return;
+      }
+
       _lastError = null;
-      _setState(MediaPlaybackState.playing);
+      if (gen == _transitionGeneration) {
+        _setState(MediaPlaybackState.playing);
+      }
     } catch (e) {
       _lastError = e.toString();
-      _setState(MediaPlaybackState.errorFallback);
+      if (gen == _transitionGeneration) {
+        _setState(MediaPlaybackState.errorFallback);
+      }
     }
   }
 
@@ -227,6 +419,7 @@ class AmbientAudioCoordinator extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _transitionGeneration++;
     final AmbientAudioBackend? backend = _backend;
     _backend = null;
     if (backend != null) {

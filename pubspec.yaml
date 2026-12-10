@@ -1,7 +1,7 @@
 name: xiantu
-description: "仙途 Xiantu — 国风艺术品级沉浸式修仙运动应用 (CODEX-002-R1 凡人道场月夜与丹田锚点集成)"
+description: "仙途 Xiantu — 国风艺术品级沉浸式修仙运动应用 (CODEX-003 凡人道场实时动效与双环境音原型集成)"
 publish_to: 'none'
-version: 0.2.4+5
+version: 0.2.5+6
 
 environment:
   sdk: ^3.11.0
@@ -25,7 +25,7 @@ flutter:
   assets:
     - assets/manifest.json
     # CODEX-002-R1 conditional dev-preview draft assets (art/dojo-001@c863d31a07482fd79f5c9ae0ccb22eec7669c752).
-    # All 7 files remain `draft` with `license: null`; strictly blocked by `dart run tool/verify_assets.dart --release`
+    # All files remain `draft` with `license: null`; strictly blocked by `dart run tool/verify_assets.dart --release`
     # and never rendered in release builds (`kReleaseMode`).
     - assets/mortal/background.webp
     - assets/mortal/foreground.png
@@ -34,3 +34,10 @@ flutter:
     - assets/characters/male_mortal.png
     - assets/characters/female_mortal.png
     - assets/shared/mist.png
+    # CODEX-003 conditional dev-preview draft motion & ambient audio candidates
+    # (art/motion-001@04fec097551cc5f46aa818e73197ca0cadf99c81).
+    # All 4 files remain `draft` with `license: null`; blocked in release builds & --release gate.
+    - assets/mortal/water_shimmer.png
+    - assets/mortal/foliage_dapple.png
+    - assets/shared/ambient_mortal_dawn_loop.mp3
+    - assets/shared/ambient_mortal_night_loop.mp3

@@ -371,7 +371,7 @@ void main() {
       'DojoPage preserves simulated badge, reducedMotion, and audioMuted in R1 draft preview',
       (WidgetTester tester) async {
         final String manifestRaw = File('assets/manifest.json').readAsStringSync();
-        expect(ArtAssetManifest.fromJsonString(manifestRaw).assets.length, 14);
+        expect(ArtAssetManifest.fromJsonString(manifestRaw).assets.length, 18);
 
         final XiantuController controller =
             await _createTestController(registry: devRegistry);

@@ -34,6 +34,9 @@ class DojoSceneAnchors {
     this.mistAlphaMultiplier = 0.42,
     this.maleDantianAnchorNormalized = const Offset(0.5062222222222222, 0.6513125),
     this.femaleDantianAnchorNormalized = const Offset(0.5050555555555556, 0.6399375),
+    this.waterShimmerRectNormalized = const Rect.fromLTRB(0.0, 0.55, 0.36, 0.88),
+    this.foliageDappleRectNormalized = const Rect.fromLTRB(0.42, 0.28, 1.0, 0.58),
+    this.qiMoteBoundsNormalized = const Rect.fromLTRB(0.16, 0.32, 0.84, 0.80),
   });
 
   /// Default pinned DOJO-001-R1 (`c863d31a07482fd79f5c9ae0ccb22eec7669c752`) anchors.
@@ -79,6 +82,15 @@ class DojoSceneAnchors {
   /// Female Mortal Dojo back-view lower-Dantian anchor below belt (`[0.5050556, 0.6399375]`).
   /// Applies to Dojo back-view only; Practice page retains its separate front-view contract.
   final Offset femaleDantianAnchorNormalized;
+
+  /// Normalized `[left, top, right, bottom]` stream corridor for `water_shimmer.png`.
+  final Rect waterShimmerRectNormalized;
+
+  /// Normalized `[left, top, right, bottom]` pine/bamboo canopy region for `foliage_dapple.png`.
+  final Rect foliageDappleRectNormalized;
+
+  /// Normalized `[left, top, right, bottom]` qi mote safe bounds (never enters top HUD `ny < 0.18`).
+  final Rect qiMoteBoundsNormalized;
 
   /// Normalized top Y of the character texture so local ground (`1766/1920`) lands
   /// exactly on [characterGroundYNormalized]: `0.72 - 0.42 * (1766 / 1920) = 0.3336875`.
@@ -177,20 +189,51 @@ class DojoSceneAnchors {
   /// inside [coveredSceneRect], coupled to [breathScale] around the seated
   /// ground pivot `(0.50, 0.72)` so breathing motion, character silhouette,
   /// and aura stay locked together frame-by-frame.
+  Rect _mapNormalizedRect(Rect coveredSceneRect, Rect normalized) {
+    return Rect.fromLTRB(
+      coveredSceneRect.left + coveredSceneRect.width * normalized.left,
+      coveredSceneRect.top + coveredSceneRect.height * normalized.top,
+      coveredSceneRect.left + coveredSceneRect.width * normalized.right,
+      coveredSceneRect.top + coveredSceneRect.height * normalized.bottom,
+    );
+  }
+
+  /// Computes viewport-space rect for `water_shimmer.png` inside [coveredSceneRect].
+  Rect computeWaterShimmerRect(Rect coveredSceneRect) =>
+      _mapNormalizedRect(coveredSceneRect, waterShimmerRectNormalized);
+
+  /// Computes viewport-space rect for `foliage_dapple.png` inside [coveredSceneRect].
+  Rect computeFoliageDappleRect(Rect coveredSceneRect) =>
+      _mapNormalizedRect(coveredSceneRect, foliageDappleRectNormalized);
+
+  /// Computes viewport-space safe bounds for spiritual qi motes inside [coveredSceneRect].
+  Rect computeQiMoteBoundsRect(Rect coveredSceneRect) =>
+      _mapNormalizedRect(coveredSceneRect, qiMoteBoundsNormalized);
+
+  /// Maps the gender-specific lower-Dantian anchor into viewport coordinates
+  /// inside [coveredSceneRect], coupled to breathing scale (`breathScaleX` /
+  /// `breathScale`) around the seated ground pivot `(0.50, 0.72)`.
   Offset computeDantianCenter(
     Rect coveredSceneRect, {
     CultivatorGender gender = CultivatorGender.male,
     double breathScale = 1.0,
+    double? breathScaleX,
   }) {
     final Offset norm = dantianAnchorFor(gender);
     final Offset restPoint = Offset(
       coveredSceneRect.left + coveredSceneRect.width * norm.dx,
       coveredSceneRect.top + coveredSceneRect.height * norm.dy,
     );
-    if (breathScale == 1.0) {
+    final double sx = breathScaleX ?? breathScale;
+    final double sy = breathScale;
+    if (sx == 1.0 && sy == 1.0) {
       return restPoint;
     }
     final Offset pivot = computeCharacterGroundPivot(coveredSceneRect);
-    return pivot + (restPoint - pivot) * breathScale;
+    final Offset delta = restPoint - pivot;
+    return Offset(
+      pivot.dx + delta.dx * sx,
+      pivot.dy + delta.dy * sy,
+    );
   }
 }

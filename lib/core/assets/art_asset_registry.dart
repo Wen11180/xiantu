@@ -280,6 +280,14 @@ class ArtAssetRegistry {
         return '炼气前景 · 翠竹青石';
       case 'breakthrough_qi':
         return '凡人→炼气 突破过场视频';
+      case 'mortal_water_shimmer':
+        return '凡人道场 · 流水微光覆盖层（可选草稿）';
+      case 'mortal_foliage_dapple':
+        return '凡人道场 · 草木微光覆盖层（可选草稿）';
+      case 'ambient_audio_mortal_dawn':
+        return '凡人道场 · 清晨环境音循环（可选草稿）';
+      case 'ambient_audio_mortal_night':
+        return '凡人道场 · 月夜环境音循环（可选草稿）';
       case 'ambient_audio':
         return '道场环境白噪音与古琴余韵';
       default:
@@ -305,8 +313,14 @@ class ArtAssetRegistry {
         return '透明通道 PNG · 9:16 分层遮罩 · 与母图同纸质光源';
       case 'breakthrough_qi':
         return 'H.264 MP4 · 8秒固定镜头 · 无文字无爆炸 · 可跳过';
+      case 'mortal_water_shimmer':
+        return '384×640 透明 PNG · 共享单纹理双实例错相流水微光';
+      case 'mortal_foliage_dapple':
+        return '512×472 透明 PNG · 松冠与竹林微风斑驳微光';
+      case 'ambient_audio_mortal_dawn':
+      case 'ambient_audio_mortal_night':
       case 'ambient_audio':
-        return 'MP3/OGG · 循环无缝 · 支持静音';
+        return 'MP3 CBR 160kbps · 44.1kHz stereo · -18 LUFS · 循环无缝 · 支持静音';
       default:
         return '待补充规格';
     }

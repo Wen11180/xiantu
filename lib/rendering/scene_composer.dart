@@ -10,11 +10,13 @@ import '../core/theme/xiantu_typography.dart';
 import '../domain/models/cultivator.dart';
 import '../domain/models/realm.dart';
 import 'dojo_scene_anchors.dart';
+import 'layers/ambient_motion_overlays.dart';
 import 'layers/dantian_aura_layer.dart';
 import 'layers/lighting_layer.dart';
 import 'layers/mist_layer.dart';
 import 'layers/qi_particle_layer.dart';
 import 'layers/weather_layer.dart';
+import 'motion_curves.dart';
 import 'throttled_frame_driver.dart';
 
 /// Restrained moonlit ink-blue color matrix applied ONLY to the character sprite
@@ -36,21 +38,21 @@ const ColorFilter _kNightMistColorFilter = ColorFilter.matrix(<double>[
   0.0, 0.0, 0.0, 0.88, 0.0,
 ]);
 
-/// Multi-layer 9:16 scene composition engine for Xiantu (M1.1 / CODEX-002 / R1).
+/// Multi-layer 9:16 scene composition engine for Xiantu (M1.1 / CODEX-002 / CODEX-003).
 ///
-/// Key capabilities:
-/// - Unified `BoxFit.cover` coordinate transform ([DojoSceneAnchors]) shared
-///   identically across background variant, mist, contact shadow, breath-coupled
-///   gender-specific lower-Dantian aura, character, and paired fixed foreground
-///   (zero parallax on foreground).
-/// - Dedicated Mortal Dojo moonlit night pair (`mortal_scene_night` +
-///   `mortal_foreground_night`): disables duplicate global [LightingLayer] night
-///   tint (`apply_global_night_tint_again: false`) and tints only character + mist.
-/// - Evicts inactive gender character texture and inactive day/night pair textures
-///   from [ImageCache] on switch so only the active pair + single character stay
-///   resident in steady state (~30.92 MB RGBA8 < 36 MB budget).
-/// - Uses [ThrottledFrameDriver] for genuine 30fps Ticker throttling in low-power mode.
-/// - Pauses animation immediately when [isVisible] is false or app is backgrounded.
+/// Layer order (CODEX-003 / MOTION-001):
+/// 0. `background_pair` (`mortal_scene` or `mortal_scene_night`, `BoxFit.cover`)
+/// 1. `mist` (`assets/shared/mist.png`, 42s dawn / 54s night)
+/// 2. `water_shimmer` (`assets/mortal/water_shimmer.png`, 2 shared-texture instances)
+/// 3. `foliage_dapple` (`assets/mortal/foliage_dapple.png`, disabled in low-power)
+/// 4. `contact_shadow` (fixed rect, <= 0.012 alpha reduction on inhale)
+/// 5. `dantian_aura` (gender-specific covered-scene anchor, breath-coupled)
+/// 6. `character_breath` (5.6s idle / 5.2s active, 42% inhale, scaleY <= 1.008/1.009)
+/// 7. `qi_motes` (covered-scene bounds `0.16..0.84 x 0.32..0.80`, behind foreground)
+/// 8. `foreground_pair` (zero parallax, strictly occludes particles)
+/// 9. `[conditional LightingLayer]` (skipped in dedicated night-pair mode)
+/// 10. `WeatherLayer`
+/// 11. Single non-overlapping draft watermark
 class SceneComposer extends StatefulWidget {
   const SceneComposer({
     super.key,
@@ -60,7 +62,9 @@ class SceneComposer extends StatefulWidget {
     required this.settings,
     required this.assetRegistry,
     this.isVisible = true,
+    this.isActivePractice = false,
     this.anchors = DojoSceneAnchors.mortalDojoDraft,
+    this.initialActiveTime = Duration.zero,
   });
 
   final RealmId realmId;
@@ -69,10 +73,14 @@ class SceneComposer extends StatefulWidget {
   final AppSettings settings;
   final ArtAssetRegistry assetRegistry;
   final bool isVisible;
+  final bool isActivePractice;
   final DojoSceneAnchors anchors;
+  final Duration initialActiveTime;
 
   static const String mortalNightSceneAssetId = 'mortal_scene_night';
   static const String mortalNightForegroundAssetId = 'mortal_foreground_night';
+  static const String mortalWaterShimmerAssetId = 'mortal_water_shimmer';
+  static const String mortalFoliageDappleAssetId = 'mortal_foliage_dapple';
 
   /// Returns true ONLY when Mortal Dojo is in night mode AND both paired night
   /// assets (`mortal_scene_night` + `mortal_foreground_night`) are renderable.
@@ -104,6 +112,9 @@ class SceneComposer extends StatefulWidget {
 class _SceneComposerState extends State<SceneComposer>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final ThrottledFrameDriver _driver;
+  final CultivationFeedbackTracker _feedbackTracker =
+      CultivationFeedbackTracker();
+  final ActiveCultivationRamp _activeRamp = ActiveCultivationRamp();
   bool _isAppForeground = true;
 
   @override
@@ -113,6 +124,7 @@ class _SceneComposerState extends State<SceneComposer>
     _driver = ThrottledFrameDriver(
       vsync: this,
       cycleDuration: const Duration(seconds: 18),
+      initialActiveTime: widget.initialActiveTime,
     );
   }
 
@@ -140,6 +152,19 @@ class _SceneComposerState extends State<SceneComposer>
       _syncDriver();
     }
 
+    // Trigger restrained 1.8s Dantian growth pulse ONLY on real cultivation increase.
+    if (widget.cultivationProgress > oldWidget.cultivationProgress + 0.0001) {
+      _feedbackTracker.triggerIfReady(_driver.activeSeconds);
+    }
+
+    // Evict foliage overlay when entering low-power mode (disabled in low power).
+    if (!oldWidget.settings.lowPowerMode && widget.settings.lowPowerMode) {
+      _evictAssetById(
+        oldWidget.assetRegistry,
+        SceneComposer.mortalFoliageDappleAssetId,
+      );
+    }
+
     // 1. Evict previous character texture on gender/realm switch so male and
     // female 1080x1920 RGBA8 sprites are not kept permanently resident together.
     if (oldWidget.gender != widget.gender ||
@@ -152,8 +177,8 @@ class _SceneComposerState extends State<SceneComposer>
       }
     }
 
-    // 2. Evict previous day/night paired background & foreground on pair switch
-    // so dual 1440x2560 backgrounds are not kept permanently resident together.
+    // 2. Evict previous day/night paired background & foreground AND temporary
+    // motion overlays on pair switch (MOTION-001 switch-peak mitigation).
     final bool oldNightPair = SceneComposer.usesDedicatedNightPair(
       realmId: oldWidget.realmId,
       settings: oldWidget.settings,
@@ -165,6 +190,14 @@ class _SceneComposerState extends State<SceneComposer>
       registry: widget.assetRegistry,
     );
     if (oldNightPair != newNightPair) {
+      _evictAssetById(
+        oldWidget.assetRegistry,
+        SceneComposer.mortalWaterShimmerAssetId,
+      );
+      _evictAssetById(
+        oldWidget.assetRegistry,
+        SceneComposer.mortalFoliageDappleAssetId,
+      );
       if (oldNightPair) {
         _evictAssetById(
           oldWidget.assetRegistry,
@@ -241,6 +274,7 @@ class _SceneComposerState extends State<SceneComposer>
     final String characterAssetId =
         widget.gender.characterAssetId(widget.realmId);
     final bool isQi = widget.realmId != RealmId.mortal;
+    final bool isNight = widget.settings.timeOfDay == TimeOfDayMode.night;
     final double clampedProgress = widget.cultivationProgress.clamp(0.0, 1.0);
 
     final ResolvedArtAsset bgResolved = widget.assetRegistry
@@ -251,13 +285,43 @@ class _SceneComposerState extends State<SceneComposer>
         .resolve(fgAssetId, allowDevDraftPreview: allowDraft);
     final ResolvedArtAsset mistResolved =
         widget.assetRegistry.resolve('mist', allowDevDraftPreview: allowDraft);
+    final ResolvedArtAsset waterResolved = !isQi
+        ? widget.assetRegistry.resolve(
+            SceneComposer.mortalWaterShimmerAssetId,
+            allowDevDraftPreview: allowDraft,
+          )
+        : const ResolvedArtAsset(
+            assetId: SceneComposer.mortalWaterShimmerAssetId,
+            mode: ResolvedAssetMode.placeholder,
+            entry: null,
+            report: null,
+          );
+    final ResolvedArtAsset foliageResolved = !isQi
+        ? widget.assetRegistry.resolve(
+            SceneComposer.mortalFoliageDappleAssetId,
+            allowDevDraftPreview: allowDraft,
+          )
+        : const ResolvedArtAsset(
+            assetId: SceneComposer.mortalFoliageDappleAssetId,
+            mode: ResolvedAssetMode.placeholder,
+            entry: null,
+            report: null,
+          );
 
     final bool anyDraftPreview = bgResolved.isDraftPreview ||
         charResolved.isDraftPreview ||
         fgResolved.isDraftPreview ||
-        mistResolved.isDraftPreview;
+        mistResolved.isDraftPreview ||
+        waterResolved.isDraftPreview ||
+        foliageResolved.isDraftPreview;
 
-    // Cultivation-driven atmospheric resonance
+    final bool useCoveredMotionSpec =
+        !isQi && (bgResolved.shouldRenderAssetFile || charResolved.shouldRenderAssetFile);
+
+    final CultivationVisualTier visualTier =
+        CultivationVisualTier.sample(clampedProgress);
+
+    // Fallback procedural atmospheric resonance (used when no real art is active)
     final double mistOpacity = (isQi ? 0.34 : 0.24) + clampedProgress * 0.14;
     final double qiIntensity = isQi
         ? (0.58 + clampedProgress * 0.42).clamp(0.58, 1.0)
@@ -274,6 +338,12 @@ class _SceneComposerState extends State<SceneComposer>
         final Rect charRect = widget.anchors.computeCharacterRect(coveredRect);
         final Rect shadowRect =
             widget.anchors.computeContactShadowRect(coveredRect);
+        final Rect waterRect =
+            widget.anchors.computeWaterShimmerRect(coveredRect);
+        final Rect foliageRect =
+            widget.anchors.computeFoliageDappleRect(coveredRect);
+        final Rect qiBoundsRect =
+            widget.anchors.computeQiMoteBoundsRect(coveredRect);
 
         // Local seated base anchor `1766/1920` maps to Alignment Y = 2*localY - 1,
         // keeping both genders' seated base pinned to ny = 0.72 during breathing.
@@ -286,21 +356,39 @@ class _SceneComposerState extends State<SceneComposer>
           animation: _driver,
           builder: (BuildContext context, Widget? child) {
             final double progress = _driver.phase;
-            final double breathScale = effectiveReducedMotion
-                ? 1.0
-                : 1.0 + 0.012 * math.sin(progress * 2 * math.pi * 3.0);
+            final double activeSeconds = _driver.activeSeconds;
+
+            final double activeMultiplier = _activeRamp.advanceTo(
+              activeSeconds: activeSeconds,
+              isActivePractice: widget.isActivePractice,
+              reducedMotion: effectiveReducedMotion,
+            );
+            final BreathSample breath = BreathSample.evaluate(
+              activeSeconds: activeSeconds,
+              reducedMotion: effectiveReducedMotion,
+              activeBlend: _activeRamp.blend,
+            );
+            final double feedbackEnvelope = effectiveReducedMotion
+                ? 0.0
+                : _feedbackTracker.envelopeAt(activeSeconds);
+            final double feedbackAlphaBoost = effectiveReducedMotion
+                ? 0.0
+                : _feedbackTracker.auraAlphaBoostAt(activeSeconds);
 
             // Breath-coupled, gender-specific lower-Dantian anchor in covered scene space.
             final Offset dantianCenter = widget.anchors.computeDantianCenter(
               coveredRect,
               gender: widget.gender,
-              breathScale: breathScale,
+              breathScale: breath.scaleY,
+              breathScaleX: breath.scaleX,
             );
 
             final bool anyRealArt = bgResolved.shouldRenderAssetFile ||
                 charResolved.shouldRenderAssetFile ||
                 fgResolved.shouldRenderAssetFile ||
-                mistResolved.shouldRenderAssetFile;
+                mistResolved.shouldRenderAssetFile ||
+                waterResolved.shouldRenderAssetFile ||
+                foliageResolved.shouldRenderAssetFile;
 
             Widget characterWidget = ArtAssetSlot(
               assetId: characterAssetId,
@@ -319,11 +407,15 @@ class _SceneComposerState extends State<SceneComposer>
               );
             }
 
+            final double effectiveShadowAlpha =
+                (widget.anchors.contactShadowMaxAlpha + breath.shadowAlphaDelta)
+                    .clamp(0.0, widget.anchors.contactShadowMaxAlpha);
+
             return Stack(
               fit: StackFit.expand,
               clipBehavior: anyRealArt ? Clip.hardEdge : Clip.none,
               children: <Widget>[
-                // Layer 1: Background Scene Variant (dawn or dedicated moonlit night pair)
+                // Layer 0: Background Scene Variant (dawn or dedicated moonlit night pair)
                 if (bgResolved.shouldRenderAssetFile)
                   Positioned.fromRect(
                     key: const ValueKey<String>('scene_background_aligned'),
@@ -354,7 +446,7 @@ class _SceneComposerState extends State<SceneComposer>
                         : XiantuColors.mountainGreen,
                   ),
 
-                // Layer 2: Slow-drifting Cloud & Mist (independently moonlit in night-pair mode)
+                // Layer 1: Slow-drifting Cloud & Mist (42s dawn / 54s night)
                 MistLayer(
                   progress: progress,
                   reducedMotion: effectiveReducedMotion,
@@ -367,9 +459,37 @@ class _SceneComposerState extends State<SceneComposer>
                   cultivationProgress: clampedProgress,
                   colorFilter:
                       useDedicatedNightPair ? _kNightMistColorFilter : null,
+                  activeSeconds: useCoveredMotionSpec ? activeSeconds : null,
+                  periodSeconds: isNight ? 54.0 : 42.0,
+                  alphaMultiplierOverride:
+                      useCoveredMotionSpec ? visualTier.mistAlphaMultiplier : null,
                 ),
 
-                // Layer 2.5: Soft Ground Contact Shadow under seated cultivator
+                // Layer 2: Shared-texture Water Shimmer Overlay (Mortal Dojo)
+                if (waterResolved.shouldRenderAssetFile)
+                  WaterShimmerLayer(
+                    bundlePath: waterResolved.entry!.bundlePath,
+                    coveredSceneRect: coveredRect,
+                    overlayRect: waterRect,
+                    activeSeconds: activeSeconds,
+                    isNight: isNight,
+                    reducedMotion: effectiveReducedMotion,
+                    lowPowerMode: widget.settings.lowPowerMode,
+                  ),
+
+                // Layer 3: Subtle Canopy & Bamboo Foliage Dapple Overlay (disabled in low power)
+                if (foliageResolved.shouldRenderAssetFile)
+                  FoliageDappleLayer(
+                    bundlePath: foliageResolved.entry!.bundlePath,
+                    coveredSceneRect: coveredRect,
+                    overlayRect: foliageRect,
+                    activeSeconds: activeSeconds,
+                    isNight: isNight,
+                    reducedMotion: effectiveReducedMotion,
+                    lowPowerMode: widget.settings.lowPowerMode,
+                  ),
+
+                // Layer 4: Soft Ground Contact Shadow under seated cultivator
                 if (charResolved.shouldRenderAssetFile)
                   Positioned.fromRect(
                     key: const ValueKey<String>('character_contact_shadow'),
@@ -377,37 +497,47 @@ class _SceneComposerState extends State<SceneComposer>
                     child: IgnorePointer(
                       child: CustomPaint(
                         painter: _ContactShadowPainter(
-                          maxAlpha: widget.anchors.contactShadowMaxAlpha,
+                          maxAlpha: effectiveShadowAlpha,
                         ),
                       ),
                     ),
                   ),
 
-                // Layer 2.8: Breath-coupled, gender-specific lower-Dantian & Dojo Aura
+                // Layer 5: Breath-coupled, gender-specific lower-Dantian Aura
                 DantianAuraLayer(
                   key: const ValueKey<String>('scene_dantian_aura'),
                   progress: progress,
                   cultivationProgress: clampedProgress,
                   isQiRealm: isQi,
                   reducedMotion: effectiveReducedMotion,
-                  centerOverride: bgResolved.shouldRenderAssetFile ||
-                          charResolved.shouldRenderAssetFile
-                      ? dantianCenter
-                      : null,
-                  referenceExtentOverride: bgResolved.shouldRenderAssetFile ||
-                          charResolved.shouldRenderAssetFile
+                  centerOverride: useCoveredMotionSpec ? dantianCenter : null,
+                  referenceExtentOverride: useCoveredMotionSpec
                       ? math.min(coveredRect.width, coveredRect.height)
                       : null,
+                  outerAlphaOverride:
+                      useCoveredMotionSpec ? visualTier.auraOuterAlpha : null,
+                  radiusSceneWidthOverride: useCoveredMotionSpec
+                      ? visualTier.auraRadiusSceneWidth
+                      : null,
+                  coveredSceneWidth:
+                      useCoveredMotionSpec ? coveredRect.width : null,
+                  inhaleAmount: useCoveredMotionSpec ? breath.inhaleAmount : 0.0,
+                  feedbackAlphaBoost: feedbackAlphaBoost,
+                  intensityMultiplier: activeMultiplier,
                 ),
 
-                // Layer 3: Midground Cultivator Figure (aligned to stone platform ny=0.72)
+                // Layer 6: Midground Cultivator Figure (anisotropic breath around ny=0.72)
                 if (charResolved.shouldRenderAssetFile)
                   Positioned.fromRect(
                     key: const ValueKey<String>('scene_character_aligned'),
                     rect: charRect,
-                    child: Transform.scale(
-                      scale: breathScale,
+                    child: Transform(
                       alignment: breathPivot,
+                      transform: Matrix4.diagonal3Values(
+                        breath.scaleX,
+                        breath.scaleY,
+                        1.0,
+                      ),
                       child: characterWidget,
                     ),
                   )
@@ -415,7 +545,9 @@ class _SceneComposerState extends State<SceneComposer>
                   Align(
                     alignment: const Alignment(0.0, 0.34),
                     child: Transform.scale(
-                      scale: breathScale,
+                      scale: effectiveReducedMotion
+                          ? 1.0
+                          : 1.0 + 0.012 * math.sin(progress * 2.0 * math.pi * 3.0),
                       child: ArtAssetSlot(
                         assetId: characterAssetId,
                         registry: widget.assetRegistry,
@@ -428,7 +560,40 @@ class _SceneComposerState extends State<SceneComposer>
                     ),
                   ),
 
-                // Layer 4: Paired Fixed Foreground Overlay (identical BoxFit.cover rect, zero parallax)
+                // Non-draft fallback vignette (preserves M1.2 baseline when no real foreground art is loaded)
+                if (!fgResolved.shouldRenderAssetFile)
+                  ArtAssetSlot(
+                    assetId: fgAssetId,
+                    registry: widget.assetRegistry,
+                    kind: ArtSlotKind.foregroundOverlay,
+                    fit: BoxFit.cover,
+                    allowDevDraftPreview: allowDraft,
+                    showDevAssetLabels: widget.settings.showDevAssetLabels,
+                    showDraftWatermark: false,
+                  ),
+
+                // Layer 7: Spiritual Qi Motes (STRICTLY BEFORE fixed foreground so
+                // pine/plum branches properly occlude particles per MOTION-001 review)
+                QiParticleLayer(
+                  key: const ValueKey<String>('scene_qi_particles'),
+                  progress: progress,
+                  intensity: qiIntensity,
+                  reducedMotion: effectiveReducedMotion,
+                  activeSeconds: useCoveredMotionSpec ? activeSeconds : null,
+                  boundsRect: useCoveredMotionSpec ? qiBoundsRect : null,
+                  targetAnchor: useCoveredMotionSpec ? dantianCenter : null,
+                  moteCountOverride:
+                      useCoveredMotionSpec ? visualTier.qiMotes : null,
+                  peakAlphaOverride:
+                      useCoveredMotionSpec ? visualTier.qiPeakAlpha : null,
+                  lowPowerMode: widget.settings.lowPowerMode,
+                  isNight: useCoveredMotionSpec && isNight,
+                  feedbackPulse: useCoveredMotionSpec ? feedbackEnvelope : 0.0,
+                  activeMultiplier: activeMultiplier,
+                ),
+
+                // Layer 8: Paired Fixed Foreground Overlay (identical BoxFit.cover rect,
+                // zero parallax, strictly above QiParticleLayer)
                 if (fgResolved.shouldRenderAssetFile)
                   Positioned.fromRect(
                     key: const ValueKey<String>('scene_foreground_aligned'),
@@ -444,26 +609,9 @@ class _SceneComposerState extends State<SceneComposer>
                         showDraftWatermark: false,
                       ),
                     ),
-                  )
-                else
-                  ArtAssetSlot(
-                    assetId: fgAssetId,
-                    registry: widget.assetRegistry,
-                    kind: ArtSlotKind.foregroundOverlay,
-                    fit: BoxFit.cover,
-                    allowDevDraftPreview: allowDraft,
-                    showDevAssetLabels: widget.settings.showDevAssetLabels,
-                    showDraftWatermark: false,
                   ),
 
-                // Layer 5: Spiritual Qi Particles (density scales with cultivation)
-                QiParticleLayer(
-                  progress: progress,
-                  intensity: qiIntensity,
-                  reducedMotion: effectiveReducedMotion,
-                ),
-
-                // Layer 6a: Global Day/Night Lighting Layer — strictly SKIPPED when
+                // Layer 9a: Global Day/Night Lighting Layer — strictly SKIPPED when
                 // dedicated baked night background + paired night foreground are active
                 // (`apply_global_night_tint_again: false`).
                 if (!useDedicatedNightPair)
@@ -472,7 +620,7 @@ class _SceneComposerState extends State<SceneComposer>
                     timeOfDay: widget.settings.timeOfDay,
                   ),
 
-                // Layer 6b: Independent Rain/Snow Weather Layer
+                // Layer 9b: Independent Rain/Snow Weather Layer
                 WeatherLayer(
                   weather: widget.settings.weather,
                   progress: progress,
