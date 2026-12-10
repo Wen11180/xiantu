@@ -33,18 +33,18 @@
       "id": "MOTION",
       "owner": "动效与音频Agent",
       "status": "blocked",
-      "reason": "等待 CODEX-002-R2 门禁及实际 Flutter 视觉复验、后续用户授权；仅允许技术准备"
+      "reason": "R2 technical and contact-sheet visual review passed; awaiting user authorization for draft motion production"
     },
     {
       "id": "CODEX-002",
       "owner": "Codex",
-      "status": "changes_requested",
+      "status": "review_required",
       "spec": "agents/tasks/CODEX-002.md",
       "authorization": "user authorized 2026-12-10; draft preview only; pin DOJO-001 SHA and record any R1 replacement",
       "report": "agents/reports/CODEX-002-R1.md",
       "reported_art_sha": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
       "reported_implementation_sha": "5e3b79c9f60a318c41f7b5a70b163f6b03751dce",
-      "recommendation": "core R1 integration and CI pass; runtime draft hash and screenshot regression corrections required",
+      "recommendation": "R2 technical and contact-sheet visual review passed; user sign-off pending",
       "r1_review": "agents/reviews/DOJO-001-R1-review-01.md",
       "review": "agents/reviews/CODEX-002-R1-review-01.md",
       "followup": "agents/tasks/CODEX-002-R2.md"
@@ -64,14 +64,18 @@
     {
       "id": "CODEX-002-R2",
       "owner": "Codex",
-      "status": "assigned",
+      "status": "review_required",
       "spec": "agents/tasks/CODEX-002-R2.md",
-      "scope": "targeted corrections within existing draft preview authorization"
+      "scope": "targeted corrections within existing draft preview authorization",
+      "report": "agents/reports/CODEX-002-R2.md",
+      "review": "agents/reviews/CODEX-002-R2-review-01.md",
+      "reported_implementation_sha": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
+      "recommendation": "P1 corrections independently verified; recommend conditional M1.3 development preview acceptance; user sign-off pending"
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
   "approval": "user final sign-off",
-  "engineering_reviewed_sha": "5e3b79c9f60a318c41f7b5a70b163f6b03751dce",
+  "engineering_reviewed_sha": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
   "preview_stage": "M1.3",
   "preview_authorization": {
     "date": "2026-12-10",
