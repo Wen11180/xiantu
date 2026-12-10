@@ -38,7 +38,8 @@ class ResolvedArtAsset {
 ///    actual SHA-256 digest match.
 /// 2. Production rendering ONLY permits assets that pass ALL checks.
 /// 3. Development draft preview mode is strictly disabled in `kReleaseMode`
-///    and only applies to `draft` assets whose file exists in the bundle.
+///    and only applies to `draft` assets whose file exists in the bundle,
+///    carries a valid SHA-256 format, and matches the actual file digest.
 class ArtAssetRegistry {
   ArtAssetRegistry(
     this.manifest, {
@@ -222,7 +223,8 @@ class ArtAssetRegistry {
         entry.status == ArtAssetStatus.draft &&
         entry.hasSafeRelativePath &&
         report.fileExistsInBundle &&
-        (!entry.hasValidSha256Format || report.sha256Matches)) {
+        entry.hasValidSha256Format &&
+        report.sha256Matches) {
       return ResolvedArtAsset(
         assetId: id,
         mode: ResolvedAssetMode.devDraftPreview,

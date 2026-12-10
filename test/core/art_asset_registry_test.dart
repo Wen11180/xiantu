@@ -192,6 +192,128 @@ void main() {
       );
       expect(releaseRegistry.isProductionReady('draft_scene'), isFalse);
     });
+
+    test(
+        'draft preview strictly requires valid SHA-256 format AND matching file digest (CODEX-002-R2)',
+        () async {
+      final String manifestJson = buildManifestJson(<Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'draft_missing_sha',
+          'type': 'scene',
+          'path': 'mortal/draft_missing_sha.webp',
+          'status': 'draft',
+          'license': null,
+        },
+        <String, dynamic>{
+          'id': 'draft_invalid_sha',
+          'type': 'scene',
+          'path': 'mortal/draft_invalid_sha.webp',
+          'status': 'draft',
+          'license': null,
+          'sha256': 'not-a-valid-64-hex-sha256',
+        },
+        <String, dynamic>{
+          'id': 'draft_wrong_sha',
+          'type': 'scene',
+          'path': 'mortal/draft_wrong_sha.webp',
+          'status': 'draft',
+          'license': null,
+          'sha256': wrongSha,
+        },
+        <String, dynamic>{
+          'id': 'draft_valid_sha',
+          'type': 'scene',
+          'path': 'mortal/draft_valid_sha.webp',
+          'status': 'draft',
+          'license': null,
+          'sha256': validSha,
+        },
+      ]);
+
+      final _FakeAssetBundle bundle = _FakeAssetBundle(<String, Uint8List>{
+        ArtAssetRegistry.manifestBundlePath:
+            Uint8List.fromList(utf8.encode(manifestJson)),
+        'assets/mortal/draft_missing_sha.webp': validBytes,
+        'assets/mortal/draft_invalid_sha.webp': validBytes,
+        'assets/mortal/draft_wrong_sha.webp': validBytes,
+        'assets/mortal/draft_valid_sha.webp': validBytes,
+      });
+
+      final ArtAssetRegistry devRegistry = await ArtAssetRegistry.loadFromBundle(
+        bundle: bundle,
+        isReleaseBuild: false,
+      );
+
+      // 1. Missing SHA-256 -> strictly blocked even in dev preview
+      expect(
+        devRegistry
+            .resolve('draft_missing_sha', allowDevDraftPreview: true)
+            .mode,
+        ResolvedAssetMode.placeholder,
+      );
+      expect(
+        devRegistry.reportFor('draft_missing_sha')!.issues,
+        contains(AssetValidationIssue.missingOrInvalidSha256),
+      );
+
+      // 2. Invalid SHA-256 format -> strictly blocked even in dev preview
+      expect(
+        devRegistry
+            .resolve('draft_invalid_sha', allowDevDraftPreview: true)
+            .mode,
+        ResolvedAssetMode.placeholder,
+      );
+      expect(
+        devRegistry.reportFor('draft_invalid_sha')!.issues,
+        contains(AssetValidationIssue.missingOrInvalidSha256),
+      );
+
+      // 3. Valid format but wrong digest -> strictly blocked even in dev preview
+      expect(
+        devRegistry
+            .resolve('draft_wrong_sha', allowDevDraftPreview: true)
+            .mode,
+        ResolvedAssetMode.placeholder,
+      );
+      expect(
+        devRegistry.reportFor('draft_wrong_sha')!.issues,
+        contains(AssetValidationIssue.sha256Mismatch),
+      );
+
+      // 4. Valid format AND matching digest -> allowed ONLY when dev preview is enabled & non-release
+      expect(
+        devRegistry
+            .resolve('draft_valid_sha', allowDevDraftPreview: false)
+            .mode,
+        ResolvedAssetMode.placeholder,
+      );
+      expect(
+        devRegistry
+            .resolve('draft_valid_sha', allowDevDraftPreview: true)
+            .mode,
+        ResolvedAssetMode.devDraftPreview,
+      );
+      expect(devRegistry.isProductionReady('draft_valid_sha'), isFalse);
+
+      // Release build MUST block ALL draft assets regardless of valid SHA-256
+      final ArtAssetRegistry releaseRegistry =
+          await ArtAssetRegistry.loadFromBundle(
+        bundle: bundle,
+        isReleaseBuild: true,
+      );
+      for (final String id in <String>[
+        'draft_missing_sha',
+        'draft_invalid_sha',
+        'draft_wrong_sha',
+        'draft_valid_sha',
+      ]) {
+        expect(
+          releaseRegistry.resolve(id, allowDevDraftPreview: true).mode,
+          ResolvedAssetMode.placeholder,
+        );
+        expect(releaseRegistry.isProductionReady(id), isFalse);
+      }
+    });
   });
 
   group('AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2)',

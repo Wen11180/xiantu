@@ -1,8 +1,6 @@
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xiantu/core/assets/art_asset_registry.dart';
@@ -20,54 +18,71 @@ const String _kSerifCjkFont =
 const String _kSansCjkFont =
     '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc';
 
-Future<void> _loadPinnedFonts() async {
+Future<void> _loadPinnedFontsStrict() async {
   final String flutterRoot = Platform.environment['FLUTTER_ROOT'] ??
       '${Platform.environment['HOME']}/flutter';
   final String fontDir = '$flutterRoot/bin/cache/artifacts/material_fonts';
 
-  Future<void> loadFamily(String family, List<String> paths) async {
+  Future<void> loadRequiredFamily(
+    String family,
+    List<String> requiredPaths,
+  ) async {
     final FontLoader loader = FontLoader(family);
-    for (final String p in paths) {
+    for (final String p in requiredPaths) {
       final File f = File(p);
-      if (f.existsSync()) {
-        loader.addFont(
-          Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())),
+      if (!f.existsSync()) {
+        throw StateError(
+          'Missing required golden test font for "$family": $p. '
+          'Install `fonts-noto-cjk` and pin Flutter SDK 3.50.2 before running golden tests.',
         );
       }
+      loader.addFont(
+        Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())),
+      );
     }
     await loader.load();
   }
 
-  await loadFamily('Roboto', <String>[
+  await loadRequiredFamily('Roboto', <String>[
     '$fontDir/Roboto-Regular.ttf',
     '$fontDir/Roboto-Medium.ttf',
     '$fontDir/Roboto-Bold.ttf',
   ]);
-  await loadFamily('MaterialIcons', <String>[
+  await loadRequiredFamily('MaterialIcons', <String>[
     '$fontDir/MaterialIcons-Regular.otf',
   ]);
-  await loadFamily('Songti SC', <String>[_kSerifCjkFont, _kSansCjkFont]);
-  await loadFamily('Noto Serif CJK SC', <String>[_kSerifCjkFont, _kSansCjkFont]);
-  await loadFamily('PingFang SC', <String>[_kSansCjkFont]);
-  await loadFamily('Noto Sans CJK SC', <String>[_kSansCjkFont]);
+  await loadRequiredFamily('Songti SC', <String>[
+    _kSerifCjkFont,
+    _kSansCjkFont,
+  ]);
+  await loadRequiredFamily('Noto Serif CJK SC', <String>[
+    _kSerifCjkFont,
+    _kSansCjkFont,
+  ]);
+  await loadRequiredFamily('PingFang SC', <String>[_kSansCjkFont]);
+  await loadRequiredFamily('Noto Sans CJK SC', <String>[_kSansCjkFont]);
 }
 
-/// Separate CODEX-002-R1 draft preview screenshot verification suite.
+/// Real Flutter Skia pixel golden regression suite for CODEX-002-R1/R2 draft
+/// preview scenes (`docs/screenshots/draft_preview/*.png`).
 ///
-/// Does NOT touch the baseline golden PNGs in `docs/screenshots/`.
-/// Run with `UPDATE_DRAFT_PREVIEW_SCREENSHOTS=1 flutter test test/draft_preview_screenshots_test.dart`
-/// to regenerate `docs/screenshots/draft_preview/*.png` via real Flutter Skia.
+/// - Preserves the original M1.2 baseline goldens in `docs/screenshots/`.
+/// - Runs real pixel-by-pixel `matchesGoldenFile` comparisons in normal CI
+///   (`flutter test`) and NEVER overwrites baselines unless explicitly invoked
+///   with `flutter test --update-goldens test/draft_preview_screenshots_test.dart`.
+/// - Note on image caching: this test harness explicitly precaches all 7 draft
+///   assets solely to eliminate asynchronous decode flakiness during Skia
+///   golden capture. It is NOT a runtime memory benchmark; runtime gender and
+///   day/night `ImageCache` eviction behavior is tested separately in
+///   `test/rendering/dojo_draft_preview_test.dart`.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final bool updateScreenshots =
-      Platform.environment['UPDATE_DRAFT_PREVIEW_SCREENSHOTS'] == '1';
-
   setUpAll(() async {
-    await _loadPinnedFonts();
+    await _loadPinnedFontsStrict();
   });
 
-  Future<void> captureDraftView(
+  Future<void> expectDraftGolden(
     WidgetTester tester, {
     required String filename,
     required Size logicalSize,
@@ -97,6 +112,8 @@ void main() {
       ),
     );
 
+    // Test-harness precaching for deterministic Skia frame capture only
+    // (distinct from runtime lazy loading + eviction on switch).
     await tester.runAsync(() async {
       final BuildContext ctx = tester.element(find.byKey(boundaryKey));
       await Future.wait(<Future<void>>[
@@ -115,26 +132,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
-    if (updateScreenshots) {
-      final RenderRepaintBoundary boundary = boundaryKey.currentContext!
-          .findRenderObject()! as RenderRepaintBoundary;
-      final ui.Image? image = await tester.runAsync<ui.Image>(
-        () => boundary.toImage(pixelRatio: 2.0),
-      );
-      final ByteData? byteData = await tester.runAsync<ByteData?>(
-        () => image!.toByteData(format: ui.ImageByteFormat.png),
-      );
-      image?.dispose();
-      final File outFile = File('docs/screenshots/draft_preview/$filename')
-        ..createSync(recursive: true);
-      outFile.writeAsBytesSync(byteData!.buffer.asUint8List());
-    }
-
-    expect(find.byKey(boundaryKey), findsOneWidget);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../docs/screenshots/draft_preview/$filename'),
+    );
   }
 
   testWidgets(
-    'CODEX-002-R1 draft preview renders cleanly across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20',
+    'CODEX-002-R1/R2 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20',
     (WidgetTester tester) async {
       addTearDown(() {
         tester.view.resetPhysicalSize();
@@ -161,7 +166,7 @@ void main() {
       await controller.setGender(CultivatorGender.male);
 
       // 1. Male + Dawn + 9:16 (390x693)
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '01_mortal_male_dawn_9x16.png',
         logicalSize: const Size(390, 693),
@@ -177,7 +182,7 @@ void main() {
 
       // 2. Female + Dawn + 9:16 (390x693)
       await controller.setGender(CultivatorGender.female);
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '02_mortal_female_dawn_9x16.png',
         logicalSize: const Size(390, 693),
@@ -194,7 +199,7 @@ void main() {
       await controller.setGender(CultivatorGender.male);
       await controller.setTimeOfDay(TimeOfDayMode.night);
       await controller.recordSimulatedWalking(steps: 1300); // 65/100 in Mortal
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '03_mortal_male_night_9x16.png',
         logicalSize: const Size(390, 693),
@@ -209,7 +214,7 @@ void main() {
 
       // 4. Female + Dedicated Moonlit Night + 65% cultivation + 9:16 (390x693)
       await controller.setGender(CultivatorGender.female);
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '04_mortal_female_night_9x16.png',
         logicalSize: const Size(390, 693),
@@ -225,7 +230,7 @@ void main() {
       // 5. Male + Dawn + 9:19.5 (390x844 iPhone)
       await controller.setGender(CultivatorGender.male);
       await controller.setTimeOfDay(TimeOfDayMode.dawn);
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '05_mortal_male_dawn_9x19_5.png',
         logicalSize: const Size(390, 844),
@@ -241,7 +246,7 @@ void main() {
       // 6. Female + Dedicated Moonlit Night + 9:19.5 (390x844 iPhone)
       await controller.setGender(CultivatorGender.female);
       await controller.setTimeOfDay(TimeOfDayMode.night);
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '06_mortal_female_night_9x19_5.png',
         logicalSize: const Size(390, 844),
@@ -257,7 +262,7 @@ void main() {
       // 7. Male + Dawn + 9:20 (360x800 Android)
       await controller.setGender(CultivatorGender.male);
       await controller.setTimeOfDay(TimeOfDayMode.dawn);
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '07_mortal_male_dawn_9x20.png',
         logicalSize: const Size(360, 800),
@@ -273,7 +278,7 @@ void main() {
       // 8. Female + Dedicated Moonlit Night + 9:20 (360x800 Android)
       await controller.setGender(CultivatorGender.female);
       await controller.setTimeOfDay(TimeOfDayMode.night);
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '08_mortal_female_night_9x20.png',
         logicalSize: const Size(360, 800),
@@ -287,7 +292,7 @@ void main() {
       );
 
       // 9. SelfProfilePage guard (must NOT display back-facing Dojo draft)
-      await captureDraftView(
+      await expectDraftGolden(
         tester,
         filename: '09_self_profile_draft_guard.png',
         logicalSize: const Size(390, 844),
