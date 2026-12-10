@@ -33,19 +33,21 @@
       "id": "MOTION",
       "owner": "动效与音频Agent",
       "status": "blocked",
-      "reason": "等待 CODEX-002 实际运行合成验证及后续授权；仅允许准备技术方案，不锁定素材"
+      "reason": "等待 CODEX-002-R2 门禁及实际 Flutter 视觉复验、后续用户授权；仅允许技术准备"
     },
     {
       "id": "CODEX-002",
       "owner": "Codex",
-      "status": "review_required",
+      "status": "changes_requested",
       "spec": "agents/tasks/CODEX-002.md",
       "authorization": "user authorized 2026-12-10; draft preview only; pin DOJO-001 SHA and record any R1 replacement",
-      "report": "agents/reports/CODEX-002.md",
-      "reported_art_sha": "68c265a59748bf5fcf04cfb99935ff8f8b496e1c",
-      "reported_implementation_sha": "442059111df72c30dad0959c8b497723bfd372eb",
-      "recommendation": "R0 report received, independent engineering review outstanding; R1 candidate recommended for follow-up draft integration, not yet runtime verified",
-      "r1_review": "agents/reviews/DOJO-001-R1-review-01.md"
+      "report": "agents/reports/CODEX-002-R1.md",
+      "reported_art_sha": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
+      "reported_implementation_sha": "5e3b79c9f60a318c41f7b5a70b163f6b03751dce",
+      "recommendation": "core R1 integration and CI pass; runtime draft hash and screenshot regression corrections required",
+      "r1_review": "agents/reviews/DOJO-001-R1-review-01.md",
+      "review": "agents/reviews/CODEX-002-R1-review-01.md",
+      "followup": "agents/tasks/CODEX-002-R2.md"
     },
     {
       "id": "DOJO-001-R1",
@@ -58,11 +60,18 @@
       "review": "agents/reviews/DOJO-001-R1-review-01.md",
       "recommendation": "visual and binary integrity pass; recommend draft integration and runtime verification; user final sign-off pending",
       "asset_status": "draft"
+    },
+    {
+      "id": "CODEX-002-R2",
+      "owner": "Codex",
+      "status": "assigned",
+      "spec": "agents/tasks/CODEX-002-R2.md",
+      "scope": "targeted corrections within existing draft preview authorization"
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
   "approval": "user final sign-off",
-  "engineering_reviewed_sha": "2c603659eddd08725f0087f11327f34c7605c63c",
+  "engineering_reviewed_sha": "5e3b79c9f60a318c41f7b5a70b163f6b03751dce",
   "preview_stage": "M1.3",
   "preview_authorization": {
     "date": "2026-12-10",
