@@ -32,7 +32,7 @@
     {
       "id": "MOTION",
       "owner": "动效与音频Agent",
-      "status": "assigned",
+      "status": "review_required",
       "active_task": "MOTION-001",
       "authorization": "user authorized 2026-12-10; draft production only"
     },
@@ -79,14 +79,18 @@
     {
       "id": "MOTION-001",
       "owner": "动效与音频Agent",
-      "status": "assigned",
+      "status": "review_required",
       "spec": "agents/tasks/MOTION-001.md",
       "delivery_branch": "art/motion-001",
       "engineering_baseline": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
       "art_baseline": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
       "authorization": "user approved 2026-12-10; draft motion and ambient audio production only",
       "asset_status": "draft",
-      "scope": "mortal dojo only; no engineering integration, main merge, formal release or M2"
+      "scope": "mortal dojo only; no engineering integration, main merge, formal release or M2",
+      "delivery_sha": "04fec097551cc5f46aa818e73197ca0cadf99c81",
+      "report": "agents/reports/MOTION-001.md",
+      "review": "agents/reviews/MOTION-001-review-01.md",
+      "recommendation": "conditional draft technical candidate acceptance recommended; user sign-off and audio audition pending; no integration authorization"
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
