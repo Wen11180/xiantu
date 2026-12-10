@@ -6,6 +6,9 @@
 **日期** 2026-12-10。
 制作开始时的基线为 `2c60365`。交付前核对新基线 `8590f0b`，更新仅涉及总控状态与工程复审，DOJO-001 任务和美术规范无变更。
 
+
+> 2026-12-10 补记：当前分支新增精修交付 [DOJO-001-R1.md](DOJO-001-R1.md)，状态为 `submitted`，素材为 `draft`。下文记录初版数据，核查初版请使用 [固定提交 68c265a](https://github.com/Wen11180/xiantu/tree/68c265a59748bf5fcf04cfb99935ff8f8b496e1c/art/drafts/dojo-001)。R1 文件和验证结果见新报告。
+
 ## 交付物
 
 - [成品 UI 目标图](../../art/drafts/dojo-001/originals/target-ui.png) 与 [去除人物和 HUD 的原始背景母图](../../art/drafts/dojo-001/originals/background.png)。另外保留 [男修](../../art/drafts/dojo-001/originals/male.png) 和 [女修](../../art/drafts/dojo-001/originals/female.png) 的原始透明图。

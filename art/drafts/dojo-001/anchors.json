@@ -3,7 +3,7 @@
     1440,
     2560
   ],
-  "coordinate_system": "Normalized top-left origin. All artwork layers use the same centered cover transform.",
+  "coordinate_system": "Normalized top-left origin. Render all layers and anchors in the 1440×2560 mother canvas, then apply the same centered BoxFit.cover crop. Never recompute a viewport-relative Y for the glow.",
   "masked_mother_source_ground": [
     0.5016,
     0.6519
@@ -12,46 +12,79 @@
     0.5,
     0.72
   ],
-  "dantian_world_effect_anchor": [
-    0.5,
-    0.56
-  ],
-  "dantian_flutter_alignment": [
-    0,
-    0.12
-  ],
-  "dantian_note": "Fixed scene effect anchor. Back-facing silhouettes cannot show the abdominal landmark; overlay coordinates verified, anatomical registration not verified.",
+  "dantian_world_effect_anchor": {
+    "male_mortal": [
+      0.5062222222222222,
+      0.6513125
+    ],
+    "female_mortal": [
+      0.5050555555555556,
+      0.6399374999999999
+    ]
+  },
+  "dantian_flutter_alignment": {
+    "male_mortal": [
+      0.01244444444444448,
+      0.3026249999999999
+    ],
+    "female_mortal": [
+      0.010111111111111182,
+      0.2798749999999999
+    ]
+  },
+  "dantian_note": "Per-character anchors replace R0 (0.50, 0.56) for the mortal courtyard back view. Coordinates are visual projections on the clothing. Preserve the separate front-view cultivation-page contract.",
   "actor_texture_height_of_viewport": 0.42,
-  "actor_texture_top_normalized": 0.3336,
+  "actor_texture_top_normalized": 0.33368749999999997,
   "actor_fit": "contain",
   "ground_texture_normalized": [
     0.5,
-    0.92
+    0.9197916666666667
   ],
   "character_measurements": {
     "male_mortal": {
       "alpha_bbox_xyxy_px": [
         76,
-        664,
-        1004,
+        670,
+        1003,
         1766
       ],
       "ground_local_normalized": [
         0.5,
         0.9197916666666667
       ],
-      "visible_height_fraction_of_scene": 0.24106,
+      "ground_world": [
+        0.5,
+        0.72
+      ],
+      "visible_height_fraction_of_scene": 0.23975,
       "visible_margins_px": {
-        "top": 664,
+        "top": 670,
         "left": 76,
-        "right": 76,
+        "right": 77,
         "bottom": 154
-      }
+      },
+      "glow_pixel_xy": [
+        556,
+        1452
+      ],
+      "glow_texture_normalized": [
+        0.5148148148148148,
+        0.75625
+      ],
+      "glow_world_anchor": [
+        0.5062222222222222,
+        0.6513125
+      ],
+      "glow_reference_alignment": [
+        0.01244444444444448,
+        0.3026249999999999
+      ],
+      "glow_landmark": "Back-view projection just below the belt, estimated from cloth and body axis."
     },
     "female_mortal": {
       "alpha_bbox_xyxy_px": [
         76,
-        692,
+        722,
         1004,
         1766
       ],
@@ -59,13 +92,34 @@
         0.5,
         0.9197916666666667
       ],
-      "visible_height_fraction_of_scene": 0.23494,
+      "ground_world": [
+        0.5,
+        0.72
+      ],
+      "visible_height_fraction_of_scene": 0.22837499999999997,
       "visible_margins_px": {
-        "top": 692,
+        "top": 722,
         "left": 76,
         "right": 76,
         "bottom": 154
-      }
+      },
+      "glow_pixel_xy": [
+        553,
+        1400
+      ],
+      "glow_texture_normalized": [
+        0.5120370370370371,
+        0.7291666666666666
+      ],
+      "glow_world_anchor": [
+        0.5050555555555556,
+        0.6399374999999999
+      ],
+      "glow_reference_alignment": [
+        0.010111111111111182,
+        0.2798749999999999
+      ],
+      "glow_landmark": "Back-view projection just below the belt, estimated from cloth and body axis."
     }
   },
   "contact_shadow": {
@@ -91,6 +145,20 @@
       "preview_px": [
         720,
         1280
+      ]
+    },
+    "9:19.5": {
+      "visible_x": [
+        0.08958333333333333,
+        0.9104166666666667
+      ],
+      "source_x_px": [
+        129,
+        1311
+      ],
+      "preview_px": [
+        576,
+        1248
       ]
     },
     "9:20": {
@@ -129,15 +197,15 @@
     "tile_x": true
   },
   "layer_order": [
-    "background",
+    "background variant",
     "mist",
-    "contact_shadow",
-    "character",
-    "aligned_foreground",
-    "color_grade",
-    "HUD"
+    "contact shadow",
+    "grounded glow",
+    "actor and soft cloth spill",
+    "paired static foreground",
+    "preview HUD"
   ],
-  "layer_order_note": "Night verification applies the same color grade to the completed art to prevent ungraded foreground edges. Flutter ordering follows integration contract.",
+  "layer_order_note": "The night variant and its paired foreground already include scene lighting. Preview tints the character and mist separately.",
   "hud_top_band": [
     0,
     0.18
@@ -145,5 +213,60 @@
   "hud_bottom_band": [
     0.72,
     1.0
-  ]
+  ],
+  "revision": "DOJO-001-R1",
+  "rig_transform": "S = 0.42 * referenceHeight / 1920; anchor in scene pixels = actorTopLeft + textureAnchorPixels * S; apply the same cover transform as background.",
+  "night_pair": {
+    "background": "optional/background-night.webp",
+    "foreground": "optional/foreground-night-720x1280.png",
+    "day_foreground": "optional/foreground-720x1280.png",
+    "night_background_offset_px": [
+      0,
+      0
+    ],
+    "night_foreground_offset_px": [
+      0,
+      0
+    ],
+    "foreground_sampling": "2×2 box downsample of the full-resolution alpha at the aligned origin; rebuild RGB from paired decoded background.",
+    "apply_global_night_tint_again": false,
+    "mode": "Use exactly one background and its matching foreground. Night tints for actor and mist are separate; no draft asset IDs added.",
+    "features_normalized": {
+      "previous_sun_mask_xyxy": [
+        0.146,
+        0.224,
+        0.254,
+        0.278
+      ],
+      "moon_center": [
+        0.625,
+        0.128
+      ],
+      "window_boxes_xyxy": [
+        [
+          0.686,
+          0.524,
+          0.725,
+          0.545
+        ],
+        [
+          0.757,
+          0.524,
+          0.799,
+          0.545
+        ]
+      ],
+      "window_spill_center": [
+        0.713,
+        0.57
+      ]
+    }
+  },
+  "preview_glow": {
+    "preview_only": true,
+    "anchored_behind_actor": true,
+    "diffuse_cloth_spill": true,
+    "radius_x_normalized": 0.067,
+    "radius_y_normalized": 0.026
+  }
 }

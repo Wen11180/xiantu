@@ -1,6 +1,6 @@
 {
-  "task": "DOJO-001",
-  "git_base_sha": "8590f0baf3bb6f27d7d65c7dd664168f58cd3cd9",
+  "task": "DOJO-001-R1",
+  "git_base_sha": "68c265a59748bf5fcf04cfb99935ff8f8b496e1c",
   "status": "draft",
   "generated_on": "2026-12-10",
   "goal": {
@@ -69,53 +69,9 @@
       "delivery_path": "assets/characters/male_mortal.png",
       "repo_asset_path": "assets/characters/male_mortal.png",
       "source": {
-        "kind": "generated_image_edit",
-        "original_file": "originals/male.png",
-        "original_sha256": "439a4180f99399020f7e6a79a9218b89e44cfe7db9ffd1250bd869cb6c1042d3"
-      },
-      "native_size_px": [
-        1159,
-        1356
-      ],
-      "decoded_rgba8_bytes": 8294400,
-      "model": "ChatGPT Image Generation (具体版本与构建号未提供)",
-      "prompt": "从第一张《仙途》凡人道场 UI 里提取并细化中央男修背影，第二张仅作为前一版凡人背影的发髻、服饰与工笔细节参照。只画同一男修单人单层完整透明PNG，无石台无草地无阴影无背景。竖幅，成年男性，安静盘腿而坐，从正后偏左极少角度观看，画面外左上晨曦，黑发束顶，青褐布发带自然向左落下，青灰麻布外衫、米白布袖、暗褐细腰带，下摆压在膝下，整体朴素。沿用第一张画的略冷青灰质地、对称衣摆、肩背廓形和相同方向。发髻和全身完整，所有画布边缘留透明余量。保持工笔淡彩、绢本自然纤维、宋画青绿场景可匹配的石色。避免写实照片、珠宝、光效、花纹、紫色、文字、脸、手、贴地黑影、外描边。PNG真实 alpha。",
-      "references": [
-        "originals/target-ui.png",
-        "上一轮用户项目中的男修打坐背影"
-      ],
-      "license_status": "pending_user_review",
-      "license": null,
-      "alpha": {
-        "mode": "straight RGBA",
-        "min": 0,
-        "max": 255,
-        "transparent_pixels": 1543677,
-        "partial_pixels": 529158
-      },
-      "byte_limit": 1200000,
-      "limitations": [
-        "正面吾身立绘复用情况待工程验收。该文件绘制道场背影。"
-      ],
-      "size_px": [
-        1080,
-        1920
-      ],
-      "file_bytes": 1131470,
-      "sha256": "af77c6cee9cf076822d1a091bcfd622fdc75dd56f809bd03181b413935a8f0fc",
-      "format": "PNG",
-      "color_space": "sRGB",
-      "color_mode": "RGBA"
-    },
-    {
-      "id": "female_mortal",
-      "status": "draft",
-      "delivery_path": "assets/characters/female_mortal.png",
-      "repo_asset_path": "assets/characters/female_mortal.png",
-      "source": {
-        "kind": "generated_image_edit",
-        "original_file": "originals/female.png",
-        "original_sha256": "edf749981092ee3860cbef423ca4789b58d800e5843a6af2374e799d405a2415"
+        "kind": "localized_generated_image_edit",
+        "original_file": "originals/r1/male-back.png",
+        "original_sha256": "e89cced0813d5540ab537e1d38dfbf3728df298f71a26cef366681e06b216292"
       },
       "native_size_px": [
         1159,
@@ -123,11 +79,10 @@
       ],
       "decoded_rgba8_bytes": 8294400,
       "model": "ChatGPT Image Generation (具体版本与构建号未提供)",
-      "prompt": "《仙途》凡人道场正式视觉候选的女修透明单层。第一张图是同一个道场用的男性角色原图，用于匹配背影盘坐姿态、取景、光照、比例、场景绘画粒度。第二张是该女修原有凡人背影，用于保持她的身份、肩颈、发型；第三张是已经合成的道场男修截图，用来匹配世界观与用色。只生成一个成年凡人女修，背朝观者，盘腿静坐，头看向左前，五官不出现。腰身较男修纤窄，肩膀自然松弛。乌黑头发在上方束成较小发髻，略有中长披发顺背垂下。青灰布带束发，布带也朝画面左侧自然飘落，与男修同向。米白布袖，青灰偏苔绿布衣，灰青细布腰带，布料层层落在膝下，保留盘坐完整接触面。保持同样从左侧来的暖晨光，温润工笔、宋画绢本肌理、矿物淡彩与真实布料，柔和轮廓。图层只含人物，真实透明 alpha，无其他人物、石台、地面、阴影、背景、道具、文字、装饰光线或 UI。发梢、布带与衣摆完整不裁，四周均留透明空间，人物可见空间比例接近第一张。",
+      "prompt": "精修道场的男修背影。基于第一张画只修改发髻、头发和腰带的识别特征，第二张旧正面参考为同一人物。保持第一图成年人从正后略偏左、面向远山、盘坐的原位和衣摆形状、肩膀位置、轻微左向暖晨光、工笔绢纹与原透明单人立绘构图，画布四边留透明，完整全身。男修按旧正面身份恢复成年男子规整的较高圆束髻，发尾全部收进发髻，后颈只有几缕碎发，背中间不能有长垂发。米褐色素布发带向左垂两截，长度只到肩头附近，不能左右飘出太多。发髻紧束紧致，发带不加金属。腰间替换为稍宽一点的素棕褐交叠布带，粗麻纹，紧束、层叠克制，无飘带垂到地上。保持苔灰青的外袍、米白宽袖、洇染和同样的盘腿，下摆褶皱和宽度尽可能与第一张固定。脸仍完全藏住，不改变姿势，没有武器、佩饰、底座、固定背景、文字、投影或光效。真实 PNG alpha。",
       "references": [
         "originals/male.png",
-        "上一轮用户项目中的女修打坐背影",
-        "previews/male-day-9x16.webp"
+        "references/male-front-r0.png"
       ],
       "license_status": "pending_user_review",
       "license": null,
@@ -135,22 +90,74 @@
         "mode": "straight RGBA",
         "min": 0,
         "max": 255,
-        "transparent_pixels": 1586030,
-        "partial_pixels": 486889
+        "transparent_pixels": 1554340,
+        "partial_pixels": 518449
       },
       "byte_limit": 1200000,
       "limitations": [
-        "与男修共用画布布局和相同落座锚点。正面吾身立绘复用情况待工程验收。"
+        "单一背视道场立绘。旧正面仅供核对身份，未追加正式资产 ID。",
+        "保留角色底部落座与画面比例。顶部透明边距超过 8%，沿用开发预览特例。",
+        "下丹田为腰带下方的可见衣袍投影，独立锚点见 anchors.json。"
       ],
       "size_px": [
         1080,
         1920
       ],
-      "file_bytes": 1056507,
-      "sha256": "72ba4ac5e79c114c747355294c2394eaeed3b78f9a1ea76b93ed7e5b7642a43b",
+      "file_bytes": 1124176,
+      "sha256": "b66ca79e8486c3c53ce97392a9d268a4148c741d8fc510d4e3eabb9d5ec10eb7",
       "format": "PNG",
       "color_space": "sRGB",
-      "color_mode": "RGBA"
+      "color_mode": "RGBA",
+      "baseline_sha256": "af77c6cee9cf076822d1a091bcfd622fdc75dd56f809bd03181b413935a8f0fc",
+      "draft_revision": "DOJO-001-R1"
+    },
+    {
+      "id": "female_mortal",
+      "status": "draft",
+      "delivery_path": "assets/characters/female_mortal.png",
+      "repo_asset_path": "assets/characters/female_mortal.png",
+      "source": {
+        "kind": "localized_generated_image_edit",
+        "original_file": "originals/r1/female-back.png",
+        "original_sha256": "df924fd9a4d89fbc1ea270d955d4ffb1768ed4e99f1447419ebf0a6bb68fe12a"
+      },
+      "native_size_px": [
+        1159,
+        1357
+      ],
+      "decoded_rgba8_bytes": 8294400,
+      "model": "ChatGPT Image Generation (具体版本与构建号未提供)",
+      "prompt": "精修道场同一位凡人女修背影。保留第一张图的成年女性体态、细肩颈、盘腿入定、从正后略左看，全身比例、落地衣摆和轻微左上方晨光，第二张是她的正面身份参考。只细化身份：由原本过于接近男修的高圆髻改为正面参考中稍低且略横的椭圆发髻，用低饱和浅灰青素带固定，较顺的乌黑半束余发成一束自然垂落至后背正中偏左，止于腰带上方。发带轻垂在近肩内侧，不要像男修一样出现长横飘带。腰带改为较窄的双叠灰青布结，如旧正面图青带，与男修的粗褐布带有可见但低饱和的差别。保持青灰麻布外衫、米白衬袍、宋画工笔绢本淡彩，安静服饰克制。无贵重珠宝、刺绣、武器、手持物、脸、阴影、石台、文字或特效。保持透明画布，四边留少量余量，保持坐姿完整，不裁发梢衣摆。只画一个人，真实 PNG alpha。",
+      "references": [
+        "originals/female.png",
+        "references/female-front-r0.png"
+      ],
+      "license_status": "pending_user_review",
+      "license": null,
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 1601138,
+        "partial_pixels": 471570
+      },
+      "byte_limit": 1200000,
+      "limitations": [
+        "单一背视道场立绘。旧正面仅供核对身份，未追加正式资产 ID。",
+        "保留角色底部落座与画面比例。顶部透明边距超过 8%，沿用开发预览特例。",
+        "下丹田为腰带下方的可见衣袍投影，独立锚点见 anchors.json。"
+      ],
+      "size_px": [
+        1080,
+        1920
+      ],
+      "file_bytes": 989302,
+      "sha256": "88d84d8e691db8c86db7b2e7b7659e35c6991293ba599489e1e0cc64109c7f3a",
+      "format": "PNG",
+      "color_space": "sRGB",
+      "color_mode": "RGBA",
+      "baseline_sha256": "72ba4ac5e79c114c747355294c2394eaeed3b78f9a1ea76b93ed7e5b7642a43b",
+      "draft_revision": "DOJO-001-R1"
     },
     {
       "id": "mortal_foreground",
@@ -247,18 +254,243 @@
   ],
   "optional_runtime_derivatives": [
     {
-      "substitutes": "mortal_foreground",
-      "delivery_path": "optional/foreground-720x1280.png",
+      "substitutes": "mortal_scene",
+      "kind": "same_canvas_night_variant",
       "status": "draft",
+      "license_status": "pending_user_review",
+      "license": null,
+      "byte_limit": 800000,
+      "inputs": [
+        {
+          "path": "assets/mortal/background.webp",
+          "sha256": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd"
+        },
+        {
+          "path": "originals/r1/moonlight-study.png",
+          "sha256": "1864b4c419e955fe1a965a1b436ebea4d496fc33e1c200a4ed8a6e03a3d83b13"
+        },
+        {
+          "path": "originals/r1/sunless-sky.png",
+          "sha256": "c78354beb526e5fe1cead612e751f68dbb2124135baa13cc2623269e34c99c44"
+        }
+      ],
+      "method": "夜景 Q89，保留清晨底图地形、建物和石台。夜景原稿提供低频月夜明暗及局部月、灯，去日轮原稿只用于遮罩区。",
+      "delivery_path": "optional/background-night.webp",
+      "size_px": [
+        1440,
+        2560
+      ],
+      "file_bytes": 471384,
+      "sha256": "f12f64d7a4aaa160096c05043d94407aa5abbd20f981abacf57eb69ebfd9c097",
+      "format": "WEBP",
+      "color_space": "sRGB",
+      "color_mode": "RGB",
+      "decoded_rgba8_bytes": 14745600,
+      "alpha": {
+        "mode": "opaque RGB"
+      }
+    },
+    {
+      "substitutes": "mortal_foreground",
+      "kind": "aligned_day_foreground",
+      "status": "draft",
+      "license_status": "pending_user_review",
+      "license": null,
+      "byte_limit": 600000,
+      "inputs": [
+        {
+          "path": "assets/mortal/foreground.png",
+          "sha256": "69d3d7898fd6106f75ab1daa5c16172976d2821a6eaa40aa1ebd504bedf4fbfb"
+        },
+        {
+          "path": "assets/mortal/background.webp",
+          "sha256": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd"
+        }
+      ],
+      "method": "高分辨率 Alpha 通过 2×2 BOX 下采样，重新施加允许带遮罩。RGB 取同坐标解码清晨底图。",
+      "delivery_path": "optional/foreground-720x1280.png",
       "size_px": [
         720,
         1280
       ],
-      "file_bytes": 279114,
-      "sha256": "49dccd2505f7e1b14e33f18144ae603c862683a560ce7ca64a645dcf6daa9f6d",
+      "file_bytes": 271767,
+      "sha256": "468398c7993ee8450d45e53c3bec514168b1149b7ae0b23c657a4fb8db09cdff",
       "format": "PNG",
       "color_space": "sRGB",
-      "color_mode": "RGBA"
+      "color_mode": "RGBA",
+      "decoded_rgba8_bytes": 3686400,
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 815959,
+        "partial_pixels": 72858
+      }
+    },
+    {
+      "substitutes": "mortal_foreground",
+      "kind": "aligned_night_foreground",
+      "status": "draft",
+      "license_status": "pending_user_review",
+      "license": null,
+      "byte_limit": 600000,
+      "inputs": [
+        {
+          "path": "assets/mortal/foreground.png",
+          "sha256": "69d3d7898fd6106f75ab1daa5c16172976d2821a6eaa40aa1ebd504bedf4fbfb"
+        },
+        {
+          "path": "optional/background-night.webp",
+          "sha256": "f12f64d7a4aaa160096c05043d94407aa5abbd20f981abacf57eb69ebfd9c097"
+        }
+      ],
+      "method": "与清晨版本 Alpha 完全一致，RGB 取同坐标解码夜景底图。静态固定取景，不移动。",
+      "delivery_path": "optional/foreground-night-720x1280.png",
+      "size_px": [
+        720,
+        1280
+      ],
+      "file_bytes": 222164,
+      "sha256": "b7f473924d88e5f9e6c8fbd90fdaa86dd975816938e68f7ae373c14ae2731d10",
+      "format": "PNG",
+      "color_space": "sRGB",
+      "color_mode": "RGBA",
+      "decoded_rgba8_bytes": 3686400,
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 815959,
+        "partial_pixels": 72858
+      }
     }
+  ],
+  "integration_contract_sha": "533440f863c47b7ac961b61a3933ee4c19e941eb",
+  "source_ledger": [
+    {
+      "path": "originals/r1/moonlight-study.png",
+      "sha256": "1864b4c419e955fe1a965a1b436ebea4d496fc33e1c200a4ed8a6e03a3d83b13",
+      "native_size_px": [
+        941,
+        1672
+      ],
+      "description": "ChatGPT image edit from the accepted day scene",
+      "model": "ChatGPT Image Generation",
+      "model_version": null,
+      "status": "draft",
+      "license_status": "pending_user_review",
+      "prompt": "对《仙途》已验收的山野草庐清晨画做一次忠于原画的夜景灯光修订。以第一张输入为唯一构图和地形母版，像对同一幅画做精细的局部夜景重绘，固定 9:16，严格保留每一条山脊、松树、茅屋、石阶、溪流、石台、植被的原有位置、形状、朝向及尺度。删除 x约20% y约25% 的日轮和朝霞暖色，那里只有自然铅灰色云脊，整个旧太阳痕迹都消失。新月亮在 x约62% y约15%，画面宽度约3.2%的小巧盈月，珍珠白，被一缕薄云轻轻遮掩，月光的扩散要微弱自然。夜的上半部为松烟靛、灰青和远处浅银雾，保留纸本纤维，空气层次比统一蓝色滤镜丰富。月从上右方赋予与原画相同的山脊、溪流和石台很淡的银色斜照，溪水有细碎冷亮水纹。松树和石阶保留辨识度，整体可以清楚看见景物。草庐只有原有格子窗中有一两盏微小琥珀色烛灯，灯光由窗格与屋檐遮断，洒在窗下几片地表，主色保持清雅冷暖对比，不制造红黄光团。画面宁静、青绿矿物设色和宋画的空间不变，无新新增岩石、建筑、人、文字、布局、边框、水印、过饱和电光或浓星空。全幅由顶到底保持原构图。",
+      "reference_paths": [
+        "assets/mortal/background.webp"
+      ],
+      "prompt_note": "本轮完整输入提示词。",
+      "input_preparation": "Day background was resized as a 720×1280 reference image."
+    },
+    {
+      "path": "originals/r1/sunless-sky.png",
+      "sha256": "c78354beb526e5fe1cead612e751f68dbb2124135baa13cc2623269e34c99c44",
+      "native_size_px": [
+        940,
+        1672
+      ],
+      "description": "ChatGPT local sky edit from the accepted day scene",
+      "model": "ChatGPT Image Generation",
+      "model_version": null,
+      "status": "draft",
+      "license_status": "pending_user_review",
+      "prompt": "只修复这张水墨画里小太阳所在的一个局部。删除画面 x约20%、y约25% 位置的圆形太阳轮廓及其紧贴盘边的泛白，用周围相同色调、笔触和纸纤维的连续浅云补底。需要保留其下方远山轮廓和远方的细细云带。其它画面全都保持原输入，例如上半部天光、山水构图、左下溪流、右侧原屋舍、岩石、石台、松枝都原样。目标是生成一块可用于局部合成的无日轮天空样本。无新太阳、新月、水印、文字或人物，保持 9:16 全画幅。",
+      "reference_paths": [
+        "assets/mortal/background.webp"
+      ],
+      "prompt_note": "本轮完整输入提示词。",
+      "input_preparation": "Day background was resized as a 720×1280 reference image."
+    },
+    {
+      "path": "originals/r1/male-back.png",
+      "sha256": "e89cced0813d5540ab537e1d38dfbf3728df298f71a26cef366681e06b216292",
+      "native_size_px": [
+        1159,
+        1357
+      ],
+      "description": "ChatGPT localized identity edit; references original back view and old front view",
+      "model": "ChatGPT Image Generation",
+      "model_version": null,
+      "status": "draft",
+      "license_status": "pending_user_review",
+      "prompt": "精修道场的男修背影。基于第一张画只修改发髻、头发和腰带的识别特征，第二张旧正面参考为同一人物。保持第一图成年人从正后略偏左、面向远山、盘坐的原位和衣摆形状、肩膀位置、轻微左向暖晨光、工笔绢纹与原透明单人立绘构图，画布四边留透明，完整全身。男修按旧正面身份恢复成年男子规整的较高圆束髻，发尾全部收进发髻，后颈只有几缕碎发，背中间不能有长垂发。米褐色素布发带向左垂两截，长度只到肩头附近，不能左右飘出太多。发髻紧束紧致，发带不加金属。腰间替换为稍宽一点的素棕褐交叠布带，粗麻纹，紧束、层叠克制，无飘带垂到地上。保持苔灰青的外袍、米白宽袖、洇染和同样的盘腿，下摆褶皱和宽度尽可能与第一张固定。脸仍完全藏住，不改变姿势，没有武器、佩饰、底座、固定背景、文字、投影或光效。真实 PNG alpha。",
+      "reference_paths": [
+        "originals/male.png",
+        "references/male-front-r0.png"
+      ],
+      "prompt_note": "本轮完整输入提示词。",
+      "input_preparation": null
+    },
+    {
+      "path": "originals/r1/female-back.png",
+      "sha256": "df924fd9a4d89fbc1ea270d955d4ffb1768ed4e99f1447419ebf0a6bb68fe12a",
+      "native_size_px": [
+        1159,
+        1357
+      ],
+      "description": "ChatGPT localized identity edit; references original back view and old front view",
+      "model": "ChatGPT Image Generation",
+      "model_version": null,
+      "status": "draft",
+      "license_status": "pending_user_review",
+      "prompt": "精修道场同一位凡人女修背影。保留第一张图的成年女性体态、细肩颈、盘腿入定、从正后略左看，全身比例、落地衣摆和轻微左上方晨光，第二张是她的正面身份参考。只细化身份：由原本过于接近男修的高圆髻改为正面参考中稍低且略横的椭圆发髻，用低饱和浅灰青素带固定，较顺的乌黑半束余发成一束自然垂落至后背正中偏左，止于腰带上方。发带轻垂在近肩内侧，不要像男修一样出现长横飘带。腰带改为较窄的双叠灰青布结，如旧正面图青带，与男修的粗褐布带有可见但低饱和的差别。保持青灰麻布外衫、米白衬袍、宋画工笔绢本淡彩，安静服饰克制。无贵重珠宝、刺绣、武器、手持物、脸、阴影、石台、文字或特效。保持透明画布，四边留少量余量，保持坐姿完整，不裁发梢衣摆。只画一个人，真实 PNG alpha。",
+      "reference_paths": [
+        "originals/female.png",
+        "references/female-front-r0.png"
+      ],
+      "prompt_note": "本轮完整输入提示词。",
+      "input_preparation": null
+    },
+    {
+      "path": "references/male-front-r0.png",
+      "sha256": "b45777effe35094bbea918d20ee9708d877ccfdca5010b78441c78dd9048592b",
+      "native_size_px": [
+        1086,
+        1448
+      ],
+      "description": "Earlier Xiantu conversation's generated image-gen-3.png; original bytes",
+      "model": "ChatGPT Image Generation",
+      "model_version": null,
+      "status": "draft",
+      "license_status": "pending_user_review",
+      "prompt": null,
+      "reference_paths": [],
+      "prompt_note": "历史生成完整提示词未保存，附原图字节及哈希。",
+      "input_preparation": null
+    },
+    {
+      "path": "references/female-front-r0.png",
+      "sha256": "6eb2bd22f2e2b308d6b1ad132f9b516e254ece471d5e4a62390ddd6c274fdf2c",
+      "native_size_px": [
+        1086,
+        1448
+      ],
+      "description": "Earlier Xiantu conversation's generated image-gen-4.png; original bytes",
+      "model": "ChatGPT Image Generation",
+      "model_version": null,
+      "status": "draft",
+      "license_status": "pending_user_review",
+      "prompt": null,
+      "reference_paths": [],
+      "prompt_note": "历史生成完整提示词未保存，附原图字节及哈希。",
+      "input_preparation": null
+    }
+  ],
+  "unchanged_since_base": {
+    "assets/mortal/background.webp": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd",
+    "assets/mortal/foreground.png": "69d3d7898fd6106f75ab1daa5c16172976d2821a6eaa40aa1ebd504bedf4fbfb",
+    "assets/shared/mist.png": "41e0e69f2bf7c387c7f45bb8badc30717f323a92988d71df31f1632b01b4efda",
+    "originals/target-ui.png": "ec71ec77fc922ea2747d01936ca9b44b847cc558006ac56799b156b8d8c8c1f0",
+    "originals/background.png": "2e002e5ac952646b72dcd0e9a0a9866735ca6345eb7abef23e146ca47980a819"
+  },
+  "license_status": "pending_user_review",
+  "source_notes": [
+    "视觉方向通过和开发预览授权来自 phase/m1-art-slice 的 agents/reviews/DOJO-001-review-01.md。R1 文件均为草稿候选。",
+    "原整体 UI 概念板及《青绿山水静居图》来自仙途原聊天，文件名和 SHA-256 保留于 goal。该仓库基线不存在 docs/references/ui-concept-v1.png。",
+    "夜景仅使用同一母图以及本次编辑图。不从网络引入新的外部美术。来源记载不代替用户授权或商业许可签批。"
   ]
 }

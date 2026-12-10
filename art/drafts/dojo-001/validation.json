@@ -1,152 +1,143 @@
 {
-  "assets": {
-    "mortal_scene": {
-      "status": "pass",
-      "validated": {
-        "size_px": [
-          1440,
-          2560
-        ],
-        "file_bytes": 765552,
-        "sha256": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd",
-        "format": "WEBP",
-        "color_space": "sRGB",
-        "color_mode": "RGB"
-      },
-      "alpha": {
-        "mode": "opaque RGB"
-      }
+  "task": "DOJO-001-R1",
+  "status": "pass",
+  "required_and_optional_images": {
+    "assets/mortal/background.webp": {
+      "sha256": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd",
+      "file_bytes": 765552,
+      "size_px": [
+        1440,
+        2560
+      ]
     },
-    "male_mortal": {
-      "status": "pass",
-      "validated": {
-        "size_px": [
-          1080,
-          1920
-        ],
-        "file_bytes": 1131470,
-        "sha256": "af77c6cee9cf076822d1a091bcfd622fdc75dd56f809bd03181b413935a8f0fc",
-        "format": "PNG",
-        "color_space": "sRGB",
-        "color_mode": "RGBA"
-      },
-      "alpha": {
-        "mode": "straight RGBA",
-        "min": 0,
-        "max": 255,
-        "transparent_pixels": 1543677,
-        "partial_pixels": 529158
-      }
+    "assets/characters/male_mortal.png": {
+      "sha256": "b66ca79e8486c3c53ce97392a9d268a4148c741d8fc510d4e3eabb9d5ec10eb7",
+      "file_bytes": 1124176,
+      "size_px": [
+        1080,
+        1920
+      ]
     },
-    "female_mortal": {
-      "status": "pass",
-      "validated": {
-        "size_px": [
-          1080,
-          1920
-        ],
-        "file_bytes": 1056507,
-        "sha256": "72ba4ac5e79c114c747355294c2394eaeed3b78f9a1ea76b93ed7e5b7642a43b",
-        "format": "PNG",
-        "color_space": "sRGB",
-        "color_mode": "RGBA"
-      },
-      "alpha": {
-        "mode": "straight RGBA",
-        "min": 0,
-        "max": 255,
-        "transparent_pixels": 1586030,
-        "partial_pixels": 486889
-      }
+    "assets/characters/female_mortal.png": {
+      "sha256": "88d84d8e691db8c86db7b2e7b7659e35c6991293ba599489e1e0cc64109c7f3a",
+      "file_bytes": 989302,
+      "size_px": [
+        1080,
+        1920
+      ]
     },
-    "mortal_foreground": {
-      "status": "pass",
-      "validated": {
-        "size_px": [
-          1440,
-          2560
-        ],
-        "file_bytes": 548211,
-        "sha256": "69d3d7898fd6106f75ab1daa5c16172976d2821a6eaa40aa1ebd504bedf4fbfb",
-        "format": "PNG",
-        "color_space": "sRGB",
-        "color_mode": "RGBA"
-      },
-      "alpha": {
-        "mode": "straight RGBA",
-        "min": 0,
-        "max": 255,
-        "transparent_pixels": 3265963,
-        "partial_pixels": 290018,
-        "core_pixels": 1284525,
-        "core_nontransparent_pixels": 0,
-        "outside_permitted_area_nontransparent_pixels": 0
-      }
+    "assets/mortal/foreground.png": {
+      "sha256": "69d3d7898fd6106f75ab1daa5c16172976d2821a6eaa40aa1ebd504bedf4fbfb",
+      "file_bytes": 548211,
+      "size_px": [
+        1440,
+        2560
+      ]
     },
-    "mist": {
-      "status": "pass",
-      "validated": {
-        "size_px": [
-          1024,
-          1024
-        ],
-        "file_bytes": 220728,
-        "sha256": "41e0e69f2bf7c387c7f45bb8badc30717f323a92988d71df31f1632b01b4efda",
-        "format": "PNG",
-        "color_space": "sRGB",
-        "color_mode": "RGBA"
-      },
-      "alpha": {
-        "mode": "straight RGBA",
-        "min": 0,
-        "max": 122,
-        "transparent_pixels": 456836,
-        "partial_pixels": 591740,
-        "horizontal_seam_max_RGBA_difference": 0
-      }
-    }
-  },
-  "geometry": {
-    "status": "pass",
-    "actor": "same alpha-bounds anchor (local Y rounded near 0.92), center x=0.5, local bottom maps to world y=0.72",
-    "portrait_viewports_px": [
-      [
+    "assets/shared/mist.png": {
+      "sha256": "41e0e69f2bf7c387c7f45bb8badc30717f323a92988d71df31f1632b01b4efda",
+      "file_bytes": 220728,
+      "size_px": [
+        1024,
+        1024
+      ]
+    },
+    "optional/background-night.webp": {
+      "sha256": "f12f64d7a4aaa160096c05043d94407aa5abbd20f981abacf57eb69ebfd9c097",
+      "file_bytes": 471384,
+      "size_px": [
+        1440,
+        2560
+      ]
+    },
+    "optional/foreground-720x1280.png": {
+      "sha256": "468398c7993ee8450d45e53c3bec514168b1149b7ae0b23c657a4fb8db09cdff",
+      "file_bytes": 271767,
+      "size_px": [
         720,
         1280
-      ],
-      [
-        576,
+      ]
+    },
+    "optional/foreground-night-720x1280.png": {
+      "sha256": "b7f473924d88e5f9e6c8fbd90fdaa86dd975816938e68f7ae373c14ae2731d10",
+      "file_bytes": 222164,
+      "size_px": [
+        720,
         1280
       ]
-    ],
-    "fixed_dantian_anchor": [
-      0.5,
-      0.56
-    ]
-  },
-  "memory_rgba8_estimate": {
-    "target_bytes": 36000000,
-    "full_size_single_character": {
-      "status": "fail",
-      "bytes": 41979904
-    },
-    "optional_720_overlay_single_character": {
-      "status": "pass",
-      "bytes": 30920704
-    },
-    "optional_720_overlay_both_characters": {
-      "status": "fail",
-      "bytes": 39215104
-    },
-    "device_gpu_measurement": {
-      "status": "not_verified"
     }
   },
-  "checks_require_manual_review": [
-    "commercial-use license",
+  "provenance": {
+    "checked_unique_files": 12,
+    "immutable_dawn_sha256": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd"
+  },
+  "foreground_registration": {
+    "assets/mortal/foreground.png": {
+      "core_pixels": 1284525,
+      "core_nonzero_alpha": 0,
+      "outside_permitted_nonzero_alpha": 0
+    },
+    "optional/foreground-720x1280.png": {
+      "core_pixels": 321719,
+      "core_nonzero_alpha": 0,
+      "outside_permitted_nonzero_alpha": 0,
+      "max_paired_rgb_error_at_nonzero_alpha": 0,
+      "same_alpha_as_2x2_box_reference": true,
+      "native_composite_changed_pixels": 0
+    },
+    "optional/foreground-night-720x1280.png": {
+      "core_pixels": 321719,
+      "core_nonzero_alpha": 0,
+      "outside_permitted_nonzero_alpha": 0,
+      "max_paired_rgb_error_at_nonzero_alpha": 0,
+      "same_alpha_as_2x2_box_reference": true,
+      "native_composite_changed_pixels": 0
+    }
+  },
+  "anchor_geometry": {
+    "male_mortal": {
+      "bbox": [
+        76,
+        670,
+        1003,
+        1766
+      ],
+      "glow_anchor": [
+        0.5062222222222222,
+        0.6513125
+      ],
+      "glow_pixel_alpha": 253,
+      "visible_height_fraction": 0.23975
+    },
+    "female_mortal": {
+      "bbox": [
+        76,
+        722,
+        1004,
+        1766
+      ],
+      "glow_anchor": [
+        0.5050555555555556,
+        0.6399374999999999
+      ],
+      "glow_pixel_alpha": 253,
+      "visible_height_fraction": 0.22837499999999997
+    }
+  },
+  "lighting_sample_checks": {
+    "old_sun_luma_contrast_day": 19.77,
+    "old_sun_luma_contrast_night": 0.33,
+    "moon_luma_contrast_night": 131.19,
+    "left_pane_warmth_p95": 42.0,
+    "right_pane_warmth_p95": 76.0,
+    "roof_warmth_p95": 6.0
+  },
+  "mist_horizontal_edge_max_rgba_difference": 0,
+  "unverified": [
+    "Flutter rendering",
+    "physical device peak memory",
+    "commercial asset license",
     "independent visual approval",
-    "Flutter safe area and R8 asset loading",
-    "Android/iOS real-device memory",
-    "literal 5%–8% uniform character margin"
+    "front-view cultivation page placement"
   ]
 }
