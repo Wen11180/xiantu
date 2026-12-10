@@ -32,56 +32,80 @@
     {
       "id": "MOTION",
       "owner": "动效与音频Agent",
-      "status": "blocked",
-      "reason": "R2 technical and contact-sheet visual review passed; awaiting user authorization for draft motion production"
+      "status": "assigned",
+      "active_task": "MOTION-001",
+      "authorization": "user authorized 2026-12-10; draft production only"
     },
     {
       "id": "CODEX-002",
       "owner": "Codex",
-      "status": "review_required",
+      "status": "accepted",
       "spec": "agents/tasks/CODEX-002.md",
       "authorization": "user authorized 2026-12-10; draft preview only; pin DOJO-001 SHA and record any R1 replacement",
       "report": "agents/reports/CODEX-002-R1.md",
       "reported_art_sha": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
       "reported_implementation_sha": "5e3b79c9f60a318c41f7b5a70b163f6b03751dce",
-      "recommendation": "R2 technical and contact-sheet visual review passed; user sign-off pending",
+      "recommendation": "accepted by project owner within development preview scope",
       "r1_review": "agents/reviews/DOJO-001-R1-review-01.md",
       "review": "agents/reviews/CODEX-002-R1-review-01.md",
-      "followup": "agents/tasks/CODEX-002-R2.md"
+      "followup": "agents/tasks/CODEX-002-R2.md",
+      "acceptance_scope": "user approved 2026-12-10; development preview only; no formal asset or release approval"
     },
     {
       "id": "DOJO-001-R1",
       "owner": "仙途道场开发GPT",
-      "status": "review_required",
+      "status": "accepted",
       "spec": "agents/tasks/DOJO-001-R1.md",
       "delivery_branch": "art/dojo-001",
       "authorization": "user authorized parallel refinement 2026-12-10; draft only",
       "delivery_sha": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
       "review": "agents/reviews/DOJO-001-R1-review-01.md",
-      "recommendation": "visual and binary integrity pass; recommend draft integration and runtime verification; user final sign-off pending",
-      "asset_status": "draft"
+      "recommendation": "accepted by project owner within development preview scope",
+      "asset_status": "draft",
+      "acceptance_scope": "user approved 2026-12-10; development preview only; no formal asset or release approval"
     },
     {
       "id": "CODEX-002-R2",
       "owner": "Codex",
-      "status": "review_required",
+      "status": "accepted",
       "spec": "agents/tasks/CODEX-002-R2.md",
       "scope": "targeted corrections within existing draft preview authorization",
       "report": "agents/reports/CODEX-002-R2.md",
       "review": "agents/reviews/CODEX-002-R2-review-01.md",
       "reported_implementation_sha": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
-      "recommendation": "P1 corrections independently verified; recommend conditional M1.3 development preview acceptance; user sign-off pending"
+      "recommendation": "accepted by project owner within development preview scope",
+      "acceptance_scope": "user approved 2026-12-10; development preview only; no formal asset or release approval"
+    },
+    {
+      "id": "MOTION-001",
+      "owner": "动效与音频Agent",
+      "status": "assigned",
+      "spec": "agents/tasks/MOTION-001.md",
+      "delivery_branch": "art/motion-001",
+      "engineering_baseline": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
+      "art_baseline": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
+      "authorization": "user approved 2026-12-10; draft motion and ambient audio production only",
+      "asset_status": "draft",
+      "scope": "mortal dojo only; no engineering integration, main merge, formal release or M2"
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
   "approval": "user final sign-off",
   "engineering_reviewed_sha": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
-  "preview_stage": "M1.3",
+  "preview_stage": "M1.4",
   "preview_authorization": {
     "date": "2026-12-10",
-    "scope": "conditional development preview only",
+    "scope": "M1.3 accepted; M1.4 draft motion and ambient audio authorized; no formal release, main merge or M2",
     "formal_release_approved": false,
     "asset_status": "draft",
     "review": "agents/reviews/DOJO-001-review-01.md"
+  },
+  "m1_3_acceptance": {
+    "date": "2026-12-10",
+    "status": "accepted",
+    "scope": "joint development preview only",
+    "engineering_sha": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
+    "art_sha": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
+    "review": "agents/reviews/CODEX-002-R2-review-01.md"
   }
 }
