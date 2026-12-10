@@ -1,0 +1,164 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:xiantu/app/xiantu_app.dart';
+import 'package:xiantu/core/assets/art_asset_manifest.dart';
+import 'package:xiantu/core/assets/art_asset_registry.dart';
+import 'package:xiantu/core/settings/app_settings.dart';
+import 'package:xiantu/data/repositories/cultivation_repository.dart';
+import 'package:xiantu/data/sources/simulated_movement_source.dart';
+import 'package:xiantu/domain/models/cultivator.dart';
+import 'package:xiantu/state/xiantu_controller.dart';
+
+Future<void> _loadRealFonts() async {
+  final String flutterRoot = Platform.environment['FLUTTER_ROOT'] ??
+      '${Platform.environment['HOME']}/flutter';
+  final String fontDir = '$flutterRoot/bin/cache/artifacts/material_fonts';
+
+  Future<void> loadFontFamily(String family, List<String> paths) async {
+    final FontLoader loader = FontLoader(family);
+    bool anyAdded = false;
+    for (final String p in paths) {
+      final File f = File(p);
+      if (f.existsSync()) {
+        loader.addFont(
+          Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())),
+        );
+        anyAdded = true;
+      }
+    }
+    if (anyAdded) {
+      await loader.load();
+    }
+  }
+
+  // Override default test Ahem font ('Roboto') with real Roboto weights so
+  // ASCII letters, digits, and symbols render cleanly instead of Ahem blocks.
+  await loadFontFamily('Roboto', <String>[
+    '$fontDir/Roboto-Regular.ttf',
+    '$fontDir/Roboto-Medium.ttf',
+    '$fontDir/Roboto-Bold.ttf',
+  ]);
+  await loadFontFamily('MaterialIcons', <String>[
+    '$fontDir/MaterialIcons-Regular.otf',
+  ]);
+
+  // Load real CJK Serif & Sans fonts installed on the Linux test runner.
+  const String serifPath = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc';
+  const String sansPath = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc';
+
+  await loadFontFamily('Songti SC', <String>[serifPath, sansPath]);
+  await loadFontFamily('Noto Serif CJK SC', <String>[serifPath, sansPath]);
+  await loadFontFamily('PingFang SC', <String>[sansPath]);
+  await loadFontFamily('Noto Sans CJK SC', <String>[sansPath]);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Capture M1 vertical slice runtime screenshots via Flutter Skia',
+      (WidgetTester tester) async {
+    await _loadRealFonts();
+
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final String manifestRaw = File('assets/manifest.json').readAsStringSync();
+    final XiantuController controller = XiantuController(
+      repository: InMemoryCultivationRepository(
+        initialState: CultivatorState.initial(),
+      ),
+      movementSource: SimulatedMovementSource(),
+      assetRegistry: ArtAssetRegistry(
+        ArtAssetManifest.fromJsonString(manifestRaw),
+      ),
+    );
+    await controller.initialize();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(XiantuApp(controller: controller));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // 1. Onboarding screen
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/01_onboarding.png'),
+    );
+
+    // Enter Dojo
+    await tester.tap(find.text('跳过序章'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // 2. Dojo (凡人 · 山野草庐 · 晨曦晴朗)
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/02_dojo_mortal.png'),
+    );
+
+    // 3. Dojo (夜色 + 飞雪演示)
+    await controller.setTimeOfDay(TimeOfDayMode.night);
+    await controller.setWeather(WeatherMode.snow);
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/03_dojo_night_snow.png'),
+    );
+
+    // Restore Dawn + Clear before breakthrough
+    await controller.setTimeOfDay(TimeOfDayMode.dawn);
+    await controller.setWeather(WeatherMode.clear);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // 4. Trigger Mortal -> Qi Refining breakthrough (2x 1000 simulated steps)
+    await tester.tap(find.text('模拟 +1000步'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('模拟 +1000步'));
+    await tester.pump(const Duration(seconds: 6));
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/04_breakthrough_qi.png'),
+    );
+
+    // Confirm breakthrough -> Qi Refining bamboo forest Dojo
+    await tester.tap(find.text('跳过过场'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/05_dojo_qi.png'),
+    );
+
+    // 6. Practice tab (修炼) with active session running
+    await tester.tap(find.text('修炼'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('开启周天修炼'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('模拟步履 +500步'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/06_practice.png'),
+    );
+
+    // 7. Immortal Path tab (仙途)
+    await tester.tap(find.text('仙途'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/07_immortal_path.png'),
+    );
+
+    // 8. Self Profile tab (吾身)
+    await tester.tap(find.text('吾身'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/08_self_profile.png'),
+    );
+  });
+}

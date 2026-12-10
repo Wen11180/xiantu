@@ -1,0 +1,22 @@
+name: xiantu
+description: "仙途 Xiantu — 国风艺术品级沉浸式修仙运动应用 (M1 / V0.2 美术垂直切片)"
+publish_to: 'none'
+version: 0.2.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/manifest.json
