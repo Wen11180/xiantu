@@ -6,6 +6,9 @@ import '../../core/theme/xiantu_colors.dart';
 
 /// Restrained pale-gold Dantian & Dojo resonance halo behind the cultivator.
 /// Intensity and radius scale organically with real [cultivationProgress] (0.0..1.0).
+///
+/// When [centerOverride] is provided (e.g. from `DojoSceneAnchors.computeDantianCenter`),
+/// anchors the aura directly inside the shared `BoxFit.cover` scene coordinate space.
 class DantianAuraLayer extends StatelessWidget {
   const DantianAuraLayer({
     super.key,
@@ -13,12 +16,16 @@ class DantianAuraLayer extends StatelessWidget {
     required this.cultivationProgress,
     required this.isQiRealm,
     required this.reducedMotion,
+    this.centerOverride,
+    this.referenceExtentOverride,
   });
 
   final double progress;
   final double cultivationProgress;
   final bool isQiRealm;
   final bool reducedMotion;
+  final Offset? centerOverride;
+  final double? referenceExtentOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +43,8 @@ class DantianAuraLayer extends StatelessWidget {
             phase: reducedMotion ? 0.25 : progress,
             resonance: effectiveResonance.clamp(0.0, 1.0),
             isQiRealm: isQiRealm,
+            centerOverride: centerOverride,
+            referenceExtentOverride: referenceExtentOverride,
           ),
           size: Size.infinite,
         ),
@@ -49,20 +58,26 @@ class _DantianAuraPainter extends CustomPainter {
     required this.phase,
     required this.resonance,
     required this.isQiRealm,
+    this.centerOverride,
+    this.referenceExtentOverride,
   });
 
   final double phase;
   final double resonance;
   final bool isQiRealm;
+  final Offset? centerOverride;
+  final double? referenceExtentOverride;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
 
-    final Offset center = Offset(size.width * 0.5, size.height * 0.67);
+    final Offset center =
+        centerOverride ?? Offset(size.width * 0.5, size.height * 0.67);
     final double breathe = 1.0 + 0.05 * math.sin(phase * 2 * math.pi * 2.0);
-    final double baseRadius =
-        math.min(size.width, size.height) * (0.18 + 0.18 * resonance) * breathe;
+    final double refExtent =
+        referenceExtentOverride ?? math.min(size.width, size.height);
+    final double baseRadius = refExtent * (0.18 + 0.18 * resonance) * breathe;
 
     final Paint outerHalo = Paint()
       ..shader = RadialGradient(
@@ -95,6 +110,8 @@ class _DantianAuraPainter extends CustomPainter {
   bool shouldRepaint(covariant _DantianAuraPainter oldDelegate) {
     return oldDelegate.phase != phase ||
         oldDelegate.resonance != resonance ||
-        oldDelegate.isQiRealm != isQiRealm;
+        oldDelegate.isQiRealm != isQiRealm ||
+        oldDelegate.centerOverride != centerOverride ||
+        oldDelegate.referenceExtentOverride != referenceExtentOverride;
   }
 }

@@ -16,11 +16,12 @@ enum ArtSlotKind {
 
 /// Standardized AI art asset slot bound to [ArtAssetRegistry].
 ///
-/// Rendering rules (M1.1):
+/// Rendering rules (M1.1 / CODEX-002):
 /// 1. `approvedProduction` (status == approved + file bundled + license + SHA256 match):
 ///    Renders the official asset file.
 /// 2. `devDraftPreview` (non-release only, explicit dev flag enabled, status == draft):
-///    Renders the draft file with a mandatory unapproved watermark.
+///    Renders the draft file with a mandatory unapproved watermark (either inline
+///    or unified at scene-composer level when [showDraftWatermark] is false).
 /// 3. `placeholder` (pending / rejected / failed validation):
 ///    Renders a calm, museum-grade Song-paper canvas reserve without exposing
 ///    raw file paths or `pending` engineering clutter unless [showDevAssetLabels]
@@ -34,6 +35,8 @@ class ArtAssetSlot extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.allowDevDraftPreview = false,
     this.showDevAssetLabels = false,
+    this.showDraftWatermark = true,
+    this.overridePlaceholderSubtitle,
     this.accentTint,
   });
 
@@ -43,6 +46,8 @@ class ArtAssetSlot extends StatelessWidget {
   final BoxFit fit;
   final bool allowDevDraftPreview;
   final bool showDevAssetLabels;
+  final bool showDraftWatermark;
+  final String? overridePlaceholderSubtitle;
   final Color? accentTint;
 
   @override
@@ -62,13 +67,14 @@ class ArtAssetSlot extends StatelessWidget {
       final Widget image = Image.asset(
         resolved.entry!.bundlePath,
         fit: fit,
+        filterQuality: FilterQuality.medium,
         errorBuilder:
             (BuildContext context, Object error, StackTrace? stackTrace) {
           return _buildCleanPlaceholder(resolved, overrideStatus: 'load_error');
         },
       );
 
-      if (resolved.isDraftPreview) {
+      if (resolved.isDraftPreview && showDraftWatermark) {
         return Stack(
           fit: StackFit.passthrough,
           children: <Widget>[
@@ -134,6 +140,8 @@ class ArtAssetSlot extends StatelessWidget {
           plannedPath: plannedPath,
           statusText: statusText,
           showDevLabels: showDevAssetLabels,
+          subtitle: overridePlaceholderSubtitle ??
+              '大幅工笔化身立绘预留画框 · 随境界同步更换服饰与灵气',
         );
       case ArtSlotKind.foregroundOverlay:
         if (!showDevAssetLabels) {
@@ -322,6 +330,7 @@ class _PortraitShowcaseReserve extends StatelessWidget {
     required this.plannedPath,
     required this.statusText,
     required this.showDevLabels,
+    required this.subtitle,
   });
 
   final String assetId;
@@ -329,6 +338,7 @@ class _PortraitShowcaseReserve extends StatelessWidget {
   final String plannedPath;
   final String statusText;
   final bool showDevLabels;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -358,39 +368,39 @@ class _PortraitShowcaseReserve extends StatelessWidget {
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Container(
-                  width: 68,
-                  height: 68,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: XiantuColors.pineInk.withValues(alpha: 0.06),
-                    border: Border.all(
-                      color: XiantuColors.qiGold.withValues(alpha: 0.48),
-                      width: 0.9,
+                children: <Widget>[
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: XiantuColors.pineInk.withValues(alpha: 0.06),
+                      border: Border.all(
+                        color: XiantuColors.qiGold.withValues(alpha: 0.48),
+                        width: 0.9,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.self_improvement_outlined,
+                      size: 34,
+                      color: XiantuColors.pineInk.withValues(alpha: 0.68),
                     ),
                   ),
-                  child: Icon(
-                    Icons.self_improvement_outlined,
-                    size: 34,
-                    color: XiantuColors.pineInk.withValues(alpha: 0.68),
+                  const SizedBox(height: 12),
+                  Text(
+                    title,
+                    style: XiantuTypography.sectionTitle(),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  style: XiantuTypography.sectionTitle(),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '大幅工笔化身立绘预留画框 · 随境界同步更换服饰与灵气',
-                  textAlign: TextAlign.center,
-                  style: XiantuTypography.caption(),
-                ),
-                if (showDevLabels) ...<Widget>[
-                  const SizedBox(height: 8),
-                  _DevTagChip(text: '$assetId · $plannedPath ($statusText)'),
-                ],
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: XiantuTypography.caption(),
+                  ),
+                  if (showDevLabels) ...<Widget>[
+                    const SizedBox(height: 8),
+                    _DevTagChip(text: '$assetId · $plannedPath ($statusText)'),
+                  ],
               ],
             ),
           ),

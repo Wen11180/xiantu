@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "note": "All assets pending; paths planned, not existing.",
+  "note": "CODEX-002 dev preview integration: 5 Mortal Dojo assets from art/dojo-001@68c265a59748bf5fcf04cfb99935ff8f8b496e1c are staged as unapproved draft (license: null, blocked by --release gate); remaining 7 M1 assets stay pending.",
   "assets": [
     {
       "id": "mortal_scene",
       "type": "scene",
       "path": "mortal/background.webp",
-      "status": "pending",
-      "source": null,
+      "status": "draft",
+      "source": "art/dojo-001@68c265a59748bf5fcf04cfb99935ff8f8b496e1c (art/drafts/dojo-001/assets/mortal/background.webp, 1440x2560)",
       "license": null,
-      "model": null,
-      "reference": null,
+      "model": "DOJO-001 draft",
+      "reference": "docs/ART_INTEGRATION_CONTRACT.md",
       "prompt": null,
-      "sha256": null
+      "sha256": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd"
     },
     {
       "id": "qi_scene",
@@ -30,25 +30,25 @@
       "id": "male_mortal",
       "type": "character",
       "path": "characters/male_mortal.png",
-      "status": "pending",
-      "source": null,
+      "status": "draft",
+      "source": "art/dojo-001@68c265a59748bf5fcf04cfb99935ff8f8b496e1c (art/drafts/dojo-001/assets/characters/male_mortal.png, 1080x1920)",
       "license": null,
-      "model": null,
-      "reference": null,
+      "model": "DOJO-001 draft",
+      "reference": "docs/ART_INTEGRATION_CONTRACT.md",
       "prompt": null,
-      "sha256": null
+      "sha256": "af77c6cee9cf076822d1a091bcfd622fdc75dd56f809bd03181b413935a8f0fc"
     },
     {
       "id": "female_mortal",
       "type": "character",
       "path": "characters/female_mortal.png",
-      "status": "pending",
-      "source": null,
+      "status": "draft",
+      "source": "art/dojo-001@68c265a59748bf5fcf04cfb99935ff8f8b496e1c (art/drafts/dojo-001/assets/characters/female_mortal.png, 1080x1920)",
       "license": null,
-      "model": null,
-      "reference": null,
+      "model": "DOJO-001 draft",
+      "reference": "docs/ART_INTEGRATION_CONTRACT.md",
       "prompt": null,
-      "sha256": null
+      "sha256": "72ba4ac5e79c114c747355294c2394eaeed3b78f9a1ea76b93ed7e5b7642a43b"
     },
     {
       "id": "male_qi",
@@ -90,25 +90,25 @@
       "id": "mist",
       "type": "overlay",
       "path": "shared/mist.png",
-      "status": "pending",
-      "source": null,
+      "status": "draft",
+      "source": "art/dojo-001@68c265a59748bf5fcf04cfb99935ff8f8b496e1c (art/drafts/dojo-001/assets/shared/mist.png, 1024x1024)",
       "license": null,
-      "model": null,
-      "reference": null,
+      "model": "DOJO-001 draft",
+      "reference": "docs/ART_INTEGRATION_CONTRACT.md",
       "prompt": null,
-      "sha256": null
+      "sha256": "41e0e69f2bf7c387c7f45bb8badc30717f323a92988d71df31f1632b01b4efda"
     },
     {
       "id": "mortal_foreground",
       "type": "overlay",
       "path": "mortal/foreground.png",
-      "status": "pending",
-      "source": null,
+      "status": "draft",
+      "source": "art/dojo-001@68c265a59748bf5fcf04cfb99935ff8f8b496e1c (art/drafts/dojo-001/optional/foreground-720x1280.png, 720x1280 low-res budget variant)",
       "license": null,
-      "model": null,
-      "reference": null,
+      "model": "DOJO-001 draft",
+      "reference": "docs/ART_INTEGRATION_CONTRACT.md",
       "prompt": null,
-      "sha256": null
+      "sha256": "49dccd2505f7e1b14e33f18144ae603c862683a560ce7ca64a645dcf6daa9f6d"
     },
     {
       "id": "qi_foreground",

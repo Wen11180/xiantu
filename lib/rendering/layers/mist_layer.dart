@@ -3,15 +3,26 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/xiantu_colors.dart';
+import '../dojo_scene_anchors.dart';
 
 /// Slow-drifting translucent mist layer composited between background mountains
-/// and the midground character. Respects [reducedMotion] and [lowPowerMode].
+/// and the midground character.
+///
+/// When [mistBundlePath] and [coveredSceneRect] are provided (active draft preview
+/// or approved `mist.png`), renders the actual seamlessly horizontally tiled
+/// mist texture (`tile_x: true`) aligned to [anchors] (`y = 550/2560`,
+/// `h = 810/2560`, `alpha_multiplier = 0.42`). Otherwise falls back to the
+/// procedural placeholder mist painter.
 class MistLayer extends StatelessWidget {
   const MistLayer({
     super.key,
     required this.progress,
     required this.reducedMotion,
     this.opacity = 0.32,
+    this.mistBundlePath,
+    this.coveredSceneRect,
+    this.anchors = DojoSceneAnchors.mortalDojoDraft,
+    this.cultivationProgress = 0.0,
   });
 
   /// Normalized animation phase [0.0, 1.0).
@@ -19,8 +30,29 @@ class MistLayer extends StatelessWidget {
   final bool reducedMotion;
   final double opacity;
 
+  /// Optional bundled mist texture path (`assets/shared/mist.png`) when active.
+  final String? mistBundlePath;
+
+  /// Shared `BoxFit.cover` scene rectangle so mist stays locked to the mountains.
+  final Rect? coveredSceneRect;
+
+  /// Anchor spec providing mist vertical band and alpha multiplier.
+  final DojoSceneAnchors anchors;
+
+  /// Real cultivation progress [0.0, 1.0] for subtle atmospheric resonance.
+  final double cultivationProgress;
+
   @override
   Widget build(BuildContext context) {
+    if (mistBundlePath != null &&
+        coveredSceneRect != null &&
+        !coveredSceneRect!.isEmpty) {
+      return _buildTexturedMist(
+        bundlePath: mistBundlePath!,
+        sceneRect: coveredSceneRect!,
+      );
+    }
+
     return RepaintBoundary(
       child: IgnorePointer(
         child: CustomPaint(
@@ -29,6 +61,60 @@ class MistLayer extends StatelessWidget {
             opacity: opacity,
           ),
           size: Size.infinite,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTexturedMist({
+    required String bundlePath,
+    required Rect sceneRect,
+  }) {
+    final Rect bandRect = anchors.computeMistBandRect(sceneRect);
+    final double tileWidth = bandRect.height; // 1024x1024 square seamless tile
+    final double phase = reducedMotion ? 0.0 : (progress % 1.0);
+    final double shiftX = -phase * tileWidth;
+    final int tileCount = (bandRect.width / tileWidth).ceil() + 2;
+
+    // Centered around anchors.mistAlphaMultiplier (0.42), gently scaling with cultivation.
+    final double effectiveAlpha = (anchors.mistAlphaMultiplier *
+            (0.90 + 0.24 * cultivationProgress.clamp(0.0, 1.0)))
+        .clamp(0.28, 0.56);
+
+    return RepaintBoundary(
+      child: IgnorePointer(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            Positioned.fromRect(
+              rect: bandRect,
+              child: ClipRect(
+                child: Opacity(
+                  opacity: effectiveAlpha,
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: List<Widget>.generate(tileCount, (int index) {
+                      return Positioned(
+                        left: shiftX + index * tileWidth,
+                        top: 0,
+                        width: tileWidth,
+                        height: bandRect.height,
+                        child: Image.asset(
+                          bundlePath,
+                          key: index == 0
+                              ? const ValueKey<String>('mist_texture_tile_0')
+                              : null,
+                          fit: BoxFit.fill,
+                          filterQuality: FilterQuality.medium,
+                          gaplessPlayback: true,
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

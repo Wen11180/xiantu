@@ -18,6 +18,10 @@ import '../dev/developer_tools_screen.dart';
 ///
 /// Strictly excludes unapproved concept-art features (no 法宝/行囊/气血/真气/体魄/神识)
 /// and keeps raw asset paths / pending status lists out of user-facing UI.
+///
+/// CODEX-002 portrait guard: DOJO-001 `male_mortal` / `female_mortal` drafts are
+/// back-facing meditation silhouettes for the Dojo sanctuary only and MUST NOT
+/// be reused as front-facing portraits on this page.
 class SelfProfilePage extends StatelessWidget {
   const SelfProfilePage({
     super.key,
@@ -79,6 +83,11 @@ class SelfProfilePage extends StatelessWidget {
     final bool reducedMotion = settings.reducedMotion ||
         (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
 
+    // Guard: DOJO-001 back-facing meditation drafts (`male_mortal` / `female_mortal`)
+    // must NOT be displayed as front-facing portraits on SelfProfilePage.
+    final bool isBackFacingDojoDraft = st.realmId == RealmId.mortal &&
+        settings.effectiveDevDraftPreview;
+
     return Scaffold(
       backgroundColor: XiantuColors.xuanPaper,
       body: SafeArea(
@@ -129,8 +138,9 @@ class SelfProfilePage extends StatelessWidget {
                             cultivationProgress: controller.cultivationProgress,
                             reducedMotion: reducedMotion,
                             isQiRealm: st.realmId != RealmId.mortal,
-                                                      ),
-                          // Dedicated full-height portrait showcase slot
+                          ),
+                          // Dedicated full-height front portrait showcase slot
+                          // (intentionally blocks back-facing Dojo draft assets)
                           Padding(
                             padding: const EdgeInsets.fromLTRB(22, 14, 22, 12),
                             child: ArtAssetSlot(
@@ -138,9 +148,11 @@ class SelfProfilePage extends StatelessWidget {
                               registry: controller.assetRegistry,
                               kind: ArtSlotKind.portraitShowcase,
                               fit: BoxFit.contain,
-                              allowDevDraftPreview:
-                                  settings.effectiveDevDraftPreview,
+                              allowDevDraftPreview: false,
                               showDevAssetLabels: settings.showDevAssetLabels,
+                              overridePlaceholderSubtitle: isBackFacingDojoDraft
+                                  ? '正面立绘待独立交付 · 当前道场背影草稿仅用于道场打坐'
+                                  : null,
                             ),
                           ),
                           // Top-left realm seal
@@ -312,7 +324,8 @@ class SelfProfilePage extends StatelessWidget {
                 children: <Widget>[
                   Padding(
                     padding: const EdgeInsets.only(top: 6, bottom: 4),
-                    child: Text('体验与无障碍设置', style: XiantuTypography.sectionTitle()),
+                    child:
+                        Text('体验与无障碍设置', style: XiantuTypography.sectionTitle()),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
@@ -326,7 +339,8 @@ class SelfProfilePage extends StatelessWidget {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('低功耗模式（限帧 30fps）', style: XiantuTypography.body()),
+                    title: Text('低功耗模式（限帧 30fps）',
+                        style: XiantuTypography.body()),
                     subtitle: Text(
                       '降低动效帧率以延长续航并减轻发热',
                       style: XiantuTypography.caption(),

@@ -273,8 +273,23 @@ class AssetReleaseVerifier {
           );
         }
       } else if (status == 'draft') {
-        if (diskFile.existsSync() && diskFile.lengthSync() == 0) {
-          errors.add('[$id] Draft asset file on disk is empty (0 bytes): $bundlePath');
+        if (diskFile.existsSync()) {
+          final List<int> bytes = diskFile.readAsBytesSync();
+          if (bytes.isEmpty) {
+            errors.add('[$id] Draft asset file on disk is empty (0 bytes): $bundlePath');
+          } else if (sha.isNotEmpty) {
+            if (!_sha256Pattern.hasMatch(sha)) {
+              errors.add('[$id] Draft asset has invalid sha256 format.');
+            } else {
+              final String actualSha = sha256.convert(bytes).toString();
+              if (actualSha.toLowerCase() != sha.toLowerCase()) {
+                errors.add(
+                  '[$id] Draft SHA256 mismatch for $bundlePath '
+                  '(expected: $sha, actual: $actualSha)',
+                );
+              }
+            }
+          }
         }
         if (strictRelease) {
           errors.add(

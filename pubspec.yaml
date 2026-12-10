@@ -1,7 +1,7 @@
 name: xiantu
-description: "仙途 Xiantu — 国风艺术品级沉浸式修仙运动应用 (M1.2 最终工程整改)"
+description: "仙途 Xiantu — 国风艺术品级沉浸式修仙运动应用 (CODEX-002 凡人道场开发预览集成)"
 publish_to: 'none'
-version: 0.2.2+3
+version: 0.2.3+4
 
 environment:
   sdk: ^3.11.0
@@ -24,5 +24,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/manifest.json
-    # Approved AI art assets are verified against assets/manifest.json
-    # via `dart run tool/verify_assets.dart` (dev) and `--release` (release gate).
+    # CODEX-002 conditional dev-preview draft assets (art/dojo-001@68c265a59748bf5fcf04cfb99935ff8f8b496e1c).
+    # Status remains `draft` with `license: null`; strictly blocked by `dart run tool/verify_assets.dart --release`
+    # and never rendered in release builds (`kReleaseMode`).
+    - assets/mortal/background.webp
+    - assets/mortal/foreground.png
+    - assets/characters/male_mortal.png
+    - assets/characters/female_mortal.png
+    - assets/shared/mist.png
