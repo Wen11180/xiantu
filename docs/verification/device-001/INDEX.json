@@ -1,10 +1,15 @@
 {
     "schema":  "device-001-evidence-index",
-    "note":  "Hashes are computed over the exact bytes stored in git. docs/verification/** is marked -text in .gitattributes, so these values are reproducible on any checkout regardless of core.autocrlf.",
-    "generated_at_local":  "2026-12-10T21:34:58.7611714+08:00",
+    "note":  "Hashes cover the exact bytes stored in git. docs/verification/** is -text in .gitattributes, so these values are reproducible on any checkout regardless of core.autocrlf.",
+    "generated_at_local":  "2026-12-10T21:45:08.5890672+08:00",
     "algorithm":  "sha256",
-    "count":  29,
+    "count":  36,
     "files":  [
+                  {
+                      "path":  "docs/verification/device-001/clean_checkout_verification.md",
+                      "bytes":  4769,
+                      "sha256":  "8cc9193a5a90da783aef37310567ed51b97443b6530ad85c3efe51aeefa4df37"
+                  },
                   {
                       "path":  "docs/verification/device-001/data/audio_seam_analysis.json",
                       "bytes":  1525,
@@ -12,8 +17,8 @@
                   },
                   {
                       "path":  "docs/verification/device-001/data/build_artifacts.json",
-                      "bytes":  1753,
-                      "sha256":  "82b068060ae5d2b06272243560ce5b9139a297c2b5dfaf2a12a6e68e121a0d06"
+                      "bytes":  2717,
+                      "sha256":  "3173d4b47e5ba56d059455ec7a2b04cb188f6cd488a4c23c10d010c393296950"
                   },
                   {
                       "path":  "docs/verification/device-001/data/host_frame_cost.json",
@@ -79,6 +84,36 @@
                       "path":  "docs/verification/device-001/logs/ci_run_48550518028.log",
                       "bytes":  16641,
                       "sha256":  "c3eb36b527cb46d547b1d147091fd725b847e34c12adda851d3ece8bccfd2d17"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/cleancheckout_analyze.log",
+                      "bytes":  11326,
+                      "sha256":  "81601d4b4232a794aa5a8961bfa790ca1c4c4b28c46112f1de52539ff95631c4"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/cleancheckout_asset_gate_dev.log",
+                      "bytes":  345,
+                      "sha256":  "84297a22af9ea95e74b3326b811892c285cd899151f46befd5744df58658fdb3"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/cleancheckout_asset_gate_release_negative.log",
+                      "bytes":  1786,
+                      "sha256":  "90da885dad69c963432509301c3eeef80a855e0e5bf025164c7195ab0d2e67f4"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/cleancheckout_non_golden_tests.log",
+                      "bytes":  17780,
+                      "sha256":  "5b5be03bbc7140e0cdfa5946e0f2f3ea75b509447e22f460281ddc45c5396cc6"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/cleancheckout_probes.log",
+                      "bytes":  3312,
+                      "sha256":  "8d4a4f7544041638287fff7a560689a97b3763b7d106bdf11f3f2643785e6d6b"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/cleancheckout_switch_peak_probe.log.json",
+                      "bytes":  6717,
+                      "sha256":  "f7223bd9a7dbbfe73ee725881b598a139b9d689499d8060944b79468346b76af"
                   },
                   {
                       "path":  "docs/verification/device-001/logs/device_001_probes_after_fix.log",

@@ -1,0 +1,11 @@
+Xiantu Asset Manifest Verification Summary:
+  Total entries   : 18
+  Required M1 IDs : 12
+  approved        : 0
+  draft           : 11
+  pending         : 7
+  rejected        : 0
+  mode            : DEV_CI
+  release_ready   : false
+
+Development CI verification PASSED (NOTE: Formal release gate is NOT passed while assets remain pending/draft).

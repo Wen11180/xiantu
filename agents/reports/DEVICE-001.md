@@ -75,7 +75,8 @@
 
 | 产物 | 模式 | ABI | 字节 | SHA-256 |
 |:--|:--|:--|--:|:--|
-| `app-profile.apk` | profile | `android-x64` | `47,378,413` | `D216EEAE676D4D538342A5370C59EECFEA16FE11F3F15A5BF13CF00557A554E8` |
+| `app-profile.apk`（早期草稿树，已废止） | profile | `android-x64` | `47,378,413` | 见 `data/build_artifacts.json` 的 `early_draft_tree` 条 |
+| **`app-profile.apk`（由交付树重建）** | profile | `android-x64` | **`38,974,821`** | 完整摘要见 `data/build_artifacts.json` 的 `delivered_tree_profile_apk.sha256`（该副本与洁净检出 67/67 源文件逐字节一致） |
 | `app-debug.apk` | debug | `android-x64` | `78,792,690` | `AD60D55E25A072D2967EC8A8E784167283A3F4B5280D93CA29C26DF79BEFBD39` |
 
 记录：`data/build_artifacts.json`。构建物**未提交、未公开分发**，仅本地私有开发预览。
@@ -410,7 +411,22 @@ GitHub Actions Run [48550518028](https://github.com/Wen11180/xiantu/actions/runs
 
 ⇒ **Golden 基准在 CI 上零差异通过**，本次两处源码修复**未造成任何视觉回归**；本机 §8.2 的 3 项失败纯属 Windows 字体栈 / 主机 Skia 差异。CI 日志摘录：logs/ci_run_48550518028.log。
 
-### 8.4 增量文件清单
+### 8.4 洁净检出独立复核
+
+详见 `docs/verification/device-001/clean_checkout_verification.md`。把远端分支 `--single-branch` 克隆到全新目录后重跑全部门禁：
+
+| 检查（洁净检出内） | 结果 |
+|:--|:--|
+| Dev 资产门禁 | PASS（18 / approved 0 / draft 11 / pending 7 / release_ready false） |
+| Release 门禁负向 | exit 1，18 项阻断（符合预期） |
+| flutter analyze | 0 error / 0 warning / 33 info |
+| 非 Golden 全量测试 | **62 passed / 1 skipped** |
+| 切换峰值 / 反事实 / 节流节奏 | **逐项复现**（32,870,400 B；41,164,800 / 51,302,400 / 59,596,800 B；57 帧 = 29.69 fps） |
+| Android profile 构建 | PASS（由交付树逐字节一致的副本构建） |
+
+**期间发现并修复一个可验证性缺陷**：仓库原先没有 `.gitattributes`，而 `core.autocrlf=true`，git 在 checkout 时改写证据文件行尾，导致 `INDEX.json` 的 **29 条中 17 条**哈希在他人机器上无法复现。已新增 `.gitattributes`（`docs/verification/**` 标记 `-text`）、renormalize 并用真实字节重建索引；修复后同一 `core.autocrlf=true` 环境的洁净检出为 **29/29 全部匹配**。记录：`clean_checkout_verification.md` §4、`logs/cleancheckout_*.log`。
+
+### 8.5 增量文件清单
 
 | 文件 | 性质 | 默认是否运行 |
 |:--|:--|:--|
@@ -419,7 +435,9 @@ GitHub Actions Run [48550518028](https://github.com/Wen11180/xiantu/actions/runs
 | `test/rendering/motion_and_audio_integration_test.dart` | **追加**：3 项回归（淡入不被抢占 ×2、30 fps 节奏 ×1） | **是** |
 | `test/rendering/device_001_switch_peak_probe_test.dart` | **新增**：切换峰值/驻留测量，输出 JSON+CSV | 否（`XIANTU_DEVICE001_PROBE=1`，默认 `skip`） |
 | `test/rendering/device_001_host_frame_cost_probe_test.dart` | **新增**：主机帧成本与节流节奏测量 | 否（`XIANTU_DEVICE001_FRAME_PROBE=1`，默认 `skip`） |
-| `.gitignore` | **追加**：`test/failures/`（本地 Golden 失败产物） | — |
+| `.gitignore` | **追加**：`test/failures/`（本地 Golden 失败产物）、放行证据日志/数据 | — |
+| `.gitattributes` | **新增**：`docs/verification/**` 标记 `-text`（保证证据字节与哈希跨机器可复现）、钉住二进制媒体类型 | — |
+| `docs/verification/device-001/clean_checkout_verification.md` | **新增**：洁净检出复核记录（含发现并修复的索引可复现性缺陷） | — |
 | `docs/verification/device-001/**` | **新增**：证据目录（28 文件 + INDEX） | — |
 
 > 两个探测文件默认 `skip`，**不改变既有 CI 门禁语义**。

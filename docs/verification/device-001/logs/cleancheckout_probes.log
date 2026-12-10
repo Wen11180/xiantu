@@ -1,0 +1,29 @@
+﻿Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+3 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading C:/Users/用户/Documents/deepseek-harness/default-workspace/_xiantu/verify-fresh/test/rendering/device_001_switch_peak_probe_test.dart
+00:00 +0: C:/Users/用户/Documents/deepseek-harness/default-workspace/_xiantu/verify-fresh/test/rendering/device_001_switch_peak_probe_test.dart: DEVICE-001 probe: Flutter ImageCache switch peaks (gender / day-night / combined / rapid)
+00:02 +0: C:/Users/用户/Documents/deepseek-harness/default-workspace/_xiantu/verify-fresh/test/rendering/device_001_host_frame_cost_probe_test.dart: DEVICE-001 host probe: frame build/paint cost, software raster cost, low-power throttle cadence
+DEVICE-001 host frame probe written to docs/verification/device-001/data
+  dawn_male_normal: frame p50=4.348ms p95=6.008ms p99=7.118ms | raster p50=24.857ms p95=31.308ms max=31.308ms
+  night_female_normal: frame p50=3.639ms p95=5.372ms p99=6.441ms | raster p50=24.898ms p95=32.857ms max=32.857ms
+  night_female_lowpower: frame p50=0.682ms p95=3.015ms p99=3.351ms | raster p50=22.798ms p95=23.469ms max=23.469ms
+  night_female_reduced_motion: frame p50=0.032ms p95=0.059ms p99=0.085ms | raster p50=24.826ms p95=25.127ms max=25.127ms
+  throttle cadence: {normal: {vsync_ticks: 120, emitted_frames: 120, emitted_fps_over_2s: 62.5, throttle_gate: unthrottled}, low_power: {vsync_ticks: 120, emitted_frames: 57, emitted_fps_over_2s: 29.69, throttle_gate: lowPowerFrameInterval=33333us}}
+00:02 +1: C:/Users/用户/Documents/deepseek-harness/default-workspace/_xiantu/verify-fresh/test/rendering/device_001_switch_peak_probe_test.dart: DEVICE-001 probe: Flutter ImageCache switch peaks (gender / day-night / combined / rapid)
+DEVICE-001 probe written to docs/verification/device-001/data (total 7182 ms)
+  gender_male_to_female: worst=32.8704MB median=32.8704MB residency=32.8704MB first=32870400B warmmax=32870400B live=6 settle=27.28ms
+  gender_female_to_male: worst=32.8704MB median=32.8704MB residency=32.8704MB first=32870400B warmmax=32870400B live=1 settle=22.2ms
+  daynight_dawn_to_night: worst=32.8704MB median=32.8704MB residency=32.8704MB first=32870400B warmmax=32870400B live=6 settle=22.67ms
+  daynight_night_to_dawn: worst=32.8704MB median=32.8704MB residency=32.8704MB first=32870400B warmmax=32870400B live=6 settle=23.36ms
+  combined_dawn_male_to_night_female: worst=32.8704MB median=32.8704MB residency=32.8704MB first=32870400B warmmax=32870400B live=6 settle=17.87ms
+  rapid_roundtrip_10x: worst=32.8704MB median=32.8704MB residency=32.8704MB first=32870400B warmmax=32870400B live=6 settle=290.49ms
+  counterfactual_gender_switch: worst=nullMB median=nullMB residency=41.1648MB first=nullB warmmax=nullB live=0 settle=nullms
+  counterfactual_daynight_switch: worst=nullMB median=nullMB residency=51.3024MB first=nullB warmmax=nullB live=0 settle=nullms
+  counterfactual_combined_switch: worst=nullMB median=nullMB residency=59.5968MB first=nullB warmmax=nullB live=0 settle=nullms
+00:07 +2: All tests passed!

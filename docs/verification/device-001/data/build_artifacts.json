@@ -1,26 +1,34 @@
 {
-    "install_state":  "not_installed - no Android device or working emulator on this host (see report §2)",
-    "generated_at_local":  "2026-12-10T20:16:52.8467114+08:00",
-    "note":  "Local development-preview APKs built from a copy of the repo at an ASCII path; not distributed, not committed.",
-    "android_build_constraint":  "Gradle refuses non-ASCII project paths on Windows (android/checkProjectPath). The repo path contains CJK characters, so APKs were built from an identical copy at D:\\Tools\\work\\xiantu with only android/gradle.properties adjusted for the local machine (kotlin.incremental=false; lowered JVM heap). No product/test source differs.",
+    "generated_at_local":  "2026-12-10T21:43:05.3441030+08:00",
+    "note":  "Local development-preview APKs built from an ASCII-path copy of the committed tree; not distributed, not committed.",
+    "android_build_constraint":  "Gradle refuses non-ASCII project paths on Windows (android/checkProjectPath). The repository path contains CJK characters, so APKs are built from a byte-identical copy at an ASCII path, with only android/gradle.properties adjusted for this machine (kotlin.incremental=false, lowered JVM heap). Verified: 67 source files under lib/test/assets/tool hash-identical to the clean checkout, plus identical pubspec.yaml.",
     "toolchain":  {
-                      "jdk":  "Temurin 17.0.21.1+2",
+                      "flutter":  "3.50.2 (stable, engine 243fd89367, Dart 3.14.2)",
                       "android_sdk":  "platform android-36, build-tools 36.0.0, ndk 28.2.13676358, platform-tools 37.0.3",
-                      "gradle":  "9.5.0 (wrapper), AGP 9.3.1, Kotlin 2.4.20",
-                      "flutter":  "3.50.2 (stable, engine 243fd89367, Dart 3.14.2)"
+                      "jdk":  "Temurin 17.0.21.1+2",
+                      "gradle":  "9.5.0 (wrapper), AGP 9.3.1, Kotlin 2.4.20"
                   },
-    "profile_apk":  {
-                        "abi":  "android-x64 only (emulator target)",
-                        "sha256":  "D216EEAE676D4D538342A5370C59EECFEA16FE11F3F15A5BF13CF00557A554E8",
-                        "file":  "app-profile.apk",
-                        "bytes":  47378413,
-                        "mode":  "profile"
-                    },
+    "delivered_tree_profile_apk":  {
+                                       "source_commit":  "ca189c614d372832ab778f1614fc9a5e823e56d3",
+                                       "file":  "app-profile.apk",
+                                       "bytes":  38974821,
+                                       "sha256":  "a1886b62909abd104a8d93d2d57d15234357d3d20cdbb1edabf995a759b01670",
+                                       "abi":  "android-x64",
+                                       "mode":  "profile",
+                                       "verified":  "67/67 source files byte-identical to the clean checkout; pubspec.yaml identical"
+                                   },
+    "early_draft_tree":  {
+                             "note":  "Superseded build from an intermediate draft of this same work; kept only for traceability of the earlier report revision.",
+                             "profile_bytes":  47378413,
+                             "profile_sha256":  "d216eeae676d4d538342a5370c59eecfea16fe11f3f15a5bf13cf00557a554e8"
+                         },
     "debug_apk":  {
-                      "abi":  "android-x64 only",
-                      "sha256":  "AD60D55E25A072D2967EC8A8E784167283A3F4B5280D93CA29C26DF79BEFBD39",
                       "file":  "app-debug.apk",
                       "bytes":  78792690,
-                      "mode":  "debug"
-                  }
+                      "sha256":  "ad60d55e25a072d2967ec8a8e784167283a3f4b5280d93ca29c26df79befbd39",
+                      "abi":  "android-x64",
+                      "mode":  "debug",
+                      "note":  "built from the same tree before the final docs commits; reproduce with flutter build apk --debug --target-platform android-x64"
+                  },
+    "install_state":  "not_installed - no Android device or working emulator on this host (see report section 2)"
 }
