@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "project": "Xiantu",
+  "phase": "M1 art vertical slice",
+  "integration_branch": "phase/m1-art-slice",
+  "engineering_head_at_setup": "ba5ace80ac0500a59e8637407a1f9288077f8df2",
+  "engineering_review": "pending independent M1.2 review",
+  "art_release_gate": "not passed",
+  "tasks": [
+    {
+      "id": "DOJO-001",
+      "owner": "仙途道场开发GPT",
+      "status": "assigned",
+      "spec": "agents/tasks/DOJO-001.md",
+      "delivery_branch": "art/dojo-001"
+    },
+    {
+      "id": "CODEX-001",
+      "owner": "Codex",
+      "status": "review_required",
+      "spec": "agents/tasks/CODEX-001.md"
+    },
+    {
+      "id": "MOTION",
+      "owner": "动效与音频Agent",
+      "status": "blocked",
+      "reason": "等待凡人静态合成验收"
+    }
+  ],
+  "trigger": "manual by user; repository is shared task board, not automatic execution",
+  "approval": "user final sign-off"
+}

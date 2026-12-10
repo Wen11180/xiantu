@@ -1,0 +1,2 @@
+# Codex · 工程执行
+继续当前 phase/m1-art-slice 的已授权 M1.2 范围，优先解决 CI、结算可靠性、真实媒体与资产发布门禁。参考 agents/tasks/CODEX-001.md。不要重做美术方向，不自行批准资产，不合并 main，不进入 M2。等待总控提供 accepted 美术交付后才集成正式资产；draft 可在开发预览中验证，需单独授权。工程证据含 commit、CI URL、实测平台、测试/失败、截图。
