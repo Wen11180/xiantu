@@ -1,0 +1,37 @@
+name: Xiantu Flutter CI
+
+on:
+  push:
+    branches: [main, 'phase/**']
+  pull_request:
+    branches: [main, 'phase/**']
+
+jobs:
+  verify:
+    name: Asset Gate, Analyze, Test & Web Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Verify AI art asset manifest and bundling gate
+        run: dart run tool/verify_assets.dart
+
+      - name: Run static analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run unit, persistence, rendering and widget tests
+        run: flutter test --reporter expanded
+
+      - name: Build web release bundle (verification target)
+        run: flutter build web --release

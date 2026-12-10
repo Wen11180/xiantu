@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../theme/xiantu_colors.dart';
 import '../theme/xiantu_typography.dart';
-import 'art_asset_manifest.dart';
 import 'art_asset_registry.dart';
 
 enum ArtSlotKind {
   sceneBackground,
   characterFigure,
+  portraitShowcase,
   foregroundOverlay,
   meridianFigure,
   breakthroughMedia,
@@ -15,11 +15,15 @@ enum ArtSlotKind {
 
 /// Standardized AI art asset slot bound to [ArtAssetRegistry].
 ///
-/// - When the entry in `assets/manifest.json` has `status == "approved"`, it
-///   loads and renders the actual image asset.
-/// - When the entry is `pending`, `draft`, `rejected`, or missing, it renders
-///   an explicit, tasteful Song-paper architectural placeholder with clear
-///   status labeling — NEVER disguising crude vector shapes as final art.
+/// Rendering rules (M1.1):
+/// 1. `approvedProduction` (status == approved + file bundled + license + SHA256 match):
+///    Renders the official asset file.
+/// 2. `devDraftPreview` (non-release only, explicit dev flag enabled, status == draft):
+///    Renders the draft file with a mandatory unapproved watermark.
+/// 3. `placeholder` (pending / rejected / failed validation):
+///    Renders a calm, museum-grade Song-paper canvas reserve without exposing
+///    raw file paths or `pending` engineering clutter unless [showDevAssetLabels]
+///    is explicitly enabled from Developer Tools.
 class ArtAssetSlot extends StatelessWidget {
   const ArtAssetSlot({
     super.key,
@@ -27,7 +31,8 @@ class ArtAssetSlot extends StatelessWidget {
     required this.registry,
     required this.kind,
     this.fit = BoxFit.cover,
-    this.showPlaceholderBadge = true,
+    this.allowDevDraftPreview = false,
+    this.showDevAssetLabels = false,
     this.accentTint,
   });
 
@@ -35,85 +40,123 @@ class ArtAssetSlot extends StatelessWidget {
   final ArtAssetRegistry registry;
   final ArtSlotKind kind;
   final BoxFit fit;
-  final bool showPlaceholderBadge;
+  final bool allowDevDraftPreview;
+  final bool showDevAssetLabels;
   final Color? accentTint;
 
   @override
   Widget build(BuildContext context) {
-    final ArtAssetEntry? entry = registry.entryFor(assetId);
+    final ResolvedArtAsset resolved = registry.resolve(
+      assetId,
+      allowDevDraftPreview: allowDevDraftPreview,
+    );
 
-    if (entry != null && entry.isApproved) {
-      return Image.asset(
-        entry.bundlePath,
+    if (resolved.shouldRenderAssetFile && resolved.entry != null) {
+      final Widget image = Image.asset(
+        resolved.entry!.bundlePath,
         fit: fit,
         errorBuilder:
             (BuildContext context, Object error, StackTrace? stackTrace) {
-          return _buildHonestPlaceholder(
-            entry: entry,
-            overrideStatus: 'missing_file',
-          );
+          return _buildCleanPlaceholder(resolved, overrideStatus: 'load_error');
         },
       );
+
+      if (resolved.isDraftPreview) {
+        return Stack(
+          fit: StackFit.passthrough,
+          children: <Widget>[
+            image,
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: XiantuColors.cinnabarRed.withValues(alpha: 0.90),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  '开发预览 · 未审批 (draft)',
+                  style: XiantuTypography.caption(color: XiantuColors.warmSilk)
+                      .copyWith(fontSize: 10, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+      return image;
     }
 
-    return _buildHonestPlaceholder(entry: entry);
+    return _buildCleanPlaceholder(resolved);
   }
 
-  Widget _buildHonestPlaceholder({
-    required ArtAssetEntry? entry,
+  Widget _buildCleanPlaceholder(
+    ResolvedArtAsset resolved, {
     String? overrideStatus,
   }) {
     final String title = ArtAssetRegistry.displayTitleFor(assetId);
     final String statusText =
-        overrideStatus ?? (entry?.status.name ?? 'unregistered');
-    final String plannedPath = entry?.path ?? 'unmapped';
+        overrideStatus ?? (resolved.entry?.status.name ?? 'unregistered');
+    final String plannedPath = resolved.entry?.path ?? 'unmapped';
 
     switch (kind) {
       case ArtSlotKind.sceneBackground:
-        return _ScenePlaceholderCanvas(
+        return _ScenePaperCanvas(
           assetId: assetId,
           title: title,
           plannedPath: plannedPath,
           statusText: statusText,
-          showBadge: showPlaceholderBadge,
+          showDevLabels: showDevAssetLabels,
           accentTint: accentTint ?? XiantuColors.mountainGreen,
         );
       case ArtSlotKind.characterFigure:
       case ArtSlotKind.meridianFigure:
-        return _CharacterPlaceholderFrame(
+        return _CharacterReserveFrame(
           assetId: assetId,
           title: title,
           plannedPath: plannedPath,
           statusText: statusText,
-          showBadge: showPlaceholderBadge,
+          showDevLabels: showDevAssetLabels,
           isMeridian: kind == ArtSlotKind.meridianFigure,
         );
-      case ArtSlotKind.foregroundOverlay:
-        return _ForegroundPlaceholderSlot(
-          assetId: assetId,
-          plannedPath: plannedPath,
-          statusText: statusText,
-          showBadge: showPlaceholderBadge,
-        );
-      case ArtSlotKind.breakthroughMedia:
-        return _BreakthroughPlaceholderSlot(
+      case ArtSlotKind.portraitShowcase:
+        return _PortraitShowcaseReserve(
           assetId: assetId,
           title: title,
           plannedPath: plannedPath,
           statusText: statusText,
-          showBadge: showPlaceholderBadge,
+          showDevLabels: showDevAssetLabels,
+        );
+      case ArtSlotKind.foregroundOverlay:
+        if (!showDevAssetLabels) {
+          return const SizedBox.shrink();
+        }
+        return Align(
+          alignment: Alignment.bottomLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 186),
+            child: _DevTagChip(text: '前景层: $assetId ($statusText)'),
+          ),
+        );
+      case ArtSlotKind.breakthroughMedia:
+        if (!showDevAssetLabels) {
+          return const SizedBox.shrink();
+        }
+        return _DevTagChip(
+          text: '突破视频槽位: $plannedPath ($statusText) · 静态/水墨降级',
         );
     }
   }
 }
 
-class _ScenePlaceholderCanvas extends StatelessWidget {
-  const _ScenePlaceholderCanvas({
+class _ScenePaperCanvas extends StatelessWidget {
+  const _ScenePaperCanvas({
     required this.assetId,
     required this.title,
     required this.plannedPath,
     required this.statusText,
-    required this.showBadge,
+    required this.showDevLabels,
     required this.accentTint,
   });
 
@@ -121,7 +164,7 @@ class _ScenePlaceholderCanvas extends StatelessWidget {
   final String title;
   final String plannedPath;
   final String statusText;
-  final bool showBadge;
+  final bool showDevLabels;
   final Color accentTint;
 
   @override
@@ -132,60 +175,56 @@ class _ScenePlaceholderCanvas extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: <Color>[
+            XiantuColors.warmSilk,
             XiantuColors.xuanPaper,
-            Color.lerp(XiantuColors.xuanPaper, accentTint, 0.16)!,
-            Color.lerp(XiantuColors.agedPaper, accentTint, 0.28)!,
-            Color.lerp(XiantuColors.pineInk, accentTint, 0.55)!,
+            Color.lerp(XiantuColors.xuanPaper, accentTint, 0.18)!,
+            Color.lerp(XiantuColors.agedPaper, accentTint, 0.34)!,
+            Color.lerp(XiantuColors.pineInk, accentTint, 0.56)!,
           ],
-          stops: const <double>[0.0, 0.34, 0.70, 1.0],
+          stops: const <double>[0.0, 0.22, 0.48, 0.76, 1.0],
         ),
       ),
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          CustomPaint(
-            painter: _CompositionGuidePainter(),
-          ),
-          if (showBadge)
-            Align(
-              alignment: const Alignment(0, -0.44),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 24),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: XiantuColors.warmSilk.withValues(alpha: 0.86),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: XiantuColors.qiGold.withValues(alpha: 0.60),
-                    width: 0.8,
+          CustomPaint(painter: _ScrollMarginPainter()),
+          // Restrained vertical inscription indicating formal shanshui painting slot
+          Align(
+            alignment: const Alignment(0.86, -0.34),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: XiantuColors.warmSilk.withValues(alpha: 0.46),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(
+                      color: XiantuColors.qiGold.withValues(alpha: 0.36),
+                      width: 0.7,
+                    ),
+                  ),
+                  child: Text(
+                    '山\n水\n画\n卷\n待\n入',
+                    textAlign: TextAlign.center,
+                    style: XiantuTypography.caption(
+                      color: XiantuColors.mutedInk.withValues(alpha: 0.85),
+                    ).copyWith(
+                      fontSize: 11,
+                      height: 1.35,
+                      fontFamilyFallback: XiantuTypography.displayFontFallback,
+                    ),
                   ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      '【美术占位 · 待接入正式 AI 母图】',
-                      style: XiantuTypography.caption(
-                        color: XiantuColors.cinnabarRed,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      title,
-                      style: XiantuTypography.body(color: XiantuColors.pineInk)
-                          .copyWith(fontSize: 13, fontWeight: FontWeight.w600),
-                      textAlign: TextAlign.center,
-                    ),
-                    Text(
-                      '$assetId · $plannedPath ($statusText)',
-                      style: XiantuTypography.caption(
-                        color: XiantuColors.mutedInk,
-                      ).copyWith(fontSize: 11),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
+              ],
+            ),
+          ),
+          if (showDevLabels)
+            Align(
+              alignment: const Alignment(0, -0.44),
+              child: _DevTagChip(
+                text: 'DEV · $title ($assetId · $plannedPath · $statusText)',
               ),
             ),
         ],
@@ -194,13 +233,13 @@ class _ScenePlaceholderCanvas extends StatelessWidget {
   }
 }
 
-class _CharacterPlaceholderFrame extends StatelessWidget {
-  const _CharacterPlaceholderFrame({
+class _CharacterReserveFrame extends StatelessWidget {
+  const _CharacterReserveFrame({
     required this.assetId,
     required this.title,
     required this.plannedPath,
     required this.statusText,
-    required this.showBadge,
+    required this.showDevLabels,
     required this.isMeridian,
   });
 
@@ -208,21 +247,21 @@ class _CharacterPlaceholderFrame extends StatelessWidget {
   final String title;
   final String plannedPath;
   final String statusText;
-  final bool showBadge;
+  final bool showDevLabels;
   final bool isMeridian;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: isMeridian ? 220 : 186,
-      height: isMeridian ? 250 : 196,
+      width: isMeridian ? 210 : 168,
+      height: isMeridian ? 240 : 186,
       decoration: BoxDecoration(
         color:
-            XiantuColors.warmSilk.withValues(alpha: isMeridian ? 0.56 : 0.44),
-        borderRadius: BorderRadius.circular(14),
+            XiantuColors.warmSilk.withValues(alpha: isMeridian ? 0.34 : 0.24),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: XiantuColors.qiGold.withValues(alpha: 0.65),
-          width: 1.0,
+          color: XiantuColors.qiGold.withValues(alpha: 0.42),
+          width: 0.85,
         ),
       ),
       child: Center(
@@ -234,33 +273,32 @@ class _CharacterPlaceholderFrame extends StatelessWidget {
               Icon(
                 isMeridian
                     ? Icons.self_improvement
-                    : Icons.person_pin_circle_outlined,
-                size: 34,
-                color: XiantuColors.pineInk.withValues(alpha: 0.72),
+                    : Icons.person_outline_rounded,
+                size: 32,
+                color: XiantuColors.pineInk.withValues(alpha: 0.56),
               ),
               const SizedBox(height: 8),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: XiantuTypography.body(color: XiantuColors.pineInk)
-                    .copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+                style: XiantuTypography.caption(
+                  color: XiantuColors.pineInk.withValues(alpha: 0.82),
+                ).copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontFamilyFallback: XiantuTypography.displayFontFallback,
+                ),
               ),
-              if (showBadge) ...<Widget>[
-                const SizedBox(height: 4),
-                Text(
-                  '角色透明图占位 ($statusText)',
-                  textAlign: TextAlign.center,
-                  style: XiantuTypography.caption(
-                    color: XiantuColors.cinnabarRed,
-                  ).copyWith(fontSize: 11),
-                ),
-                Text(
-                  plannedPath,
-                  textAlign: TextAlign.center,
-                  style: XiantuTypography.caption(
-                    color: XiantuColors.mutedInk,
-                  ).copyWith(fontSize: 10),
-                ),
+              const SizedBox(height: 2),
+              Text(
+                '工笔人物立绘待入',
+                textAlign: TextAlign.center,
+                style: XiantuTypography.caption(
+                  color: XiantuColors.mutedInk.withValues(alpha: 0.78),
+                ).copyWith(fontSize: 10),
+              ),
+              if (showDevLabels) ...<Widget>[
+                const SizedBox(height: 6),
+                _DevTagChip(text: '$assetId · $plannedPath ($statusText)'),
               ],
             ],
           ),
@@ -270,113 +308,124 @@ class _CharacterPlaceholderFrame extends StatelessWidget {
   }
 }
 
-class _ForegroundPlaceholderSlot extends StatelessWidget {
-  const _ForegroundPlaceholderSlot({
-    required this.assetId,
-    required this.plannedPath,
-    required this.statusText,
-    required this.showBadge,
-  });
-
-  final String assetId;
-  final String plannedPath;
-  final String statusText;
-  final bool showBadge;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!showBadge) {
-      return const SizedBox.shrink();
-    }
-    return Align(
-      alignment: Alignment.bottomLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 16, bottom: 186),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: XiantuColors.deepInk.withValues(alpha: 0.58),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Text(
-            '前景层占位: $assetId ($statusText)',
-            style: XiantuTypography.caption(
-              color: XiantuColors.warmSilk.withValues(alpha: 0.90),
-            ).copyWith(fontSize: 10),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BreakthroughPlaceholderSlot extends StatelessWidget {
-  const _BreakthroughPlaceholderSlot({
+class _PortraitShowcaseReserve extends StatelessWidget {
+  const _PortraitShowcaseReserve({
     required this.assetId,
     required this.title,
     required this.plannedPath,
     required this.statusText,
-    required this.showBadge,
+    required this.showDevLabels,
   });
 
   final String assetId;
   final String title;
   final String plannedPath;
   final String statusText;
-  final bool showBadge;
+  final bool showDevLabels;
 
   @override
   Widget build(BuildContext context) {
-    if (!showBadge) {
-      return const SizedBox.shrink();
-    }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      height: 248,
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: XiantuColors.deepInk.withValues(alpha: 0.62),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(12),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            XiantuColors.warmSilk,
+            XiantuColors.xuanPaper,
+            XiantuColors.agedPaper.withValues(alpha: 0.85),
+          ],
+        ),
         border: Border.all(
-          color: XiantuColors.qiGold.withValues(alpha: 0.45),
-          width: 0.7,
+          color: XiantuColors.qiGold.withValues(alpha: 0.52),
+          width: 0.9,
         ),
       ),
-      child: Text(
-        '突破视频占位 · $plannedPath ($statusText) · 当前以程序水墨转场替代',
-        textAlign: TextAlign.center,
-        style: XiantuTypography.caption(
-          color: XiantuColors.warmSilk.withValues(alpha: 0.90),
-        ).copyWith(fontSize: 11),
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          CustomPaint(painter: _ScrollMarginPainter()),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: XiantuColors.pineInk.withValues(alpha: 0.06),
+                    border: Border.all(
+                      color: XiantuColors.qiGold.withValues(alpha: 0.48),
+                      width: 0.9,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.self_improvement_outlined,
+                    size: 34,
+                    color: XiantuColors.pineInk.withValues(alpha: 0.68),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  style: XiantuTypography.sectionTitle(),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '大幅工笔化身立绘预留画框 · 随境界同步更换服饰与灵气',
+                  textAlign: TextAlign.center,
+                  style: XiantuTypography.caption(),
+                ),
+                if (showDevLabels) ...<Widget>[
+                  const SizedBox(height: 8),
+                  _DevTagChip(text: '$assetId · $plannedPath ($statusText)'),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _CompositionGuidePainter extends CustomPainter {
+class _DevTagChip extends StatelessWidget {
+  const _DevTagChip({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: XiantuColors.deepInk.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: XiantuTypography.caption(color: XiantuColors.warmSilk)
+            .copyWith(fontSize: 10),
+      ),
+    );
+  }
+}
+
+class _ScrollMarginPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Paint linePaint = Paint()
-      ..color = XiantuColors.pineInk.withValues(alpha: 0.08)
+      ..color = XiantuColors.qiGold.withValues(alpha: 0.22)
       ..strokeWidth = 0.8
       ..style = PaintingStyle.stroke;
 
-    final Rect frame = Rect.fromLTWH(12, 12, size.width - 24, size.height - 24);
+    final Rect frame = Rect.fromLTWH(10, 10, size.width - 20, size.height - 20);
     canvas.drawRect(frame, linePaint);
-
-    final double bandTop = size.height * 0.65;
-    final double bandBottom = size.height * 0.75;
-    final Paint guidePaint = Paint()
-      ..color = XiantuColors.qiGold.withValues(alpha: 0.16)
-      ..strokeWidth = 0.8;
-    canvas.drawLine(
-      Offset(16, bandTop),
-      Offset(size.width - 16, bandTop),
-      guidePaint,
-    );
-    canvas.drawLine(
-      Offset(16, bandBottom),
-      Offset(size.width - 16, bandBottom),
-      guidePaint,
-    );
   }
 
   @override

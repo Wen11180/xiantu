@@ -6,8 +6,10 @@ import '../../core/theme/xiantu_colors.dart';
 import '../../core/theme/xiantu_typography.dart';
 import '../../core/theme/xiantu_widgets.dart';
 import '../../domain/models/realm.dart';
+import '../../rendering/layers/dantian_aura_layer.dart';
 import '../../rendering/layers/mist_layer.dart';
 import '../../rendering/layers/qi_particle_layer.dart';
+import '../../rendering/media/ambient_audio_service.dart';
 
 /// 8-second Mortal -> Qi Refining breakthrough ceremony per docs/ART_BIBLE.md:
 /// 0–2s: Thin mist gathers
@@ -15,24 +17,33 @@ import '../../rendering/layers/qi_particle_layer.dart';
 /// 4–6s: Dantian subtle glow
 /// 6–8s: Ink-wash transition into bamboo forest + programmatic realm stamp.
 ///
-/// Always skippable, static fallback in reduced-motion mode, and replaying
-/// never alters cultivation numbers.
+/// M1.1 enhancements:
+/// - App lifecycle pause/resume via [WidgetsBindingObserver]
+/// - Formal video readiness check via [AmbientAudioCoordinator] with clean
+///   static/ink-wash fallback when `reducedMotion` is enabled or asset is pending
+/// - Respects `audioMuted`, `allowDevDraftPreview`, and `showDevAssetLabels`
 class BreakthroughOverlay extends StatefulWidget {
   const BreakthroughOverlay({
     super.key,
     required this.targetRealm,
     required this.reducedMotion,
+    required this.audioMuted,
     required this.isReplay,
     required this.assetRegistry,
-    required this.showPlaceholderBadges,
+    required this.audioCoordinator,
+    required this.allowDevDraftPreview,
+    required this.showDevAssetLabels,
     required this.onComplete,
   });
 
   final RealmId targetRealm;
   final bool reducedMotion;
+  final bool audioMuted;
   final bool isReplay;
   final ArtAssetRegistry assetRegistry;
-  final bool showPlaceholderBadges;
+  final AmbientAudioCoordinator audioCoordinator;
+  final bool allowDevDraftPreview;
+  final bool showDevAssetLabels;
   final VoidCallback onComplete;
 
   @override
@@ -40,12 +51,13 @@ class BreakthroughOverlay extends StatefulWidget {
 }
 
 class _BreakthroughOverlayState extends State<BreakthroughOverlay>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 8),
@@ -58,7 +70,33 @@ class _BreakthroughOverlayState extends State<BreakthroughOverlay>
   }
 
   @override
+  void didUpdateWidget(covariant BreakthroughOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reducedMotion != widget.reducedMotion) {
+      if (widget.reducedMotion) {
+        _controller.stop();
+        _controller.value = 1.0;
+      } else if (_controller.value < 1.0) {
+        _controller.forward();
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (widget.reducedMotion) return;
+    if (state == AppLifecycleState.resumed) {
+      if (_controller.value < 1.0 && !_controller.isAnimating) {
+        _controller.forward();
+      }
+    } else {
+      _controller.stop(canceled: false);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }
@@ -73,6 +111,8 @@ class _BreakthroughOverlayState extends State<BreakthroughOverlay>
   @override
   Widget build(BuildContext context) {
     final RealmDefinition realm = RealmCatalog.byId(widget.targetRealm);
+    final bool hasApprovedVideo =
+        widget.audioCoordinator.hasApprovedBreakthroughVideo;
 
     return Material(
       color: XiantuColors.deepInk.withValues(alpha: 0.94),
@@ -92,7 +132,7 @@ class _BreakthroughOverlayState extends State<BreakthroughOverlay>
           return Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              // Subtle ink-wash transition gradient
+              // Ink-wash transition backdrop (also serves as calm static fallback)
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -130,26 +170,14 @@ class _BreakthroughOverlayState extends State<BreakthroughOverlay>
                 convergeToCenter: t < 0.75,
               ),
 
-              // 4-6s Dantian subtle glow (no flashing)
+              // 4-6s Dantian subtle glow (no harsh flashing)
               if (dantianGlow > 0)
-                Center(
-                  child: Container(
-                    width: 150 + 40 * dantianGlow,
-                    height: 150 + 40 * dantianGlow,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: <Color>[
-                          XiantuColors.qiGold
-                              .withValues(alpha: 0.36 * dantianGlow),
-                          XiantuColors.qiGold
-                              .withValues(alpha: 0.10 * dantianGlow),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                DantianAuraLayer(
+                  progress: t,
+                  cultivationProgress: dantianGlow,
+                  reducedMotion: widget.reducedMotion,
+                  isQiRealm: true,
+                                  ),
 
               SafeArea(
                 child: Padding(
@@ -167,28 +195,47 @@ class _BreakthroughOverlayState extends State<BreakthroughOverlay>
                             )
                           else
                             const CinnabarSeal(text: '破境', compact: true),
-                          TextButton(
-                            onPressed: widget.onComplete,
-                            child: Text(
-                              '跳过过场',
-                              style: XiantuTypography.caption(
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                widget.audioMuted
+                                    ? Icons.volume_off_outlined
+                                    : Icons.volume_up_outlined,
+                                size: 16,
                                 color: XiantuColors.warmSilk
-                                    .withValues(alpha: 0.86),
+                                    .withValues(alpha: 0.72),
                               ),
-                            ),
+                              const SizedBox(width: 4),
+                              TextButton(
+                                onPressed: widget.onComplete,
+                                child: Text(
+                                  '跳过过场',
+                                  style: XiantuTypography.caption(
+                                    color: XiantuColors.warmSilk
+                                        .withValues(alpha: 0.86),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      ArtAssetSlot(
-                        assetId: 'breakthrough_qi',
-                        registry: widget.assetRegistry,
-                        kind: ArtSlotKind.breakthroughMedia,
-                        showPlaceholderBadge: widget.showPlaceholderBadges,
-                      ),
+                      if (hasApprovedVideo || widget.showDevAssetLabels) ...<Widget>[
+                        const SizedBox(height: 8),
+                        ArtAssetSlot(
+                          assetId: 'breakthrough_qi',
+                          registry: widget.assetRegistry,
+                          kind: ArtSlotKind.breakthroughMedia,
+                          allowDevDraftPreview: widget.allowDevDraftPreview,
+                          showDevAssetLabels: widget.showDevAssetLabels,
+                        ),
+                      ],
                       const Spacer(),
                       AnimatedOpacity(
-                        opacity: widget.reducedMotion ? 1.0 : (0.4 + 0.6 * revealOpacity),
+                        opacity: widget.reducedMotion
+                            ? 1.0
+                            : (0.4 + 0.6 * revealOpacity),
                         duration: const Duration(milliseconds: 250),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,

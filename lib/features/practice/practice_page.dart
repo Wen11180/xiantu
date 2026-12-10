@@ -4,42 +4,84 @@ import '../../core/assets/art_asset_slot.dart';
 import '../../core/theme/xiantu_colors.dart';
 import '../../core/theme/xiantu_typography.dart';
 import '../../core/theme/xiantu_widgets.dart';
+import '../../domain/models/practice_session.dart';
 import '../../domain/models/realm.dart';
+import '../../rendering/layers/dantian_aura_layer.dart';
 import '../../rendering/layers/meridian_flow_layer.dart';
 import '../../rendering/layers/qi_particle_layer.dart';
+import '../../rendering/throttled_frame_driver.dart';
 import '../../state/xiantu_controller.dart';
 
-/// 修炼 (Practice / ZhouTian): Meridian & Dantian view with active practice
-/// session controls. Timer alone grants 0 cultivation; active steps grant ×2
-/// and are committed atomically on finish without double counting.
+/// 修炼 (Practice / ZhouTian): Independent character (`meridian_base`) and
+/// separated golden meridian/Dantian effect composition, with lifecycle-aware
+/// throttled animation and crash-recovered active session settlement.
 class PracticePage extends StatefulWidget {
   const PracticePage({
     super.key,
     required this.controller,
+    required this.isVisible,
   });
 
   final XiantuController controller;
+  final bool isVisible;
 
   @override
   State<PracticePage> createState() => _PracticePageState();
 }
 
 class _PracticePageState extends State<PracticePage>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _flowController;
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final ThrottledFrameDriver _driver;
+  bool _isAppForeground = true;
 
   @override
   void initState() {
     super.initState();
-    _flowController = AnimationController(
+    WidgetsBinding.instance.addObserver(this);
+    _driver = ThrottledFrameDriver(
       vsync: this,
-      duration: const Duration(seconds: 6),
-    )..repeat();
+      cycleDuration: const Duration(seconds: 6),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncDriver();
+  }
+
+  @override
+  void didUpdateWidget(covariant PracticePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncDriver();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final bool foreground = state == AppLifecycleState.resumed;
+    if (_isAppForeground != foreground) {
+      _isAppForeground = foreground;
+      _syncDriver();
+    }
+  }
+
+  void _syncDriver() {
+    final bool systemReduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final bool effectiveReducedMotion =
+        widget.controller.settings.reducedMotion || systemReduceMotion;
+    final bool shouldRun =
+        widget.isVisible && _isAppForeground && !effectiveReducedMotion;
+    _driver.updateConfig(
+      shouldRun: shouldRun,
+      lowPowerMode: widget.controller.settings.lowPowerMode,
+    );
   }
 
   @override
   void dispose() {
-    _flowController.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _driver.dispose();
     super.dispose();
   }
 
@@ -79,7 +121,7 @@ class _PracticePageState extends State<PracticePage>
                           style: XiantuTypography.sectionTitle(),
                         ),
                         Text(
-                          '主动运动 ×2 加成 · 结束时归气丹田 · 不与日常重复计步',
+                          '主动步履 ×2 加成 · 结束归气丹田 · 不重复计步',
                           style: XiantuTypography.caption(),
                         ),
                       ],
@@ -92,26 +134,52 @@ class _PracticePageState extends State<PracticePage>
                 alignment: Alignment.centerLeft,
                 child: SimulatedModeBadge(label: '模拟步履输入 · 计时本身不增修为'),
               ),
+
+              if (session.recoveredFromCrash) ...<Widget>[
+                const SizedBox(height: 10),
+                XuanPaperCard(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(
+                        Icons.restore,
+                        size: 16,
+                        color: XiantuColors.cinnabarRed,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '已从异常退出恢复上次修炼（已积 ${session.accumulatedSteps} 步），可继续或直接收功幂等结算。',
+                          style: XiantuTypography.caption(
+                            color: XiantuColors.pineInk,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 14),
 
-              // Meridian & Dantian Stage
+              // Independent Character + Meridian & Dantian Effect Composition Stage
               XuanPaperCard(
                 padding: EdgeInsets.zero,
                 child: SizedBox(
-                  height: 310,
+                  height: 320,
                   child: AnimatedBuilder(
-                    animation: _flowController,
+                    animation: _driver,
                     builder: (BuildContext context, _) {
+                      final double phase = _driver.phase;
                       return Stack(
                         fit: StackFit.expand,
                         children: <Widget>[
-                          // Subtle warm xuan-paper backdrop
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                               gradient: RadialGradient(
-                                center: const Alignment(0, 0.15),
-                                radius: 0.9,
+                                center: const Alignment(0, 0.14),
+                                radius: 0.92,
                                 colors: <Color>[
                                   XiantuColors.warmSilk,
                                   XiantuColors.xuanPaper,
@@ -120,28 +188,39 @@ class _PracticePageState extends State<PracticePage>
                               ),
                             ),
                           ),
-                          // Character meridian base slot (separate from golden lines)
+                          // Background Dantian aura scaled with cultivation
+                          DantianAuraLayer(
+                            progress: phase,
+                            cultivationProgress: ctrl.cultivationProgress,
+                            isQiRealm: ctrl.state.realmId != RealmId.mortal,
+                            reducedMotion: reducedMotion,
+                          ),
+                          // Independent Character Figure (`meridian_base`)
                           Center(
                             child: ArtAssetSlot(
                               assetId: 'meridian_base',
                               registry: ctrl.assetRegistry,
                               kind: ArtSlotKind.meridianFigure,
                               fit: BoxFit.contain,
-                              showPlaceholderBadge:
-                                  ctrl.settings.showPlaceholderBadges,
+                              allowDevDraftPreview:
+                                  ctrl.settings.effectiveDevDraftPreview,
+                              showDevAssetLabels:
+                                  ctrl.settings.showDevAssetLabels,
                             ),
                           ),
-                          // Separated golden meridian & Dantian glow layer
+                          // Separated Golden Meridian & Dantian Flow Layer
                           MeridianFlowLayer(
-                            progress: _flowController.value,
+                            progress: phase,
                             isActive: session.isActive,
                             isPaused: session.isPaused,
                             reducedMotion: reducedMotion,
                           ),
                           if (session.isRunning)
                             QiParticleLayer(
-                              progress: _flowController.value,
-                              intensity: 0.72,
+                              progress: phase,
+                              intensity:
+                                  (0.45 + ctrl.cultivationProgress * 0.55)
+                                      .clamp(0.45, 1.0),
                               reducedMotion: reducedMotion,
                               convergeToCenter: true,
                             ),
@@ -211,7 +290,7 @@ class _PracticePageState extends State<PracticePage>
                   label: '开启周天修炼',
                   icon: Icons.play_arrow,
                   expanded: true,
-                  onPressed: ctrl.startPracticeSession,
+                  onPressed: () => ctrl.startPracticeSession(),
                 ),
               ] else ...<Widget>[
                 Row(
@@ -251,8 +330,8 @@ class _PracticePageState extends State<PracticePage>
                         variant: GuofengButtonVariant.subtleOutline,
                         icon: session.isPaused ? Icons.play_arrow : Icons.pause,
                         onPressed: session.isPaused
-                            ? ctrl.resumePracticeSession
-                            : ctrl.pausePracticeSession,
+                            ? () => ctrl.resumePracticeSession()
+                            : () => ctrl.pausePracticeSession(),
                       ),
                     ),
                     const SizedBox(width: 10),

@@ -49,7 +49,8 @@ class AppSettings {
     this.reducedMotion = false,
     this.lowPowerMode = false,
     this.audioMuted = true,
-    this.showPlaceholderBadges = true,
+    this.devDraftPreviewEnabled = false,
+    this.showDevAssetLabels = false,
   });
 
   final TimeOfDayMode timeOfDay;
@@ -57,7 +58,16 @@ class AppSettings {
   final bool reducedMotion;
   final bool lowPowerMode;
   final bool audioMuted;
-  final bool showPlaceholderBadges;
+
+  /// Debug/Profile-only flag allowing `draft` assets to preview with a clear
+  /// unapproved watermark. Always ignored in release builds.
+  final bool devDraftPreviewEnabled;
+
+  /// Debug-only flag to overlay technical asset IDs/paths on placeholder slots.
+  /// Defaults to false so main pages remain clean and art-first.
+  final bool showDevAssetLabels;
+
+  bool get effectiveDevDraftPreview => !kReleaseMode && devDraftPreviewEnabled;
 
   AppSettings copyWith({
     TimeOfDayMode? timeOfDay,
@@ -65,7 +75,8 @@ class AppSettings {
     bool? reducedMotion,
     bool? lowPowerMode,
     bool? audioMuted,
-    bool? showPlaceholderBadges,
+    bool? devDraftPreviewEnabled,
+    bool? showDevAssetLabels,
   }) {
     return AppSettings(
       timeOfDay: timeOfDay ?? this.timeOfDay,
@@ -73,8 +84,9 @@ class AppSettings {
       reducedMotion: reducedMotion ?? this.reducedMotion,
       lowPowerMode: lowPowerMode ?? this.lowPowerMode,
       audioMuted: audioMuted ?? this.audioMuted,
-      showPlaceholderBadges:
-          showPlaceholderBadges ?? this.showPlaceholderBadges,
+      devDraftPreviewEnabled:
+          devDraftPreviewEnabled ?? this.devDraftPreviewEnabled,
+      showDevAssetLabels: showDevAssetLabels ?? this.showDevAssetLabels,
     );
   }
 
@@ -85,7 +97,8 @@ class AppSettings {
       'reducedMotion': reducedMotion,
       'lowPowerMode': lowPowerMode,
       'audioMuted': audioMuted,
-      'showPlaceholderBadges': showPlaceholderBadges,
+      'devDraftPreviewEnabled': devDraftPreviewEnabled,
+      'showDevAssetLabels': showDevAssetLabels,
     };
   }
 
@@ -102,7 +115,10 @@ class AppSettings {
       reducedMotion: (json['reducedMotion'] as bool?) ?? false,
       lowPowerMode: (json['lowPowerMode'] as bool?) ?? false,
       audioMuted: (json['audioMuted'] as bool?) ?? true,
-      showPlaceholderBadges: (json['showPlaceholderBadges'] as bool?) ?? true,
+      devDraftPreviewEnabled:
+          !kReleaseMode && ((json['devDraftPreviewEnabled'] as bool?) ?? false),
+      showDevAssetLabels:
+          !kReleaseMode && ((json['showDevAssetLabels'] as bool?) ?? false),
     );
   }
 }

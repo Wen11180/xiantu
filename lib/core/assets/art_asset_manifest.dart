@@ -18,6 +18,42 @@ enum ArtAssetStatus {
   rejected,
 }
 
+enum AssetValidationIssue {
+  emptyId,
+  invalidPath,
+  notApprovedStatus,
+  rejectedAsset,
+  missingLicense,
+  missingOrInvalidSha256,
+  fileNotBundled,
+  sha256Mismatch,
+}
+
+@immutable
+class AssetValidationReport {
+  const AssetValidationReport({
+    required this.entry,
+    required this.fileExistsInBundle,
+    required this.sha256Matches,
+    required this.issues,
+  });
+
+  final ArtAssetEntry entry;
+  final bool fileExistsInBundle;
+  final bool sha256Matches;
+  final List<AssetValidationIssue> issues;
+
+  bool get isProductionReady => issues.isEmpty;
+
+  /// Draft assets may only be previewed in non-release builds when the file
+  /// actually exists in the asset bundle and status is explicitly `draft`.
+  bool get isDraftPreviewEligible =>
+      !kReleaseMode &&
+      entry.status == ArtAssetStatus.draft &&
+      entry.hasSafeRelativePath &&
+      fileExistsInBundle;
+}
+
 @immutable
 class ArtAssetEntry {
   const ArtAssetEntry({
@@ -33,6 +69,8 @@ class ArtAssetEntry {
     this.sha256,
   });
 
+  static final RegExp _sha256HexPattern = RegExp(r'^[a-fA-F0-9]{64}$');
+
   final String id;
   final ArtAssetType type;
   final String path;
@@ -44,12 +82,29 @@ class ArtAssetEntry {
   final String? prompt;
   final String? sha256;
 
+  bool get hasSafeRelativePath {
+    final String trimmed = path.trim();
+    if (trimmed.isEmpty) return false;
+    if (trimmed.startsWith('/') || trimmed.startsWith('\\')) return false;
+    if (trimmed.contains('..')) return false;
+    return true;
+  }
+
   /// Full Flutter asset bundle path.
   String get bundlePath => path.startsWith('assets/') ? path : 'assets/$path';
 
-  /// Only manually reviewed assets marked `approved` with non-empty license/sha256
-  /// are eligible for production rendering per docs/ART_BIBLE.md.
-  bool get isApproved => status == ArtAssetStatus.approved;
+  bool get hasValidLicense => license != null && license!.trim().isNotEmpty;
+
+  bool get hasValidSha256Format =>
+      sha256 != null && _sha256HexPattern.hasMatch(sha256!.trim());
+
+  /// Metadata-level approval gate (file existence & digest verified by ArtAssetRegistry).
+  bool get hasCompleteApprovalMetadata =>
+      id.trim().isNotEmpty &&
+      hasSafeRelativePath &&
+      status == ArtAssetStatus.approved &&
+      hasValidLicense &&
+      hasValidSha256Format;
 
   factory ArtAssetEntry.fromJson(Map<String, dynamic> json) {
     return ArtAssetEntry(

@@ -10,17 +10,20 @@ import '../../domain/models/realm.dart';
 import '../../rendering/scene_composer.dart';
 import '../../state/xiantu_controller.dart';
 
-/// 道场 (Dojo / Sanctuary): Full-screen multi-layer scene prioritized,
-/// with restrained Guofeng top status bar and bottom cultivation HUD.
+/// 道场 (Dojo / Sanctuary): Art-first full-screen 9:16 shanshui scene.
+/// All engineering debug labels are moved to DeveloperToolsScreen; only
+/// restrained Guofeng HUD elements and honest simulated indicators remain.
 class DojoPage extends StatelessWidget {
   const DojoPage({
     super.key,
     required this.controller,
     required this.onStartPracticeTab,
+    required this.isVisible,
   });
 
   final XiantuController controller;
   final VoidCallback onStartPracticeTab;
+  final bool isVisible;
 
   void _openEnvironmentSheet(BuildContext context) {
     showModalBottomSheet<void>(
@@ -44,8 +47,8 @@ class DojoPage extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Text('天时与渲染演示', style: XiantuTypography.sectionTitle()),
-                        const SimulatedModeBadge(label: '同母图分层派生'),
+                        Text('天时与景致', style: XiantuTypography.sectionTitle()),
+                        const SimulatedModeBadge(label: '同母图派生'),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -93,7 +96,8 @@ class DojoPage extends StatelessWidget {
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text('低功耗模式（降帧省电）', style: XiantuTypography.body()),
+                      title: Text('低功耗模式（真 30fps 降频）',
+                          style: XiantuTypography.body()),
                       value: s.lowPowerMode,
                       onChanged: controller.setLowPowerMode,
                     ),
@@ -125,15 +129,17 @@ class DojoPage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        // Full-screen 9:16 multi-layer scene
+        // Full-screen 9:16 multi-layer shanshui scene driven by real cultivationProgress
         SceneComposer(
           realmId: st.realmId,
           gender: st.gender,
+          cultivationProgress: controller.cultivationProgress,
           settings: controller.settings,
           assetRegistry: controller.assetRegistry,
+          isVisible: isVisible,
         ),
 
-        // Top & bottom safe-area HUD
+        // Restrained safe-area HUD floating cleanly at top & bottom
         SafeArea(
           bottom: false,
           child: Padding(
@@ -141,7 +147,7 @@ class DojoPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                // Top Header Bar
+                // Minimal Floating Top Inscription
                 XuanPaperCard(
                   translucent: true,
                   darkTone: isDarkLighting,
@@ -165,7 +171,7 @@ class DojoPage extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              '功法：${realm.techniqueName} · ${controller.settings.timeOfDay.label}/${controller.settings.weather.label}',
+                              '${realm.techniqueName} · ${controller.settings.timeOfDay.label}${controller.settings.weather.label}',
                               overflow: TextOverflow.ellipsis,
                               style: XiantuTypography.caption(
                                 color: isDarkLighting
@@ -178,7 +184,7 @@ class DojoPage extends StatelessWidget {
                         ),
                       ),
                       IconButton(
-                        tooltip: '天时与环境演示',
+                        tooltip: '天时与景致',
                         onPressed: () => _openEnvironmentSheet(context),
                         icon: Icon(
                           Icons.wb_twilight_outlined,
@@ -193,25 +199,85 @@ class DojoPage extends StatelessWidget {
 
                 const SizedBox(height: 8),
 
-                // Honest Simulated Indicator Row
                 Row(
                   children: <Widget>[
                     SimulatedModeBadge(
-                      label: 'M1 模拟运动源',
+                      label: '模拟步履演示',
                       darkSurface: isDarkLighting,
                     ),
-                    const SizedBox(width: 8),
-                    if (controller.settings.reducedMotion)
+                    if (controller.settings.reducedMotion) ...<Widget>[
+                      const SizedBox(width: 8),
                       SimulatedModeBadge(
-                        label: '减少动态',
+                        label: '静心省动',
                         darkSurface: isDarkLighting,
                       ),
+                    ],
                   ],
                 ),
 
+                // Non-blocking storage recovery / save-failure banner if present
+                if (controller.storageWarning != null &&
+                    !controller.isCorruptedStorageBlocked) ...<Widget>[
+                  const SizedBox(height: 8),
+                  XuanPaperCard(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.info_outline,
+                          size: 16,
+                          color: XiantuColors.cinnabarRed,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            controller.storageWarning!,
+                            style: XiantuTypography.caption(
+                              color: XiantuColors.pineInk,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: controller.dismissStorageWarning,
+                          child: const Text('知道了'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (controller.persistenceError != null) ...<Widget>[
+                  const SizedBox(height: 8),
+                  XuanPaperCard(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          size: 16,
+                          color: XiantuColors.cinnabarRed,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            controller.persistenceError!,
+                            style: XiantuTypography.caption(
+                              color: XiantuColors.cinnabarRed,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => controller.retrySave(),
+                          child: const Text('重试保存'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
                 const Spacer(),
 
-                // Subtle feedback toast banner if present
                 if (controller.lastFeedbackMessage != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -221,10 +287,10 @@ class DojoPage extends StatelessWidget {
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: XiantuColors.deepInk.withValues(alpha: 0.78),
+                        color: XiantuColors.deepInk.withValues(alpha: 0.76),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: XiantuColors.qiGold.withValues(alpha: 0.45),
+                          color: XiantuColors.qiGold.withValues(alpha: 0.42),
                           width: 0.7,
                         ),
                       ),
@@ -237,7 +303,7 @@ class DojoPage extends StatelessWidget {
                     ),
                   ),
 
-                // Bottom Cultivation & Action Panel
+                // Bottom Cultivation & Action Card
                 XuanPaperCard(
                   translucent: true,
                   darkTone: isDarkLighting,
@@ -253,8 +319,8 @@ class DojoPage extends StatelessWidget {
                               children: <Widget>[
                                 Text(
                                   st.realmId == RealmId.mortal
-                                      ? '当前修为（凡人→炼气阈值 100）'
-                                      : '当前修为（炼气效率 1.15×）',
+                                      ? '当前修为 · 距炼气'
+                                      : '当前修为 · 引气共鸣',
                                   style: XiantuTypography.caption(
                                     color: isDarkLighting
                                         ? XiantuColors.warmSilk
@@ -316,7 +382,7 @@ class DojoPage extends StatelessWidget {
                               ),
                               if (isDiminished)
                                 Text(
-                                  '超8000步递减(0.45×)',
+                                  '今日超8000步递减(0.45×)',
                                   style: XiantuTypography.caption(
                                     color: XiantuColors.qiGold,
                                   ).copyWith(fontSize: 10),
@@ -330,7 +396,7 @@ class DojoPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
                           value: progressRatio,
-                          minHeight: 6,
+                          minHeight: 5,
                           backgroundColor: isDarkLighting
                               ? XiantuColors.warmSilk.withValues(alpha: 0.16)
                               : XiantuColors.agedPaper,

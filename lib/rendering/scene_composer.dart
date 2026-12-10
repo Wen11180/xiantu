@@ -2,84 +2,106 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../core/assets/art_asset_registry.dart';
-import '../../core/assets/art_asset_slot.dart';
-import '../../core/settings/app_settings.dart';
-import '../../core/theme/xiantu_colors.dart';
-import '../../domain/models/cultivator.dart';
-import '../../domain/models/realm.dart';
+import '../core/assets/art_asset_registry.dart';
+import '../core/assets/art_asset_slot.dart';
+import '../core/settings/app_settings.dart';
+import '../core/theme/xiantu_colors.dart';
+import '../domain/models/cultivator.dart';
+import '../domain/models/realm.dart';
+import 'layers/dantian_aura_layer.dart';
 import 'layers/lighting_layer.dart';
 import 'layers/mist_layer.dart';
 import 'layers/qi_particle_layer.dart';
 import 'layers/weather_layer.dart';
+import 'throttled_frame_driver.dart';
 
-/// Multi-layer 9:16 scene composition engine for Xiantu.
+/// Multi-layer 9:16 scene composition engine for Xiantu (M1.1).
 ///
-/// Layer stack (bottom to top, per docs/ART_BIBLE.md):
-/// 1. Background realm master (`mortal_scene` / `qi_scene`)
-/// 2. Slow-drifting cloud/mist (`MistLayer`)
-/// 3. Midground cultivator character (`male_mortal` / `female_mortal` / `male_qi` / `female_qi`)
-///    positioned near 65%–75% height with subtle breathing animation
-/// 4. Foreground mask (`mortal_foreground` / `qi_foreground`)
-/// 5. Spiritual qi particles (`QiParticleLayer`)
-/// 6. Derived Day/Night lighting (`LightingLayer`) & Weather particles (`WeatherLayer`)
+/// Key M1.1 upgrades:
+/// - Accepts real [cultivationProgress] (0.0..1.0) to drive qi particle density,
+///   Dantian aura radiance, and Dojo mist resonance.
+/// - Uses [ThrottledFrameDriver] for genuine 30fps Ticker throttling in low-power mode.
+/// - Pauses animation immediately when [isVisible] is false (tab hidden or
+///   covered by overlay) or when app enters background via [WidgetsBindingObserver].
 class SceneComposer extends StatefulWidget {
   const SceneComposer({
     super.key,
     required this.realmId,
     required this.gender,
+    required this.cultivationProgress,
     required this.settings,
     required this.assetRegistry,
+    this.isVisible = true,
   });
 
   final RealmId realmId;
   final CultivatorGender gender;
+  final double cultivationProgress;
   final AppSettings settings;
   final ArtAssetRegistry assetRegistry;
+  final bool isVisible;
 
   @override
   State<SceneComposer> createState() => _SceneComposerState();
 }
 
 class _SceneComposerState extends State<SceneComposer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final ThrottledFrameDriver _driver;
+  bool _isAppForeground = true;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
+    WidgetsBinding.instance.addObserver(this);
+    _driver = ThrottledFrameDriver(
       vsync: this,
-      duration: const Duration(seconds: 18),
+      cycleDuration: const Duration(seconds: 18),
     );
-    _syncAnimationState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncDriver();
   }
 
   @override
   void didUpdateWidget(covariant SceneComposer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.settings.reducedMotion != widget.settings.reducedMotion ||
-        oldWidget.settings.lowPowerMode != widget.settings.lowPowerMode) {
-      _syncAnimationState();
-    }
-  }
-
-  void _syncAnimationState() {
-    if (widget.settings.reducedMotion) {
-      _controller.stop();
-      return;
-    }
-    _controller.duration = widget.settings.lowPowerMode
-        ? const Duration(seconds: 28)
-        : const Duration(seconds: 18);
-    if (!_controller.isAnimating) {
-      _controller.repeat();
+        oldWidget.settings.lowPowerMode != widget.settings.lowPowerMode ||
+        oldWidget.isVisible != widget.isVisible) {
+      _syncDriver();
     }
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final bool foreground = state == AppLifecycleState.resumed;
+    if (_isAppForeground != foreground) {
+      _isAppForeground = foreground;
+      _syncDriver();
+    }
+  }
+
+  void _syncDriver() {
+    final bool systemReduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final bool effectiveReducedMotion =
+        widget.settings.reducedMotion || systemReduceMotion;
+    final bool shouldRun =
+        widget.isVisible && _isAppForeground && !effectiveReducedMotion;
+    _driver.updateConfig(
+      shouldRun: shouldRun,
+      lowPowerMode: widget.settings.lowPowerMode,
+    );
+  }
+
+  @override
   void dispose() {
-    _controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _driver.dispose();
     super.dispose();
   }
 
@@ -93,18 +115,22 @@ class _SceneComposerState extends State<SceneComposer>
     final RealmDefinition realm = RealmCatalog.byId(widget.realmId);
     final String bgAssetId = realm.sceneAssetId ?? 'mortal_scene';
     final String fgAssetId = realm.foregroundAssetId ?? 'mortal_foreground';
-    final String characterAssetId = widget.gender.characterAssetId(widget.realmId);
+    final String characterAssetId =
+        widget.gender.characterAssetId(widget.realmId);
     final bool isQi = widget.realmId != RealmId.mortal;
+    final double clampedProgress = widget.cultivationProgress.clamp(0.0, 1.0);
+
+    // Cultivation-driven atmospheric resonance
+    final double mistOpacity =
+        (isQi ? 0.34 : 0.24) + clampedProgress * 0.14;
+    final double qiIntensity = isQi
+        ? (0.58 + clampedProgress * 0.42).clamp(0.58, 1.0)
+        : (0.06 + clampedProgress * 0.54).clamp(0.06, 0.60);
 
     return AnimatedBuilder(
-      animation: _controller,
+      animation: _driver,
       builder: (BuildContext context, Widget? child) {
-        final double rawProgress = _controller.value;
-        // In low-power mode, quantize phase updates for lighter repaint cadence (~30fps feel).
-        final double progress = widget.settings.lowPowerMode
-            ? (rawProgress * 180).floor() / 180.0
-            : rawProgress;
-
+        final double progress = _driver.phase;
         final double breathScale = effectiveReducedMotion
             ? 1.0
             : 1.0 + 0.012 * math.sin(progress * 2 * math.pi * 3.0);
@@ -117,22 +143,31 @@ class _SceneComposerState extends State<SceneComposer>
               assetId: bgAssetId,
               registry: widget.assetRegistry,
               kind: ArtSlotKind.sceneBackground,
-              showPlaceholderBadge: widget.settings.showPlaceholderBadges,
+              allowDevDraftPreview: widget.settings.effectiveDevDraftPreview,
+              showDevAssetLabels: widget.settings.showDevAssetLabels,
               accentTint: isQi
                   ? XiantuColors.mineralBlue
                   : XiantuColors.mountainGreen,
             ),
 
-            // Layer 2: Slow-drifting Cloud & Mist
+            // Layer 2: Slow-drifting Cloud & Mist (resonates with cultivation)
             MistLayer(
               progress: progress,
               reducedMotion: effectiveReducedMotion,
-              opacity: isQi ? 0.38 : 0.28,
+              opacity: mistOpacity,
+            ),
+
+            // Layer 2.5: Cultivation-reactive Dantian & Dojo Aura
+            DantianAuraLayer(
+              progress: progress,
+              cultivationProgress: clampedProgress,
+              isQiRealm: isQi,
+              reducedMotion: effectiveReducedMotion,
             ),
 
             // Layer 3: Midground Cultivator Figure (65%–75% height band)
             Align(
-              alignment: const Alignment(0.0, 0.36),
+              alignment: const Alignment(0.0, 0.34),
               child: Transform.scale(
                 scale: breathScale,
                 child: ArtAssetSlot(
@@ -140,7 +175,9 @@ class _SceneComposerState extends State<SceneComposer>
                   registry: widget.assetRegistry,
                   kind: ArtSlotKind.characterFigure,
                   fit: BoxFit.contain,
-                  showPlaceholderBadge: widget.settings.showPlaceholderBadges,
+                  allowDevDraftPreview:
+                      widget.settings.effectiveDevDraftPreview,
+                  showDevAssetLabels: widget.settings.showDevAssetLabels,
                 ),
               ),
             ),
@@ -151,13 +188,14 @@ class _SceneComposerState extends State<SceneComposer>
               registry: widget.assetRegistry,
               kind: ArtSlotKind.foregroundOverlay,
               fit: BoxFit.cover,
-              showPlaceholderBadge: widget.settings.showPlaceholderBadges,
+              allowDevDraftPreview: widget.settings.effectiveDevDraftPreview,
+              showDevAssetLabels: widget.settings.showDevAssetLabels,
             ),
 
-            // Layer 5: Spiritual Qi Particles
+            // Layer 5: Spiritual Qi Particles (density scales with cultivation)
             QiParticleLayer(
               progress: progress,
-              intensity: isQi ? 0.85 : 0.16,
+              intensity: qiIntensity,
               reducedMotion: effectiveReducedMotion,
             ),
 

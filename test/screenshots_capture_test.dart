@@ -34,8 +34,6 @@ Future<void> _loadRealFonts() async {
     }
   }
 
-  // Override default test Ahem font ('Roboto') with real Roboto weights so
-  // ASCII letters, digits, and symbols render cleanly instead of Ahem blocks.
   await loadFontFamily('Roboto', <String>[
     '$fontDir/Roboto-Regular.ttf',
     '$fontDir/Roboto-Medium.ttf',
@@ -45,7 +43,6 @@ Future<void> _loadRealFonts() async {
     '$fontDir/MaterialIcons-Regular.otf',
   ]);
 
-  // Load real CJK Serif & Sans fonts installed on the Linux test runner.
   const String serifPath = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc';
   const String sansPath = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc';
 
@@ -58,7 +55,7 @@ Future<void> _loadRealFonts() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Capture M1 vertical slice runtime screenshots via Flutter Skia',
+  testWidgets('Capture M1.1 remediated runtime screenshots via Flutter Skia',
       (WidgetTester tester) async {
     await _loadRealFonts();
 
@@ -78,6 +75,7 @@ void main() {
       assetRegistry: ArtAssetRegistry(
         ArtAssetManifest.fromJsonString(manifestRaw),
       ),
+      clock: () => DateTime(2026, 6, 1, 8, 0),
     );
     await controller.initialize();
     addTearDown(controller.dispose);
@@ -95,7 +93,7 @@ void main() {
     await tester.tap(find.text('跳过序章'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    // 2. Dojo (凡人 · 山野草庐 · 晨曦晴朗)
+    // 2. Dojo (凡人 · 山野草庐 · 晨曦晴朗 · 清洁画意HUD)
     await expectLater(
       find.byType(XiantuApp),
       matchesGoldenFile('../docs/screenshots/02_dojo_mortal.png'),
@@ -125,7 +123,7 @@ void main() {
       matchesGoldenFile('../docs/screenshots/04_breakthrough_qi.png'),
     );
 
-    // Confirm breakthrough -> Qi Refining bamboo forest Dojo
+    // 5. Confirm breakthrough -> Qi Refining bamboo forest Dojo
     await tester.tap(find.text('跳过过场'));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(
@@ -145,7 +143,7 @@ void main() {
       matchesGoldenFile('../docs/screenshots/06_practice.png'),
     );
 
-    // 7. Immortal Path tab (仙途)
+    // 7. Immortal Path tab (仙途 · 连续宣纸长卷构图)
     await tester.tap(find.text('仙途'));
     await tester.pump(const Duration(milliseconds: 200));
     await expectLater(
@@ -153,12 +151,22 @@ void main() {
       matchesGoldenFile('../docs/screenshots/07_immortal_path.png'),
     );
 
-    // 8. Self Profile tab (吾身)
+    // 8. Self Profile tab (吾身 · 大幅立绘展示框)
     await tester.tap(find.text('吾身'));
     await tester.pump(const Duration(milliseconds: 200));
     await expectLater(
       find.byType(XiantuApp),
       matchesGoldenFile('../docs/screenshots/08_self_profile.png'),
+    );
+
+    // 9. Dedicated Developer & Asset Diagnostics Screen
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('开发者与资产调试入口'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(XiantuApp),
+      matchesGoldenFile('../docs/screenshots/09_developer_tools.png'),
     );
   });
 }

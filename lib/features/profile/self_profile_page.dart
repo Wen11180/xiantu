@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 
-import '../../core/assets/art_asset_manifest.dart';
-import '../../core/assets/art_asset_registry.dart';
+import '../../core/assets/art_asset_slot.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/xiantu_colors.dart';
 import '../../core/theme/xiantu_typography.dart';
 import '../../core/theme/xiantu_widgets.dart';
 import '../../domain/models/cultivator.dart';
 import '../../domain/models/realm.dart';
+import '../../rendering/layers/dantian_aura_layer.dart';
 import '../../state/xiantu_controller.dart';
+import '../dev/developer_tools_screen.dart';
 
-/// 吾身 (Self / Avatar): Cultivator identity (male/female switch, Dao name),
-/// unlocked technique, cumulative movement stats, standardized AI art manifest
-/// status viewer, and accessibility/demo controls.
+/// 吾身 (Self / Avatar): Large portrait showcase frame, cultivator identity
+/// (male/female switch, editable Dao name), approved cumulative cultivation
+/// stats, accessibility preferences, and a single separated entry to
+/// [DeveloperToolsScreen].
 ///
-/// Strictly excludes unapproved concept-art features (no 法宝/行囊/气血/真气/体魄/神识).
+/// Strictly excludes unapproved concept-art features (no 法宝/行囊/气血/真气/体魄/神识)
+/// and keeps raw asset paths / pending status lists out of user-facing UI.
 class SelfProfilePage extends StatelessWidget {
   const SelfProfilePage({
     super.key,
@@ -58,14 +61,23 @@ class SelfProfilePage extends StatelessWidget {
     }
   }
 
+  void _openDeveloperTools(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => DeveloperToolsScreen(
+          controller: controller,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final CultivatorState st = controller.state;
     final RealmDefinition realm = st.realm;
     final AppSettings settings = controller.settings;
-    final ArtAssetRegistry registry = controller.assetRegistry;
-    final int approvedCount = registry.approvedAssets.length;
-    final int totalAssets = registry.allAssets.length;
+    final bool reducedMotion = settings.reducedMotion ||
+        (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
 
     return Scaffold(
       backgroundColor: XiantuColors.xuanPaper,
@@ -83,12 +95,95 @@ class SelfProfilePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Identity Card
+            // Large Portrait Showcase Frame (per UI_REFERENCE.md & ART_BIBLE.md)
             XuanPaperCard(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  SizedBox(
+                    height: 290,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[
+                          // Subtle Song-paper scroll backdrop
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  XiantuColors.warmSilk,
+                                  XiantuColors.xuanPaper,
+                                  XiantuColors.mountainGreen
+                                      .withValues(alpha: 0.14),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Cultivation-reactive Dantian aura behind portrait
+                          DantianAuraLayer(
+                            progress: 0.35,
+                            cultivationProgress: controller.cultivationProgress,
+                            reducedMotion: reducedMotion,
+                            isQiRealm: st.realmId != RealmId.mortal,
+                                                      ),
+                          // Dedicated full-height portrait showcase slot
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(22, 14, 22, 12),
+                            child: ArtAssetSlot(
+                              assetId: st.gender.characterAssetId(st.realmId),
+                              registry: controller.assetRegistry,
+                              kind: ArtSlotKind.portraitShowcase,
+                              fit: BoxFit.contain,
+                              allowDevDraftPreview:
+                                  settings.effectiveDevDraftPreview,
+                              showDevAssetLabels: settings.showDevAssetLabels,
+                            ),
+                          ),
+                          // Top-left realm seal
+                          Positioned(
+                            top: 10,
+                            left: 10,
+                            child: CinnabarSeal(
+                              text: realm.name,
+                              compact: true,
+                            ),
+                          ),
+                          // Top-right gender seal
+                          Positioned(
+                            top: 10,
+                            right: 10,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: XiantuColors.warmSilk
+                                    .withValues(alpha: 0.88),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: XiantuColors.qiGold
+                                      .withValues(alpha: 0.55),
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: Text(
+                                st.gender.label,
+                                style: XiantuTypography.caption(
+                                  color: XiantuColors.pineInk,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   Row(
                     children: <Widget>[
                       Expanded(
@@ -113,7 +208,7 @@ class SelfProfilePage extends StatelessWidget {
                               ],
                             ),
                             Text(
-                              '当前境界：${realm.name} · 功法：${realm.techniqueName}',
+                              '${realm.name}境 · 功法：${realm.techniqueName}',
                               style: XiantuTypography.body(
                                 color: XiantuColors.mutedInk,
                               ),
@@ -121,12 +216,16 @@ class SelfProfilePage extends StatelessWidget {
                           ],
                         ),
                       ),
-                      CinnabarSeal(text: st.gender.label),
+                      Text(
+                        '${realm.efficiencyMultiplier.toStringAsFixed(2)}×',
+                        style: XiantuTypography.metricNumber(
+                          size: 20,
+                          color: XiantuColors.qiGold,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text('化身切换（同步更新道场人物槽位）', style: XiantuTypography.caption()),
-                  const SizedBox(height: 8),
                   Row(
                     children: <Widget>[
                       Expanded(
@@ -168,8 +267,8 @@ class SelfProfilePage extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text('修行统计', style: XiantuTypography.sectionTitle()),
-                      const SimulatedModeBadge(label: '本地持久化'),
+                      Text('修行录', style: XiantuTypography.sectionTitle()),
+                      const SimulatedModeBadge(label: '本地存档'),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -197,20 +296,9 @@ class SelfProfilePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '已处理唯一运动事件：${st.processedEventIds.length} 条 · 永久保留修为，无掉境惩罚',
+                    '所积修为永久留存，无掉境惩罚；所行每步皆入道心。',
                     style: XiantuTypography.caption(),
                   ),
-                  if (controller.lastSimulatedEvent != null) ...<Widget>[
-                    const SizedBox(height: 10),
-                    GuofengButton(
-                      label: '重放上次事件（验证幂等去重）',
-                      compact: true,
-                      expanded: true,
-                      variant: GuofengButtonVariant.subtleOutline,
-                      icon: Icons.replay,
-                      onPressed: () => controller.replayLastEvent(),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -230,7 +318,7 @@ class SelfProfilePage extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text('减少动态模式', style: XiantuTypography.body()),
                     subtitle: Text(
-                      '关闭云雾/呼吸/粒子动画，突破过场使用静态呈现',
+                      '关闭云雾、灵气与光影动画，破境过场使用静态水墨呈现',
                       style: XiantuTypography.caption(),
                     ),
                     value: settings.reducedMotion,
@@ -238,7 +326,11 @@ class SelfProfilePage extends StatelessWidget {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('低功耗模式（降帧 30fps）', style: XiantuTypography.body()),
+                    title: Text('低功耗模式（限帧 30fps）', style: XiantuTypography.body()),
+                    subtitle: Text(
+                      '降低动效帧率以延长续航并减轻发热',
+                      style: XiantuTypography.caption(),
+                    ),
                     value: settings.lowPowerMode,
                     onChanged: controller.setLowPowerMode,
                   ),
@@ -246,95 +338,40 @@ class SelfProfilePage extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text('环境音效静音', style: XiantuTypography.body()),
                     subtitle: Text(
-                      'shared/ambient.mp3 当前为 pending 占位',
+                      '关闭道场与破境过场的环境音播放',
                       style: XiantuTypography.caption(),
                     ),
                     value: settings.audioMuted,
                     onChanged: controller.setAudioMuted,
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('显示美术占位标注', style: XiantuTypography.body()),
-                    subtitle: Text(
-                      '默认开启，明确区分待接入正式 AI 美术槽位',
-                      style: XiantuTypography.caption(),
-                    ),
-                    value: settings.showPlaceholderBadges,
-                    onChanged: controller.setShowPlaceholderBadges,
-                  ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Standardized AI Art Asset Manifest Inspector
-            XuanPaperCard(
-              padding: const EdgeInsets.all(14),
-              child: Theme(
-                data: Theme.of(context)
-                    .copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(top: 8),
-                  title: Text(
-                    'AI 美术资产清单（已批准 $approvedCount / $totalAssets）',
-                    style: XiantuTypography.sectionTitle(),
-                  ),
-                  subtitle: Text(
-                    '绑定 assets/manifest.json · 未人工审查不得标记 approved',
-                    style: XiantuTypography.caption(),
-                  ),
-                  children: registry.allAssets.map((ArtAssetEntry entry) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Container(
-                            margin: const EdgeInsets.only(top: 4),
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: entry.isApproved
-                                  ? XiantuColors.mountainGreen
-                                  : XiantuColors.cinnabarRed,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  '${ArtAssetRegistry.displayTitleFor(entry.id)} [${entry.status.name}]',
-                                  style: XiantuTypography.body()
-                                      .copyWith(fontSize: 13),
-                                ),
-                                Text(
-                                  '${entry.path} · ${ArtAssetRegistry.specSummaryFor(entry.id)}',
-                                  style: XiantuTypography.caption()
-                                      .copyWith(fontSize: 11),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
               ),
             ),
             const SizedBox(height: 14),
 
-            // Reset M1 Demo Progress
-            GuofengButton(
-              label: '重置 M1 演示数据（恢复凡人 0 修为）',
-              variant: GuofengButtonVariant.subtleOutline,
-              expanded: true,
-              icon: Icons.restart_alt,
-              onPressed: () => controller.resetDemoProgress(),
+            // Separated Developer & Asset Diagnostics Entry
+            XuanPaperCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.tune_outlined,
+                  color: XiantuColors.pineInk,
+                ),
+                title: Text(
+                  '开发者与资产调试入口',
+                  style: XiantuTypography.sectionTitle(),
+                ),
+                subtitle: Text(
+                  '美术审批门禁清单、开发预览模式、事件幂等重放与存档诊断',
+                  style: XiantuTypography.caption(),
+                ),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  color: XiantuColors.mutedInk,
+                ),
+                onTap: () => _openDeveloperTools(context),
+              ),
             ),
           ],
         ),
