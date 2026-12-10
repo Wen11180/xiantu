@@ -4,7 +4,7 @@
   "phase": "M1 art vertical slice",
   "integration_branch": "phase/m1-art-slice",
   "engineering_head_at_setup": "ba5ace80ac0500a59e8637407a1f9288077f8df2",
-  "engineering_review": "pending independent M1.2 review",
+  "engineering_review": "M1.2 independently reviewed: recommended for draft art integration; user final sign-off and device/release gates outstanding",
   "art_release_gate": "not passed",
   "tasks": [
     {
@@ -18,7 +18,9 @@
       "id": "CODEX-001",
       "owner": "Codex",
       "status": "review_required",
-      "spec": "agents/tasks/CODEX-001.md"
+      "spec": "agents/tasks/CODEX-001.md",
+      "review": "agents/reviews/CODEX-001-review-01.md",
+      "recommendation": "engineering integration readiness pass; await user sign-off; no further feature work"
     },
     {
       "id": "MOTION",
@@ -28,5 +30,6 @@
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
-  "approval": "user final sign-off"
+  "approval": "user final sign-off",
+  "engineering_reviewed_sha": "2c603659eddd08725f0087f11327f34c7605c63c"
 }
