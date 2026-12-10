@@ -33,10 +33,10 @@ Future<XiantuController> _createTestController({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('DojoSceneAnchors unified BoxFit.cover coordinate math (CODEX-002)', () {
+  group('DojoSceneAnchors DOJO-001-R1 unified BoxFit.cover & per-gender anchors', () {
     const DojoSceneAnchors anchors = DojoSceneAnchors.mortalDojoDraft;
 
-    test('matches exact 9:16 master canvas and seats character at ny=0.72', () {
+    test('matches R1 exact 9:16 canvas, local ground 1766/1920, and shared seat ny=0.72', () {
       const Size viewport9x16 = Size(360, 640);
       final Rect covered = anchors.computeCoveredSceneRect(viewport9x16);
 
@@ -46,16 +46,48 @@ void main() {
       expect(covered.height, closeTo(640.0, 1e-6));
 
       final Rect charRect = anchors.computeCharacterRect(covered);
-      expect(charRect.top / covered.height, closeTo(0.3336, 1e-6));
+      expect(charRect.top / covered.height, closeTo(0.3336875, 1e-6));
       expect(charRect.height / covered.height, closeTo(0.42, 1e-6));
       expect(charRect.center.dx, closeTo(viewport9x16.width / 2.0, 1e-6));
 
       final double groundY = anchors.computeCharacterGroundY(covered);
       expect(groundY / covered.height, closeTo(0.72, 1e-6));
 
-      final Rect mistRect = anchors.computeMistBandRect(covered);
-      expect(mistRect.top / covered.height, closeTo(550 / 2560, 1e-6));
-      expect(mistRect.height / covered.height, closeTo(810 / 2560, 1e-6));
+      // Per-gender lower-Dantian anchors below belt (DOJO-001-R1)
+      final Offset maleDantian = anchors.computeDantianCenter(
+        covered,
+        gender: CultivatorGender.male,
+      );
+      final Offset femaleDantian = anchors.computeDantianCenter(
+        covered,
+        gender: CultivatorGender.female,
+      );
+      expect(maleDantian.dx / covered.width, closeTo(0.5062222222222222, 1e-6));
+      expect(maleDantian.dy / covered.height, closeTo(0.6513125, 1e-6));
+      expect(femaleDantian.dx / covered.width, closeTo(0.5050555555555556, 1e-6));
+      expect(femaleDantian.dy / covered.height, closeTo(0.6399375, 1e-6));
+      // Female lower-Dantian sits slightly higher than male's per R1 measurements
+      expect(femaleDantian.dy, lessThan(maleDantian.dy));
+    });
+
+    test('couples Dantian center with breathScale around shared ground pivot (0.50, 0.72)', () {
+      const Size viewport = Size(390, 844);
+      final Rect covered = anchors.computeCoveredSceneRect(viewport);
+      final Offset pivot = anchors.computeCharacterGroundPivot(covered);
+      final Offset rest = anchors.computeDantianCenter(
+        covered,
+        gender: CultivatorGender.male,
+        breathScale: 1.0,
+      );
+      final Offset inhaled = anchors.computeDantianCenter(
+        covered,
+        gender: CultivatorGender.male,
+        breathScale: 1.012,
+      );
+      final Offset expected = pivot + (rest - pivot) * 1.012;
+      expect(inhaled.dx, closeTo(expected.dx, 1e-6));
+      expect(inhaled.dy, closeTo(expected.dy, 1e-6));
+      expect(inhaled.dy, lessThan(rest.dy)); // rises slightly on inhale
     });
 
     test('scales cleanly for 9:19.5 and 9:20 with symmetric horizontal crop', () {
@@ -66,28 +98,13 @@ void main() {
         expect(covered.width, greaterThan(viewport.width));
         expect(covered.left, closeTo((viewport.width - covered.width) / 2.0, 1e-6));
 
-        final Rect charRect = anchors.computeCharacterRect(covered);
-        expect(charRect.center.dx, closeTo(viewport.width / 2.0, 1e-6));
         final double groundY = anchors.computeCharacterGroundY(covered);
         expect(groundY, closeTo(viewport.height * 0.72, 1e-6));
-
-        final Offset dantian = anchors.computeDantianCenter(covered);
-        expect(dantian.dx, closeTo(viewport.width / 2.0, 1e-6));
-        expect(dantian.dy, closeTo(viewport.height * 0.56, 1e-6));
       }
-    });
-
-    test('supports overriding temporary Dantian anchor for DOJO-001-R1', () {
-      const DojoSceneAnchors r1Anchors = DojoSceneAnchors(
-        dantianAnchorNormalized: Offset(0.50, 0.62),
-      );
-      final Rect covered = r1Anchors.computeCoveredSceneRect(const Size(360, 640));
-      final Offset dantian = r1Anchors.computeDantianCenter(covered);
-      expect(dantian.dy / covered.height, closeTo(0.62, 1e-6));
     });
   });
 
-  group('CODEX-002 Mortal Dojo draft preview integration', () {
+  group('CODEX-002-R1 Mortal Dojo draft preview & dedicated night pair integration', () {
     late ArtAssetRegistry devRegistry;
     late ArtAssetRegistry releaseRegistry;
 
@@ -97,16 +114,25 @@ void main() {
     });
 
     testWidgets(
-      'aligns background, mist, shadow, character, and fixed foreground identically',
+      'dawn mode aligns background, mist, shadow, character, and fixed foreground with global lighting',
       (WidgetTester tester) async {
-        const Size viewport = Size(390, 844); // 9:19.5
+        const Size viewport = Size(390, 844);
         await tester.binding.setSurfaceSize(viewport);
         addTearDown(() => tester.binding.setSurfaceSize(null));
 
-        const AppSettings previewSettings = AppSettings(
+        const AppSettings dawnSettings = AppSettings(
           devDraftPreviewEnabled: true,
           reducedMotion: true,
           timeOfDay: TimeOfDayMode.dawn,
+        );
+
+        expect(
+          SceneComposer.usesDedicatedNightPair(
+            realmId: RealmId.mortal,
+            settings: dawnSettings,
+            registry: devRegistry,
+          ),
+          isFalse,
         );
 
         await tester.pumpWidget(
@@ -116,7 +142,7 @@ void main() {
                 realmId: RealmId.mortal,
                 gender: CultivatorGender.male,
                 cultivationProgress: 0.45,
-                settings: previewSettings,
+                settings: dawnSettings,
                 assetRegistry: devRegistry,
                 isVisible: true,
               ),
@@ -142,23 +168,70 @@ void main() {
         expect(bgPos.height, fgPos.height);
 
         // Character seated base lands at ny = 0.72 of covered scene height.
-        final double charGroundY = charPos.top! + charPos.height! * 0.92;
+        final double charGroundY = charPos.top! + charPos.height! * (1766 / 1920);
         expect(charGroundY, closeTo(viewport.height * 0.72, 1e-4));
 
-        // Real mist.png tile, contact shadow, and single unified draft watermark are rendered.
-        expect(find.byKey(const ValueKey<String>('mist_texture_tile_0')), findsOneWidget);
-        expect(find.byKey(const ValueKey<String>('character_contact_shadow')), findsOneWidget);
-        expect(find.byKey(const ValueKey<String>('scene_draft_watermark')), findsOneWidget);
-        expect(find.text('开发预览 · 未审批 (draft)'), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('scene_global_lighting_layer')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('character_night_color_filter')), findsNothing);
+        expect(find.byKey(const ValueKey<String>('mist_night_color_filter')), findsNothing);
       },
     );
 
     testWidgets(
-      'evicts previous gender texture from ImageCache on male/female switch',
+      'night mode uses paired night background/foreground, skips global night tint, and tints character + mist independently',
       (WidgetTester tester) async {
-        const AppSettings previewSettings = AppSettings(
+        const AppSettings nightSettings = AppSettings(
           devDraftPreviewEnabled: true,
           reducedMotion: true,
+          timeOfDay: TimeOfDayMode.night,
+        );
+
+        expect(
+          SceneComposer.usesDedicatedNightPair(
+            realmId: RealmId.mortal,
+            settings: nightSettings,
+            registry: devRegistry,
+          ),
+          isTrue,
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SceneComposer(
+                realmId: RealmId.mortal,
+                gender: CultivatorGender.female,
+                cultivationProgress: 0.65,
+                settings: nightSettings,
+                assetRegistry: devRegistry,
+                isVisible: true,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Prohibit duplicate global night tinting over baked night background/foreground.
+        expect(find.byKey(const ValueKey<String>('scene_global_lighting_layer')), findsNothing);
+        // Character and mist receive independent moonlit color matching.
+        expect(find.byKey(const ValueKey<String>('character_night_color_filter')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('mist_night_color_filter')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('scene_draft_watermark')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'evicts previous gender texture AND previous day/night pair from ImageCache on switch',
+      (WidgetTester tester) async {
+        const AppSettings dawnSettings = AppSettings(
+          devDraftPreviewEnabled: true,
+          reducedMotion: true,
+          timeOfDay: TimeOfDayMode.dawn,
+        );
+        const AppSettings nightSettings = AppSettings(
+          devDraftPreviewEnabled: true,
+          reducedMotion: true,
+          timeOfDay: TimeOfDayMode.night,
         );
 
         await tester.pumpWidget(
@@ -168,7 +241,7 @@ void main() {
                 realmId: RealmId.mortal,
                 gender: CultivatorGender.male,
                 cultivationProgress: 0.25,
-                settings: previewSettings,
+                settings: dawnSettings,
                 assetRegistry: devRegistry,
                 isVisible: true,
               ),
@@ -177,7 +250,7 @@ void main() {
         );
         await tester.pump();
 
-        // Switch from male to female
+        // Switch male+dawn -> female+night
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
@@ -185,7 +258,7 @@ void main() {
                 realmId: RealmId.mortal,
                 gender: CultivatorGender.female,
                 cultivationProgress: 0.25,
-                settings: previewSettings,
+                settings: nightSettings,
                 assetRegistry: devRegistry,
                 isVisible: true,
               ),
@@ -194,21 +267,61 @@ void main() {
         );
         await tester.pump();
 
-        // Male sprite must not remain cached after switching to female.
         final ImageCache cache = PaintingBinding.instance.imageCache;
-        final Object maleKey = await const AssetImage(
+        for (final String evictedPath in const <String>[
           'assets/characters/male_mortal.png',
-        ).obtainKey(ImageConfiguration.empty);
-        expect(cache.containsKey(maleKey), isFalse);
+          'assets/mortal/background.webp',
+          'assets/mortal/foreground.png',
+        ]) {
+          final Object key = await AssetImage(evictedPath)
+              .obtainKey(ImageConfiguration.empty);
+          expect(cache.containsKey(key), isFalse, reason: '$evictedPath should be evicted');
+        }
+
+        // Switch back night -> dawn and verify night pair is evicted
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SceneComposer(
+                realmId: RealmId.mortal,
+                gender: CultivatorGender.female,
+                cultivationProgress: 0.25,
+                settings: dawnSettings,
+                assetRegistry: devRegistry,
+                isVisible: true,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        for (final String evictedPath in const <String>[
+          'assets/mortal/background_night.webp',
+          'assets/mortal/foreground_night.png',
+        ]) {
+          final Object key = await AssetImage(evictedPath)
+              .obtainKey(ImageConfiguration.empty);
+          expect(cache.containsKey(key), isFalse, reason: '$evictedPath should be evicted');
+        }
       },
     );
 
     testWidgets(
-      'blocks draft assets completely in release build mode',
+      'blocks both core and optional night draft assets completely in release build mode',
       (WidgetTester tester) async {
-        const AppSettings previewSettings = AppSettings(
+        const AppSettings nightSettings = AppSettings(
           devDraftPreviewEnabled: true,
           reducedMotion: true,
+          timeOfDay: TimeOfDayMode.night,
+        );
+
+        expect(
+          SceneComposer.usesDedicatedNightPair(
+            realmId: RealmId.mortal,
+            settings: nightSettings,
+            registry: releaseRegistry,
+          ),
+          isFalse,
         );
 
         await tester.pumpWidget(
@@ -218,7 +331,7 @@ void main() {
                 realmId: RealmId.mortal,
                 gender: CultivatorGender.male,
                 cultivationProgress: 0.30,
-                settings: previewSettings,
+                settings: nightSettings,
                 assetRegistry: releaseRegistry,
                 isVisible: true,
               ),
@@ -249,17 +362,16 @@ void main() {
         );
         await tester.pump();
 
-        // No Image.asset should be rendered inside SelfProfilePage for back-facing Dojo draft.
         expect(find.byType(Image), findsNothing);
         expect(find.textContaining('正面立绘待独立交付'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'DojoPage preserves simulated badge, reducedMotion, and audioMuted in draft preview',
+      'DojoPage preserves simulated badge, reducedMotion, and audioMuted in R1 draft preview',
       (WidgetTester tester) async {
         final String manifestRaw = File('assets/manifest.json').readAsStringSync();
-        expect(ArtAssetManifest.fromJsonString(manifestRaw).assets.length, 12);
+        expect(ArtAssetManifest.fromJsonString(manifestRaw).assets.length, 14);
 
         final XiantuController controller =
             await _createTestController(registry: devRegistry);

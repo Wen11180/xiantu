@@ -321,7 +321,7 @@ flutter:
       );
     });
 
-    test('current project manifest passes DEV_CI (5 draft + 7 pending) but strictly FAILS --release gate', () {
+    test('current project manifest passes DEV_CI (7 draft incl. 2 optional night + 7 pending) but strictly FAILS --release gate', () {
       final AssetGateVerificationResult devRes =
           AssetReleaseVerifier.verifyDirectory(
         Directory.current,
@@ -329,7 +329,8 @@ flutter:
       );
       expect(devRes.passed, isTrue);
       expect(devRes.isReleaseReady, isFalse);
-      expect(devRes.statusCounts['draft'], 5);
+      expect(devRes.totalEntries, 14);
+      expect(devRes.statusCounts['draft'], 7);
       expect(devRes.statusCounts['pending'], 7);
       expect(devRes.statusCounts['approved'], 0);
 
@@ -340,7 +341,7 @@ flutter:
       );
       expect(releaseRes.passed, isFalse);
       expect(releaseRes.isReleaseReady, isFalse);
-      expect(releaseRes.errors.length, 12);
+      expect(releaseRes.errors.length, 14);
     });
   });
 }

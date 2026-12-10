@@ -1,22 +1,26 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../domain/models/cultivator.dart';
+
 /// Coordinate transform and anchor configuration for Mortal Dojo scene composition.
 ///
-/// Sourced from pinned art delivery `art/dojo-001@68c265a59748bf5fcf04cfb99935ff8f8b496e1c`
-/// (`art/drafts/dojo-001/anchors.json`) and `docs/ART_INTEGRATION_CONTRACT.md`.
+/// Sourced from pinned art delivery `art/dojo-001@c863d31a07482fd79f5c9ae0ccb22eec7669c752`
+/// (`art/drafts/dojo-001/anchors.json`, revision `DOJO-001-R1`) and
+/// `docs/ART_INTEGRATION_CONTRACT.md`.
 ///
-/// All layered art elements (background, mist, contact shadow, character, Dantian
-/// aura, and fixed foreground) MUST be positioned inside the exact same centered
-/// [computeCoveredSceneRect] so aspect ratios (9:16, 9:19.5, 9:20) never introduce
-/// inter-layer drift or misalign the cultivator from the stone meditation platform.
+/// All layered art elements (background variant, mist, contact shadow, grounded
+/// Dantian aura, character, and paired fixed foreground) MUST be positioned inside
+/// the exact same centered [computeCoveredSceneRect] so aspect ratios (9:16,
+/// 9:19.5, 9:20) never introduce inter-layer drift or misalign the cultivator
+/// from the stone meditation platform.
 class DojoSceneAnchors {
   const DojoSceneAnchors({
     this.referenceCanvasSize = const Size(1440, 2560),
     this.characterAspectRatio = 1080 / 1920,
     this.characterCenterXNormalized = 0.50,
     this.characterGroundYNormalized = 0.72,
-    this.characterGroundLocalYNormalized = 0.92,
+    this.characterGroundLocalYNormalized = 1766 / 1920,
     this.characterTextureHeightFraction = 0.42,
     this.contactShadowRectNormalized = const Rect.fromLTRB(
       0.357,
@@ -24,18 +28,15 @@ class DojoSceneAnchors {
       0.643,
       0.728,
     ),
-    this.contactShadowMaxAlpha = 0.1765,
+    this.contactShadowMaxAlpha = 0.17647058823529413,
     this.mistTopReferencePx = 550.0,
     this.mistHeightReferencePx = 810.0,
     this.mistAlphaMultiplier = 0.42,
-    // TODO(DOJO-001-R1): Temporary Dantian world anchor from anchors.json (`[0.50, 0.56]`).
-    // Independent review (agents/reviews/DOJO-001-review-01.md) flagged that `0.56` sits
-    // near upper back / shoulder for the current seated silhouette and will be refined
-    // to waist/lower-abdomen projection in DOJO-001-R1. Keep configurable until R1 lands.
-    this.dantianAnchorNormalized = const Offset(0.50, 0.56),
+    this.maleDantianAnchorNormalized = const Offset(0.5062222222222222, 0.6513125),
+    this.femaleDantianAnchorNormalized = const Offset(0.5050555555555556, 0.6399375),
   });
 
-  /// Default pinned DOJO-001 (68c265a59748bf5fcf04cfb99935ff8f8b496e1c) anchors.
+  /// Default pinned DOJO-001-R1 (`c863d31a07482fd79f5c9ae0ccb22eec7669c752`) anchors.
   static const DojoSceneAnchors mortalDojoDraft = DojoSceneAnchors();
 
   /// Master 9:16 scene canvas dimensions in pixels (`1440 x 2560`).
@@ -47,10 +48,10 @@ class DojoSceneAnchors {
   /// Horizontal anchor of cultivator center on master canvas (`0.50`).
   final double characterCenterXNormalized;
 
-  /// World Y coordinate where the cultivator's seated base touches the stone (`0.72`).
+  /// Shared world Y coordinate where both genders' seated base touches the stone (`0.72`).
   final double characterGroundYNormalized;
 
-  /// Local normalized Y inside the character sprite corresponding to seated base (`0.92`).
+  /// Local normalized Y inside the 1080x1920 character sprite corresponding to seated base (`1766 / 1920`).
   final double characterGroundLocalYNormalized;
 
   /// Character sprite height relative to master scene height (`0.42`).
@@ -71,12 +72,16 @@ class DojoSceneAnchors {
   /// Base alpha multiplier for the mist texture (`0.42`).
   final double mistAlphaMultiplier;
 
-  /// Configurable temporary Dantian aura anchor in normalized master-canvas coordinates.
-  /// Marked temporary pending `DOJO-001-R1` waist/abdomen projection refinement.
-  final Offset dantianAnchorNormalized;
+  /// Male Mortal Dojo back-view lower-Dantian anchor below belt (`[0.5062222, 0.6513125]`).
+  /// Applies to Dojo back-view only; Practice page retains its separate front-view contract.
+  final Offset maleDantianAnchorNormalized;
 
-  /// Normalized top Y of the character texture so local ground lands exactly on
-  /// [characterGroundYNormalized]: `0.72 - 0.42 * 0.92 = 0.3336`.
+  /// Female Mortal Dojo back-view lower-Dantian anchor below belt (`[0.5050556, 0.6399375]`).
+  /// Applies to Dojo back-view only; Practice page retains its separate front-view contract.
+  final Offset femaleDantianAnchorNormalized;
+
+  /// Normalized top Y of the character texture so local ground (`1766/1920`) lands
+  /// exactly on [characterGroundYNormalized]: `0.72 - 0.42 * (1766 / 1920) = 0.3336875`.
   double get characterTextureTopNormalized =>
       characterGroundYNormalized -
       characterTextureHeightFraction * characterGroundLocalYNormalized;
@@ -87,12 +92,18 @@ class DojoSceneAnchors {
   double get mistHeightNormalized =>
       mistHeightReferencePx / referenceCanvasSize.height;
 
+  /// Returns the gender-specific lower-Dantian normalized anchor for Dojo back-view.
+  Offset dantianAnchorFor(CultivatorGender gender) {
+    switch (gender) {
+      case CultivatorGender.male:
+        return maleDantianAnchorNormalized;
+      case CultivatorGender.female:
+        return femaleDantianAnchorNormalized;
+    }
+  }
+
   /// Computes the exact centered `BoxFit.cover` rectangle of the 9:16 master
   /// canvas inside [viewport].
-  ///
-  /// For 9:16 viewports, `rect == Offset.zero & viewport`.
-  /// For taller viewports (9:19.5, 9:20), the scene scales to match `viewport.height`
-  /// and crops symmetrically on left/right (`rect.left < 0`, `rect.top == 0`).
   Rect computeCoveredSceneRect(Size viewport) {
     if (viewport.isEmpty) {
       return Rect.zero;
@@ -120,6 +131,16 @@ class DojoSceneAnchors {
     final double top = coveredSceneRect.top +
         coveredSceneRect.height * characterTextureTopNormalized;
     return Rect.fromLTWH(left, top, width, height);
+  }
+
+  /// Computes the exact viewport-space pivot point where the cultivator sits (`0.50, 0.72`).
+  Offset computeCharacterGroundPivot(Rect coveredSceneRect) {
+    return Offset(
+      coveredSceneRect.left +
+          coveredSceneRect.width * characterCenterXNormalized,
+      coveredSceneRect.top +
+          coveredSceneRect.height * characterGroundYNormalized,
+    );
   }
 
   /// Computes the exact viewport-space Y coordinate of the seated base (`ny = 0.72`).
@@ -152,13 +173,24 @@ class DojoSceneAnchors {
     );
   }
 
-  /// Maps [dantianAnchorNormalized] into viewport coordinates inside [coveredSceneRect].
-  Offset computeDantianCenter(Rect coveredSceneRect) {
-    return Offset(
-      coveredSceneRect.left +
-          coveredSceneRect.width * dantianAnchorNormalized.dx,
-      coveredSceneRect.top +
-          coveredSceneRect.height * dantianAnchorNormalized.dy,
+  /// Maps the gender-specific lower-Dantian anchor into viewport coordinates
+  /// inside [coveredSceneRect], coupled to [breathScale] around the seated
+  /// ground pivot `(0.50, 0.72)` so breathing motion, character silhouette,
+  /// and aura stay locked together frame-by-frame.
+  Offset computeDantianCenter(
+    Rect coveredSceneRect, {
+    CultivatorGender gender = CultivatorGender.male,
+    double breathScale = 1.0,
+  }) {
+    final Offset norm = dantianAnchorFor(gender);
+    final Offset restPoint = Offset(
+      coveredSceneRect.left + coveredSceneRect.width * norm.dx,
+      coveredSceneRect.top + coveredSceneRect.height * norm.dy,
     );
+    if (breathScale == 1.0) {
+      return restPoint;
+    }
+    final Offset pivot = computeCharacterGroundPivot(coveredSceneRect);
+    return pivot + (restPoint - pivot) * breathScale;
   }
 }

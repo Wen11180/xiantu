@@ -221,7 +221,8 @@ class ArtAssetRegistry {
         allowDevDraftPreview &&
         entry.status == ArtAssetStatus.draft &&
         entry.hasSafeRelativePath &&
-        report.fileExistsInBundle) {
+        report.fileExistsInBundle &&
+        (!entry.hasValidSha256Format || report.sha256Matches)) {
       return ResolvedArtAsset(
         assetId: id,
         mode: ResolvedAssetMode.devDraftPreview,
@@ -253,6 +254,10 @@ class ArtAssetRegistry {
     switch (id) {
       case 'mortal_scene':
         return '凡人道场 · 山野草庐';
+      case 'mortal_scene_night':
+        return '凡人道场 · 月夜草庐（可选配对）';
+      case 'mortal_foreground_night':
+        return '凡人月夜前景（可选配对）';
       case 'qi_scene':
         return '炼气道场 · 幽静竹林';
       case 'male_mortal':

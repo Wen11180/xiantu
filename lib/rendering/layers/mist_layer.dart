@@ -11,8 +11,9 @@ import '../dojo_scene_anchors.dart';
 /// When [mistBundlePath] and [coveredSceneRect] are provided (active draft preview
 /// or approved `mist.png`), renders the actual seamlessly horizontally tiled
 /// mist texture (`tile_x: true`) aligned to [anchors] (`y = 550/2560`,
-/// `h = 810/2560`, `alpha_multiplier = 0.42`). Otherwise falls back to the
-/// procedural placeholder mist painter.
+/// `h = 810/2560`, `alpha_multiplier = 0.42`). When [colorFilter] is provided
+/// (e.g. dedicated night-pair mode where global night tint is disabled), tints
+/// the mist independently to match the moonlit sky.
 class MistLayer extends StatelessWidget {
   const MistLayer({
     super.key,
@@ -23,6 +24,7 @@ class MistLayer extends StatelessWidget {
     this.coveredSceneRect,
     this.anchors = DojoSceneAnchors.mortalDojoDraft,
     this.cultivationProgress = 0.0,
+    this.colorFilter,
   });
 
   /// Normalized animation phase [0.0, 1.0).
@@ -41,6 +43,10 @@ class MistLayer extends StatelessWidget {
 
   /// Real cultivation progress [0.0, 1.0] for subtle atmospheric resonance.
   final double cultivationProgress;
+
+  /// Optional independent color filter (used in dedicated night-pair mode so
+  /// mist matches moonlit palette without tinting the baked night background).
+  final ColorFilter? colorFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +87,35 @@ class MistLayer extends StatelessWidget {
             (0.90 + 0.24 * cultivationProgress.clamp(0.0, 1.0)))
         .clamp(0.28, 0.56);
 
+    Widget tiledStack = Stack(
+      clipBehavior: Clip.hardEdge,
+      children: List<Widget>.generate(tileCount, (int index) {
+        return Positioned(
+          left: shiftX + index * tileWidth,
+          top: 0,
+          width: tileWidth,
+          height: bandRect.height,
+          child: Image.asset(
+            bundlePath,
+            key: index == 0
+                ? const ValueKey<String>('mist_texture_tile_0')
+                : null,
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.medium,
+            gaplessPlayback: true,
+          ),
+        );
+      }),
+    );
+
+    if (colorFilter != null) {
+      tiledStack = ColorFiltered(
+        key: const ValueKey<String>('mist_night_color_filter'),
+        colorFilter: colorFilter!,
+        child: tiledStack,
+      );
+    }
+
     return RepaintBoundary(
       child: IgnorePointer(
         child: Stack(
@@ -91,26 +126,7 @@ class MistLayer extends StatelessWidget {
               child: ClipRect(
                 child: Opacity(
                   opacity: effectiveAlpha,
-                  child: Stack(
-                    clipBehavior: Clip.hardEdge,
-                    children: List<Widget>.generate(tileCount, (int index) {
-                      return Positioned(
-                        left: shiftX + index * tileWidth,
-                        top: 0,
-                        width: tileWidth,
-                        height: bandRect.height,
-                        child: Image.asset(
-                          bundlePath,
-                          key: index == 0
-                              ? const ValueKey<String>('mist_texture_tile_0')
-                              : null,
-                          fit: BoxFit.fill,
-                          filterQuality: FilterQuality.medium,
-                          gaplessPlayback: true,
-                        ),
-                      );
-                    }),
-                  ),
+                  child: tiledStack,
                 ),
               ),
             ),

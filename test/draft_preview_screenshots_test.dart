@@ -52,9 +52,9 @@ Future<void> _loadPinnedFonts() async {
   await loadFamily('Noto Sans CJK SC', <String>[_kSansCjkFont]);
 }
 
-/// Separate CODEX-002 draft preview screenshot verification suite.
+/// Separate CODEX-002-R1 draft preview screenshot verification suite.
 ///
-/// Does NOT touch the 9 baseline golden PNGs in `docs/screenshots/`.
+/// Does NOT touch the baseline golden PNGs in `docs/screenshots/`.
 /// Run with `UPDATE_DRAFT_PREVIEW_SCREENSHOTS=1 flutter test test/draft_preview_screenshots_test.dart`
 /// to regenerate `docs/screenshots/draft_preview/*.png` via real Flutter Skia.
 void main() {
@@ -73,7 +73,8 @@ void main() {
     required Size logicalSize,
     required Widget child,
   }) async {
-    tester.view.physicalSize = Size(logicalSize.width * 2.0, logicalSize.height * 2.0);
+    tester.view.physicalSize =
+        Size(logicalSize.width * 2.0, logicalSize.height * 2.0);
     tester.view.devicePixelRatio = 2.0;
 
     final GlobalKey boundaryKey = GlobalKey();
@@ -101,8 +102,13 @@ void main() {
       await Future.wait(<Future<void>>[
         precacheImage(const AssetImage('assets/mortal/background.webp'), ctx),
         precacheImage(const AssetImage('assets/mortal/foreground.png'), ctx),
+        precacheImage(
+            const AssetImage('assets/mortal/background_night.webp'), ctx),
+        precacheImage(
+            const AssetImage('assets/mortal/foreground_night.png'), ctx),
         precacheImage(const AssetImage('assets/characters/male_mortal.png'), ctx),
-        precacheImage(const AssetImage('assets/characters/female_mortal.png'), ctx),
+        precacheImage(
+            const AssetImage('assets/characters/female_mortal.png'), ctx),
         precacheImage(const AssetImage('assets/shared/mist.png'), ctx),
       ]);
     });
@@ -128,7 +134,7 @@ void main() {
   }
 
   testWidgets(
-    'CODEX-002 draft preview renders cleanly across genders, lighting, and 9:16 / 9:19.5 / 9:20',
+    'CODEX-002-R1 draft preview renders cleanly across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20',
     (WidgetTester tester) async {
       addTearDown(() {
         tester.view.resetPhysicalSize();
@@ -184,7 +190,7 @@ void main() {
         ),
       );
 
-      // 3. Male + Night + 65% cultivation + 9:16 (390x693)
+      // 3. Male + Dedicated Moonlit Night + 65% cultivation + 9:16 (390x693)
       await controller.setGender(CultivatorGender.male);
       await controller.setTimeOfDay(TimeOfDayMode.night);
       await controller.recordSimulatedWalking(steps: 1300); // 65/100 in Mortal
@@ -201,11 +207,27 @@ void main() {
         ),
       );
 
-      // 4. Male + Dawn + 9:19.5 (390x844 iPhone)
+      // 4. Female + Dedicated Moonlit Night + 65% cultivation + 9:16 (390x693)
+      await controller.setGender(CultivatorGender.female);
+      await captureDraftView(
+        tester,
+        filename: '04_mortal_female_night_9x16.png',
+        logicalSize: const Size(390, 693),
+        child: Scaffold(
+          body: DojoPage(
+            controller: controller,
+            onStartPracticeTab: () {},
+            isVisible: true,
+          ),
+        ),
+      );
+
+      // 5. Male + Dawn + 9:19.5 (390x844 iPhone)
+      await controller.setGender(CultivatorGender.male);
       await controller.setTimeOfDay(TimeOfDayMode.dawn);
       await captureDraftView(
         tester,
-        filename: '04_mortal_male_dawn_9x19_5.png',
+        filename: '05_mortal_male_dawn_9x19_5.png',
         logicalSize: const Size(390, 844),
         child: Scaffold(
           body: DojoPage(
@@ -216,12 +238,28 @@ void main() {
         ),
       );
 
-      // 5. Female + Dusk + 9:20 (360x800 Android)
+      // 6. Female + Dedicated Moonlit Night + 9:19.5 (390x844 iPhone)
       await controller.setGender(CultivatorGender.female);
-      await controller.setTimeOfDay(TimeOfDayMode.dusk);
+      await controller.setTimeOfDay(TimeOfDayMode.night);
       await captureDraftView(
         tester,
-        filename: '05_mortal_female_dusk_9x20.png',
+        filename: '06_mortal_female_night_9x19_5.png',
+        logicalSize: const Size(390, 844),
+        child: Scaffold(
+          body: DojoPage(
+            controller: controller,
+            onStartPracticeTab: () {},
+            isVisible: true,
+          ),
+        ),
+      );
+
+      // 7. Male + Dawn + 9:20 (360x800 Android)
+      await controller.setGender(CultivatorGender.male);
+      await controller.setTimeOfDay(TimeOfDayMode.dawn);
+      await captureDraftView(
+        tester,
+        filename: '07_mortal_male_dawn_9x20.png',
         logicalSize: const Size(360, 800),
         child: Scaffold(
           body: DojoPage(
@@ -232,10 +270,26 @@ void main() {
         ),
       );
 
-      // 6. SelfProfilePage guard (must NOT display back-facing Dojo draft)
+      // 8. Female + Dedicated Moonlit Night + 9:20 (360x800 Android)
+      await controller.setGender(CultivatorGender.female);
+      await controller.setTimeOfDay(TimeOfDayMode.night);
       await captureDraftView(
         tester,
-        filename: '06_self_profile_draft_guard.png',
+        filename: '08_mortal_female_night_9x20.png',
+        logicalSize: const Size(360, 800),
+        child: Scaffold(
+          body: DojoPage(
+            controller: controller,
+            onStartPracticeTab: () {},
+            isVisible: true,
+          ),
+        ),
+      );
+
+      // 9. SelfProfilePage guard (must NOT display back-facing Dojo draft)
+      await captureDraftView(
+        tester,
+        filename: '09_self_profile_draft_guard.png',
         logicalSize: const Size(390, 844),
         child: SelfProfilePage(controller: controller),
       );
