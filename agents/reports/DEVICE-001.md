@@ -443,6 +443,7 @@ GitHub Actions Run [48550518028](https://github.com/Wen11180/xiantu/actions/runs
 | CI 结果 | **success**，12/12 步骤通过：Dev 资产门禁、**正式 release 门禁负向断言 `exit=1` 且 18 项阻断**、静态分析、全量测试「+65 ~3: All tests passed!」、Web 编译验证 |
 | CI 耗时 | 创建 `2026-12-10T12:54:39Z`，完成 `12:56:40Z`（约 2 min） |
 
+| CI 适用范围 | 实现提交 `af5ba13` → SHA 回填 `7ad26a7` → CI 证据回填 `064749f` 三者**代码树完全相同**，仅报告/证据文本不同；此后任何 docs-only 提交同样不改变 `lib/`、`test/`、`assets/`、`pubspec.*`、`.github/` 或 Golden 基准，故上述 CI 结果对交付代码树持续有效（`git diff 064749f..HEAD -- lib test assets pubspec.yaml pubspec.lock .github docs/screenshots` 应为空）。 |
 > 按 `agents/MASTER.md`，执行者只报告自身执行情况，不自行 accepted/approved。CI 未产生前不填链接。
 
 ---
