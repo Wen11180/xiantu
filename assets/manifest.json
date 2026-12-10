@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "note": "All assets pending; paths planned, not existing.",
+  "assets": [
+    {
+      "id": "mortal_scene",
+      "type": "scene",
+      "path": "mortal/background.webp",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "qi_scene",
+      "type": "scene",
+      "path": "qi/background.webp",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "male_mortal",
+      "type": "character",
+      "path": "characters/male_mortal.png",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "female_mortal",
+      "type": "character",
+      "path": "characters/female_mortal.png",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "male_qi",
+      "type": "character",
+      "path": "characters/male_qi.png",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "female_qi",
+      "type": "character",
+      "path": "characters/female_qi.png",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "meridian_base",
+      "type": "character",
+      "path": "practice/meridian.png",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "mist",
+      "type": "overlay",
+      "path": "shared/mist.png",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "mortal_foreground",
+      "type": "overlay",
+      "path": "mortal/foreground.png",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "qi_foreground",
+      "type": "overlay",
+      "path": "qi/foreground.png",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "breakthrough_qi",
+      "type": "video",
+      "path": "breakthrough/qi.mp4",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    },
+    {
+      "id": "ambient_audio",
+      "type": "audio",
+      "path": "shared/ambient.mp3",
+      "status": "pending",
+      "source": null,
+      "license": null,
+      "model": null,
+      "reference": null,
+      "prompt": null,
+      "sha256": null
+    }
+  ]
+}
