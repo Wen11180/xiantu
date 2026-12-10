@@ -1,0 +1,29 @@
+Xiantu Asset Manifest Verification Summary:
+  Total entries   : 18
+  Required M1 IDs : 12
+  approved        : 0
+  draft           : 11
+  pending         : 7
+  rejected        : 0
+  mode            : RELEASE_GATE
+  release_ready   : false
+
+Asset verification FAILED (18 issue(s)):
+  - [mortal_scene] Release gate failed: status is "draft" (must be "approved").
+  - [mortal_scene_night] Release gate failed: status is "draft" (must be "approved").
+  - [qi_scene] Release gate failed: status is "pending" (must be "approved").
+  - [male_mortal] Release gate failed: status is "draft" (must be "approved").
+  - [female_mortal] Release gate failed: status is "draft" (must be "approved").
+  - [male_qi] Release gate failed: status is "pending" (must be "approved").
+  - [female_qi] Release gate failed: status is "pending" (must be "approved").
+  - [meridian_base] Release gate failed: status is "pending" (must be "approved").
+  - [mist] Release gate failed: status is "draft" (must be "approved").
+  - [mortal_foreground] Release gate failed: status is "draft" (must be "approved").
+  - [mortal_foreground_night] Release gate failed: status is "draft" (must be "approved").
+  - [qi_foreground] Release gate failed: status is "pending" (must be "approved").
+  - [breakthrough_qi] Release gate failed: status is "pending" (must be "approved").
+  - [ambient_audio] Release gate failed: status is "pending" (must be "approved").
+  - [mortal_water_shimmer] Release gate failed: status is "draft" (must be "approved").
+  - [mortal_foliage_dapple] Release gate failed: status is "draft" (must be "approved").
+  - [ambient_audio_mortal_dawn] Release gate failed: status is "draft" (must be "approved").
+  - [ambient_audio_mortal_night] Release gate failed: status is "draft" (must be "approved").

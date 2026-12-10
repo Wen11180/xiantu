@@ -1,0 +1,817 @@
+﻿Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+3 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart
+00:00 +0: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: ArtAssetRegistry & runtime approval gate (M1.1/M1.2) approves only fully valid assets (status+file+license+sha256)
+00:00 +1: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: ArtAssetRegistry & runtime approval gate (M1.1/M1.2) draft preview works ONLY in non-release builds and never in release builds
+00:00 +2: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: ArtAssetRegistry & runtime approval gate (M1.1/M1.2) draft preview strictly requires valid SHA-256 format AND matching file digest (CODEX-002-R2)
+00:00 +3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) empty manifest cannot bypass dev or release gate
+00:00 +4: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) detects missing required ID, wrong type, and duplicate path
+00:00 +5: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) detects 0-byte invalid file, SHA256 mismatch, and structured YAML bundling
+00:00 +6: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/data/persistence_and_controller_test.dart: Persistence, crash recovery, backup, migration & transactions (M1.2) restart recovers gender, daoName, progress, and confirmed breakthrough
+00:00 +7: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +8: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +9: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +10: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +11: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +12: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +13: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +14: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +15: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +16: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +17: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +18: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +19: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +20: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +21: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +22: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +23: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +24: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +25: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/core/art_asset_registry_test.dart: AssetReleaseVerifier structured YAML & 12-asset release gate (M1.2) current project manifest passes DEV_CI (11 draft incl. 4 MOTION-001 + 7 pending) but strictly FAILS --release gate
+00:00 +26: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: (setUpAll)
+00:00 +26 ~1: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: (setUpAll)
+00:00 +26 ~2: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: (setUpAll)
+00:00 +26 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: (setUpAll)
+00:00 +26 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/rendering/dojo_draft_preview_test.dart: DojoSceneAnchors DOJO-001-R1 unified BoxFit.cover & per-gender anchors matches R1 exact 9:16 canvas, local ground 1766/1920, and shared seat ny=0.72
+00:00 +27 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:00 +28 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:00 +29 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +30 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +31 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +32 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +33 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +34 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +35 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +35 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/rendering/motion_and_audio_integration_test.dart: CODEX-003 MOTION-001 curves & cultivation mapping DEVICE-001 low-power cadence converges to the 30fps budget on a 60Hz tick stream
+DEVICE-001 cadence: normal=62.50fps (187 frames), low-power=29.75fps (89 frames) over 2.992s
+00:01 +36 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +37 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +38 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +39 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +40 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:01 +41 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:02 +42 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:02 +43 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:02 +44 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:02 +45 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:02 +46 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:02 +47 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:02 +48 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:02 +49 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:03 +50 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:03 +51 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:03 +51 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart: Capture M1.2 deterministic runtime screenshots via Flutter Skia
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/01_onboarding.png": Pixel test failed, 1.33%, 17551px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:104:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +52 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:03 +52 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart: Capture M1.2 deterministic runtime screenshots via Flutter Skia
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/02_dojo_mortal.png": Pixel test failed, 1.42%, 18661px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:114:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +52 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/01_mortal_male_dawn_9x16.png": Pixel test failed, 1.29%,
+13979px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:188:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +52 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart: Capture M1.2 deterministic runtime screenshots via Flutter Skia
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/03_dojo_night_snow.png": Pixel test failed, 1.39%, 18322px diff
+detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:123:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +52 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/02_mortal_female_dawn_9x16.png": Pixel test failed, 1.29%,
+13979px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:205:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +53 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:04 +54 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:04 +55 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:04 +56 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:04 +56 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart: Capture M1.2 deterministic runtime screenshots via Flutter Skia
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/04_breakthrough_qi.png": Pixel test failed, 1.12%, 14696px diff
+detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:138:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +56 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/03_mortal_male_night_9x16.png": Pixel test failed, 1.53%,
+16593px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:223:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +57 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:05 +58 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:05 +59 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:05 +60 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:05 +60 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart: Capture M1.2 deterministic runtime screenshots via Flutter Skia
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/05_dojo_qi.png": Pixel test failed, 1.62%, 21395px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:146:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/06_practice.png": Pixel test failed, 2.74%, 36121px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:158:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/07_immortal_path.png": Pixel test failed, 4.41%, 58127px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:166:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +60 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/04_mortal_female_night_9x16.png": Pixel test failed,
+1.53%, 16593px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:239:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +60 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/rendering/motion_and_audio_integration_test.dart: CODEX-003-R1 P1 AmbientAudioCoordinator serialized latest-intent concurrency & race tests 10. identical intent rebuild storm never preempts an in-flight fade-in (DEVICE-001)
+DEVICE-001 fade-in setVolume call count: 25
+DEVICE-001 fade-in volume trail: 0.0,0.027083333333333334,0.05416666666666667,0.08125,0.10833333333333334,0.13541666666666669,0.1625,0.18958333333333335,0.21666666666666667,0.24375000000000002,0.27083333333333337,0.29791666666666666,0.325,0.3520833333333333,0.3791666666666667,0.40625,0.43333333333333335,0.4604166666666667,0.48750000000000004,0.5145833333333333,0.5416666666666667,0.56875,0.5958333333333333,0.6229166666666667,0.65
+00:06 +61 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:07 +61 ~3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart: Capture M1.2 deterministic runtime screenshots via Flutter Skia
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/08_self_profile.png": Pixel test failed, 3.05%, 40123px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:174:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/09_developer_tools.png": Pixel test failed, 6.07%, 79910px diff
+detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart:184:5)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (9) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +61 ~3 -1: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+00:07 +61 ~3 -1: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart: Capture M1.2 deterministic runtime screenshots via Flutter Skia [E]
+  Test failed. See exception logs above.
+  The test description was: Capture M1.2 deterministic runtime screenshots via Flutter Skia
+  
+00:08 +61 ~3 -1: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/05_mortal_male_dawn_9x19_5.png": Pixel test failed, 1.28%,
+16788px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:256:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/06_mortal_female_night_9x19_5.png": Pixel test failed,
+1.26%, 16581px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:273:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +62 ~3 -1: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/07_mortal_male_dawn_9x20.png": Pixel test failed, 1.46%,
+16789px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:290:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/08_mortal_female_night_9x20.png": Pixel test failed,
+1.44%, 16587px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:307:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/draft_preview/09_self_profile_draft_guard.png": Pixel test failed,
+2.82%, 37091px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:322:7)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (9) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +62 ~3 -2: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20 [E]
+  Test failed. See exception logs above.
+  The test description was: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+  
+00:12 +62 ~3 -2: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-003 cultivation visual tiers (0% / 25% / 65% / 100% visual test) & low-power night golden regression
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/motion_preview/01_cultivation_0pct_dawn.png": Pixel test failed, 0.14%,
+1504px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:378:9)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/motion_preview/02_cultivation_25pct_dawn.png": Pixel test failed, 0.14%,
+1504px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:378:9)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/motion_preview/03_cultivation_65pct_dawn.png": Pixel test failed, 0.14%,
+1504px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:378:9)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/motion_preview/04_cultivation_100pct_visual_test_dawn.png": Pixel test
+failed, 0.14%, 1504px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:378:9)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "../docs/screenshots/motion_preview/05_cultivation_65pct_night_low_power.png": Pixel test
+failed, 0.14%, 1518px diff detected.
+Failure feedback can be found at
+/C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:123:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.expectSceneGolden (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:156:5)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///C:/Users/%E7%94%A8%E6%88%B7/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart:378:9)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (5) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:18 +62 ~3 -3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-003 cultivation visual tiers (0% / 25% / 65% / 100% visual test) & low-power night golden regression [E]
+  Test failed. See exception logs above.
+  The test description was: CODEX-003 cultivation visual tiers (0% / 25% / 65% / 100% visual test) & low-power night golden regression
+  
+00:18 +62 ~3 -3: C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: (tearDownAll)
+00:18 +62 ~3 -3: Some tests failed.
+
+Failing tests:
+  C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-002-R1/R2 + CODEX-003 draft preview pixel golden regression across male/female, dawn/moonlit night, and 9:16 / 9:19.5 / 9:20
+  C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/draft_preview_screenshots_test.dart: CODEX-003 cultivation visual tiers (0% / 25% / 65% / 100% visual test) & low-power night golden regression
+  C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/screenshots_capture_test.dart: Capture M1.2 deterministic runtime screenshots via Flutter Skia

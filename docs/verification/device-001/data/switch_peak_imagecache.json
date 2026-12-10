@@ -1,0 +1,210 @@
+{
+  "probe": "DEVICE-001 switch peak (Flutter engine ImageCache)",
+  "generated_at_local": "2026-12-10T20:15:00.020700",
+  "host": "Windows 10 22H2 x64 (Intel i5-14400F); Flutter test VM (flutter_tester, Skia host renderer)",
+  "scope_warning": "ImageCache decode-cache accounting only. NOT GPU texture residency, NOT process RSS/PSS, NOT physical-device frame timing.",
+  "dart_version": "3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on \"windows_x64\"",
+  "viewport_logical": {
+    "width": 390.0,
+    "height": 844.0
+  },
+  "device_pixel_ratio": 1.0,
+  "image_cache_limits": {
+    "maximum_size": 1000,
+    "maximum_size_bytes": 104857600
+  },
+  "total_probe_ms": 6320.1,
+  "decoded_assets": [
+    {
+      "asset": "assets/mortal/background.webp",
+      "width": 1440,
+      "height": 2560,
+      "rgba8_bytes": 14745600,
+      "rgba8_mb": 14.7456
+    },
+    {
+      "asset": "assets/mortal/foreground.png",
+      "width": 720,
+      "height": 1280,
+      "rgba8_bytes": 3686400,
+      "rgba8_mb": 3.6864
+    },
+    {
+      "asset": "assets/mortal/background_night.webp",
+      "width": 1440,
+      "height": 2560,
+      "rgba8_bytes": 14745600,
+      "rgba8_mb": 14.7456
+    },
+    {
+      "asset": "assets/mortal/foreground_night.png",
+      "width": 720,
+      "height": 1280,
+      "rgba8_bytes": 3686400,
+      "rgba8_mb": 3.6864
+    },
+    {
+      "asset": "assets/characters/male_mortal.png",
+      "width": 1080,
+      "height": 1920,
+      "rgba8_bytes": 8294400,
+      "rgba8_mb": 8.2944
+    },
+    {
+      "asset": "assets/characters/female_mortal.png",
+      "width": 1080,
+      "height": 1920,
+      "rgba8_bytes": 8294400,
+      "rgba8_mb": 8.2944
+    },
+    {
+      "asset": "assets/shared/mist.png",
+      "width": 1024,
+      "height": 1024,
+      "rgba8_bytes": 4194304,
+      "rgba8_mb": 4.1943
+    },
+    {
+      "asset": "assets/mortal/water_shimmer.png",
+      "width": 384,
+      "height": 640,
+      "rgba8_bytes": 983040,
+      "rgba8_mb": 0.983
+    },
+    {
+      "asset": "assets/mortal/foliage_dapple.png",
+      "width": 512,
+      "height": 472,
+      "rgba8_bytes": 966656,
+      "rgba8_mb": 0.9667
+    }
+  ],
+  "scenario_summary": {
+    "gender_male_to_female": {
+      "from": "dawn/male",
+      "to": "dawn/female",
+      "iterations": 10,
+      "rapid_legs": 1,
+      "peak_cache_bytes_worst": 32870400,
+      "peak_cache_bytes_median": 32870400,
+      "peak_cache_mb_worst": 32.8704,
+      "peak_cache_mb_median": 32.8704,
+      "peak_cache_bytes_first_switch": 32870400,
+      "peak_cache_bytes_warm_max": 32870400,
+      "peak_total_decode_residency_bytes_worst": 32870400,
+      "peak_total_decode_residency_mb_worst": 32.8704,
+      "peak_live_images_worst": 6,
+      "settle_ms_median": 24.0
+    },
+    "gender_female_to_male": {
+      "from": "dawn/female",
+      "to": "dawn/male",
+      "iterations": 10,
+      "rapid_legs": 1,
+      "peak_cache_bytes_worst": 32870400,
+      "peak_cache_bytes_median": 32870400,
+      "peak_cache_mb_worst": 32.8704,
+      "peak_cache_mb_median": 32.8704,
+      "peak_cache_bytes_first_switch": 32870400,
+      "peak_cache_bytes_warm_max": 32870400,
+      "peak_total_decode_residency_bytes_worst": 32870400,
+      "peak_total_decode_residency_mb_worst": 32.8704,
+      "peak_live_images_worst": 1,
+      "settle_ms_median": 18.91
+    },
+    "daynight_dawn_to_night": {
+      "from": "dawn/male",
+      "to": "night/male",
+      "iterations": 10,
+      "rapid_legs": 1,
+      "peak_cache_bytes_worst": 32870400,
+      "peak_cache_bytes_median": 32870400,
+      "peak_cache_mb_worst": 32.8704,
+      "peak_cache_mb_median": 32.8704,
+      "peak_cache_bytes_first_switch": 32870400,
+      "peak_cache_bytes_warm_max": 32870400,
+      "peak_total_decode_residency_bytes_worst": 32870400,
+      "peak_total_decode_residency_mb_worst": 32.8704,
+      "peak_live_images_worst": 6,
+      "settle_ms_median": 19.05
+    },
+    "daynight_night_to_dawn": {
+      "from": "night/male",
+      "to": "dawn/male",
+      "iterations": 10,
+      "rapid_legs": 1,
+      "peak_cache_bytes_worst": 32870400,
+      "peak_cache_bytes_median": 32870400,
+      "peak_cache_mb_worst": 32.8704,
+      "peak_cache_mb_median": 32.8704,
+      "peak_cache_bytes_first_switch": 32870400,
+      "peak_cache_bytes_warm_max": 32870400,
+      "peak_total_decode_residency_bytes_worst": 32870400,
+      "peak_total_decode_residency_mb_worst": 32.8704,
+      "peak_live_images_worst": 6,
+      "settle_ms_median": 19.32
+    },
+    "combined_dawn_male_to_night_female": {
+      "from": "dawn/male",
+      "to": "night/female",
+      "iterations": 10,
+      "rapid_legs": 1,
+      "peak_cache_bytes_worst": 32870400,
+      "peak_cache_bytes_median": 32870400,
+      "peak_cache_mb_worst": 32.8704,
+      "peak_cache_mb_median": 32.8704,
+      "peak_cache_bytes_first_switch": 32870400,
+      "peak_cache_bytes_warm_max": 32870400,
+      "peak_total_decode_residency_bytes_worst": 32870400,
+      "peak_total_decode_residency_mb_worst": 32.8704,
+      "peak_live_images_worst": 6,
+      "settle_ms_median": 14.13
+    },
+    "rapid_roundtrip_10x": {
+      "from": "dawn/male",
+      "to": "night/female",
+      "iterations": 3,
+      "rapid_legs": 10,
+      "peak_cache_bytes_worst": 32870400,
+      "peak_cache_bytes_median": 32870400,
+      "peak_cache_mb_worst": 32.8704,
+      "peak_cache_mb_median": 32.8704,
+      "peak_cache_bytes_first_switch": 32870400,
+      "peak_cache_bytes_warm_max": 32870400,
+      "peak_total_decode_residency_bytes_worst": 32870400,
+      "peak_total_decode_residency_mb_worst": 32.8704,
+      "peak_live_images_worst": 6,
+      "settle_ms_median": 256.36
+    },
+    "counterfactual_gender_switch": {
+      "kind": "counterfactual_no_eviction",
+      "from": "dawn/male",
+      "to": "dawn/female",
+      "iterations": 9,
+      "peak_cache_bytes_worst": 41164800,
+      "peak_total_decode_residency_bytes_worst": 41164800,
+      "peak_total_decode_residency_mb_worst": 41.1648,
+      "peak_live_images_worst": 0
+    },
+    "counterfactual_daynight_switch": {
+      "kind": "counterfactual_no_eviction",
+      "from": "dawn/male",
+      "to": "night/male",
+      "iterations": 9,
+      "peak_cache_bytes_worst": 51302400,
+      "peak_total_decode_residency_bytes_worst": 51302400,
+      "peak_total_decode_residency_mb_worst": 51.3024,
+      "peak_live_images_worst": 0
+    },
+    "counterfactual_combined_switch": {
+      "kind": "counterfactual_no_eviction",
+      "from": "dawn/male",
+      "to": "night/female",
+      "iterations": 9,
+      "peak_cache_bytes_worst": 59596800,
+      "peak_total_decode_residency_bytes_worst": 59596800,
+      "peak_total_decode_residency_mb_worst": 59.5968,
+      "peak_live_images_worst": 0
+    }
+  }
+}

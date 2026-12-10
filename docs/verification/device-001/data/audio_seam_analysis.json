@@ -1,0 +1,46 @@
+{
+  "analyzed_at": "2026-12-10T11:27:18.169Z",
+  "method": "ffmpeg PCM s16le 44.1k stereo decode + numeric seam/DC/silence analysis",
+  "results": [
+    {
+      "name": "dawn",
+      "frames": 2646000,
+      "duration_s": 60,
+      "first_ms_rms": 2655.511908492433,
+      "last_ms_rms": 2608.1684661116215,
+      "first_ms_peak": 9854,
+      "last_ms_peak": 9633,
+      "seam_jump_L": 1036,
+      "seam_jump_R": 682,
+      "interior_median_step_start": 1178,
+      "interior_median_step_end": 1148,
+      "seam_jump_vs_interior_ratio": 0.7386070507308684,
+      "dc_offset_start": 25.510657596371882,
+      "dc_offset_end": -71.16122448979591,
+      "leading_samples_below_minus60dBFS": 0,
+      "trailing_samples_below_minus60dBFS": 0,
+      "global_peak_dbfs": -8.057568901894772,
+      "global_rms_dbfs": -22.756223111663417
+    },
+    {
+      "name": "night",
+      "frames": 2646000,
+      "duration_s": 60,
+      "first_ms_rms": 2867.435707357301,
+      "last_ms_rms": 2637.501930789935,
+      "first_ms_peak": 10691,
+      "last_ms_peak": 10316,
+      "seam_jump_L": 845,
+      "seam_jump_R": 505,
+      "interior_median_step_start": 911,
+      "interior_median_step_end": 870,
+      "seam_jump_vs_interior_ratio": 0.7580011229646266,
+      "dc_offset_start": 32.58344671201814,
+      "dc_offset_end": 27.020408163265305,
+      "leading_samples_below_minus60dBFS": 0,
+      "trailing_samples_below_minus60dBFS": 0,
+      "global_peak_dbfs": -7.761070883662219,
+      "global_rms_dbfs": -22.346809507778012
+    }
+  ]
+}

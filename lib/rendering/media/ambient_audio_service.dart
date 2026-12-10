@@ -235,7 +235,19 @@ class AmbientAudioCoordinator extends ChangeNotifier {
 
     // Even when individual fields appear unchanged, reconcile if still in
     // initial/error state or if volume hasn't settled to desired target.
+    //
+    // DEVICE-001 fix: this recovery path must NEVER fire while a reconciliation
+    // pass is already running. `MainShell.build()` re-submits an identical
+    // intent on every rebuild; scheduling again would bump `_intentVersion` and
+    // set `_dirty`, making the in-flight fade see `_isSuperseded` and abort.
+    // The next pass would then restart the ramp from the current (partial)
+    // volume. Measured on the CODEX-003-R1 baseline, a 400ms rebuild storm
+    // during the 1200ms first-play fade produced 51 `setVolume` calls instead of
+    // the 26 of a single clean ramp, i.e. the 1.2s fade was chopped into
+    // repeated preemptions (audible as a stepped/stuttering ramp).
+    // Recovery is only meaningful once the loop has gone idle.
     if (!changed &&
+        _reconcileLoop == null &&
         (_playbackState == MediaPlaybackState.unavailablePendingAsset ||
             _playbackState == MediaPlaybackState.errorFallback ||
             (_backendPhase == BackendPlayerPhase.playing &&
@@ -247,6 +259,7 @@ class AmbientAudioCoordinator extends ChangeNotifier {
     }
 
     if (!changed) {
+      // Identical intent during an active pass: join it, do not preempt it.
       return _reconcileLoop ?? Future<void>.value();
     }
 

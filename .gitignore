@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# DEVICE-001 probe scratch (golden diff artifacts from local Windows golden runs)
+test/failures/
+# DEVICE-001: verification logs & data are first-class evidence, not build noise.
+!docs/verification/**/logs/*.log
+!docs/verification/**/data/*.json
+!docs/verification/**/data/*.csv

@@ -1,0 +1,17 @@
+﻿Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+3 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading C:/Users/用户/Documents/deepseek-harness/default-workspace/xiantu/test/rendering/device_001_host_frame_cost_probe_test.dart
+00:00 +0: DEVICE-001 host probe: frame build/paint cost, software raster cost, low-power throttle cadence
+DEVICE-001 host frame probe written to docs/verification/device-001/data
+  dawn_male_normal: frame p50=3.159ms p95=4.67ms p99=6.004ms | raster p50=26.82ms p95=27.531ms max=27.531ms
+  night_female_normal: frame p50=2.363ms p95=3.835ms p99=4.403ms | raster p50=27.01ms p95=27.223ms max=27.223ms
+  night_female_lowpower: frame p50=0.31ms p95=2.013ms p99=2.502ms | raster p50=25.987ms p95=27.408ms max=27.408ms
+  night_female_reduced_motion: frame p50=0.028ms p95=0.037ms p99=0.041ms | raster p50=25.573ms p95=25.94ms max=25.94ms
+  throttle cadence: {normal: {vsync_ticks: 120, emitted_frames: 120, emitted_fps_over_2s: 62.5, throttle_gate: unthrottled}, low_power: {vsync_ticks: 120, emitted_frames: 57, emitted_fps_over_2s: 29.69, throttle_gate: lowPowerFrameInterval=33333us}}
+00:02 +1: All tests passed!

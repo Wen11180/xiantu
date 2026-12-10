@@ -1,0 +1,26 @@
+{
+    "install_state":  "not_installed - no Android device or working emulator on this host (see report §2)",
+    "generated_at_local":  "2026-12-10T20:16:52.8467114+08:00",
+    "note":  "Local development-preview APKs built from a copy of the repo at an ASCII path; not distributed, not committed.",
+    "android_build_constraint":  "Gradle refuses non-ASCII project paths on Windows (android/checkProjectPath). The repo path contains CJK characters, so APKs were built from an identical copy at D:\\Tools\\work\\xiantu with only android/gradle.properties adjusted for the local machine (kotlin.incremental=false; lowered JVM heap). No product/test source differs.",
+    "toolchain":  {
+                      "jdk":  "Temurin 17.0.21.1+2",
+                      "android_sdk":  "platform android-36, build-tools 36.0.0, ndk 28.2.13676358, platform-tools 37.0.3",
+                      "gradle":  "9.5.0 (wrapper), AGP 9.3.1, Kotlin 2.4.20",
+                      "flutter":  "3.50.2 (stable, engine 243fd89367, Dart 3.14.2)"
+                  },
+    "profile_apk":  {
+                        "abi":  "android-x64 only (emulator target)",
+                        "sha256":  "D216EEAE676D4D538342A5370C59EECFEA16FE11F3F15A5BF13CF00557A554E8",
+                        "file":  "app-profile.apk",
+                        "bytes":  47378413,
+                        "mode":  "profile"
+                    },
+    "debug_apk":  {
+                      "abi":  "android-x64 only",
+                      "sha256":  "AD60D55E25A072D2967EC8A8E784167283A3F4B5280D93CA29C26DF79BEFBD39",
+                      "file":  "app-debug.apk",
+                      "bytes":  78792690,
+                      "mode":  "debug"
+                  }
+}

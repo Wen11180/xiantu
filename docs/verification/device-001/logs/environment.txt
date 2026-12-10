@@ -1,0 +1,8 @@
+﻿=== DEVICE-001 host & toolchain capture ===
+captured_at: 2026-12-10T20:01:45.3465217+08:00
+host_os: Microsoft Windows 10 企业版
+build: 19045.6456
+cpu: Intel(R) Core(TM) i5-14400F logical=16
+ram_total_gb: 15.8
+ram_available_mb: 2941
+gpu: NVIDIA GeForce RTX 3060 Ti

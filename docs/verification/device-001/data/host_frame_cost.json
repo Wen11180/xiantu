@@ -1,0 +1,130 @@
+{
+  "probe": "DEVICE-001 host frame cost + throttle cadence",
+  "generated_at_local": "2026-12-10T20:28:28.320856",
+  "host": "Windows 10 22H2 x64, Intel i5-14400F, flutter_tester (software Skia)",
+  "scope_warning": "HOST-ONLY. flutter_tester rasterises in software on the host CPU. These are NOT physical-device GPU frame times, NOT display refresh cadence, and NOT a 60fps/30fps device verdict.",
+  "viewport_logical": {
+    "width": 390.0,
+    "height": 844.0
+  },
+  "device_pixel_ratio": 1.0,
+  "warm_frames_discarded": 20,
+  "measured_frames": 120,
+  "raster_samples": 5,
+  "states": [
+    {
+      "state": "dawn_male_normal",
+      "time_of_day": "dawn",
+      "gender": "male",
+      "low_power_mode": false,
+      "reduced_motion": false,
+      "frame_build_paint": {
+        "label": "frame_build_paint",
+        "samples": 120,
+        "mean_ms": 3.3471,
+        "p50_ms": 3.159,
+        "p95_ms": 4.67,
+        "p99_ms": 6.004,
+        "max_ms": 6.435
+      },
+      "raster_to_image": {
+        "label": "raster_to_image",
+        "samples": 5,
+        "mean_ms": 26.7424,
+        "p50_ms": 26.82,
+        "p95_ms": 27.531,
+        "p99_ms": 27.531,
+        "max_ms": 27.531
+      }
+    },
+    {
+      "state": "night_female_normal",
+      "time_of_day": "night",
+      "gender": "female",
+      "low_power_mode": false,
+      "reduced_motion": false,
+      "frame_build_paint": {
+        "label": "frame_build_paint",
+        "samples": 120,
+        "mean_ms": 2.5769,
+        "p50_ms": 2.363,
+        "p95_ms": 3.835,
+        "p99_ms": 4.403,
+        "max_ms": 4.916
+      },
+      "raster_to_image": {
+        "label": "raster_to_image",
+        "samples": 5,
+        "mean_ms": 26.3106,
+        "p50_ms": 27.01,
+        "p95_ms": 27.223,
+        "p99_ms": 27.223,
+        "max_ms": 27.223
+      }
+    },
+    {
+      "state": "night_female_lowpower",
+      "time_of_day": "night",
+      "gender": "female",
+      "low_power_mode": true,
+      "reduced_motion": false,
+      "frame_build_paint": {
+        "label": "frame_build_paint",
+        "samples": 120,
+        "mean_ms": 0.9239,
+        "p50_ms": 0.31,
+        "p95_ms": 2.013,
+        "p99_ms": 2.502,
+        "max_ms": 2.596
+      },
+      "raster_to_image": {
+        "label": "raster_to_image",
+        "samples": 5,
+        "mean_ms": 25.0506,
+        "p50_ms": 25.987,
+        "p95_ms": 27.408,
+        "p99_ms": 27.408,
+        "max_ms": 27.408
+      }
+    },
+    {
+      "state": "night_female_reduced_motion",
+      "time_of_day": "night",
+      "gender": "female",
+      "low_power_mode": false,
+      "reduced_motion": true,
+      "frame_build_paint": {
+        "label": "frame_build_paint",
+        "samples": 120,
+        "mean_ms": 0.0295,
+        "p50_ms": 0.028,
+        "p95_ms": 0.037,
+        "p99_ms": 0.041,
+        "max_ms": 0.088
+      },
+      "raster_to_image": {
+        "label": "raster_to_image",
+        "samples": 5,
+        "mean_ms": 24.589,
+        "p50_ms": 25.573,
+        "p95_ms": 25.94,
+        "p99_ms": 25.94,
+        "max_ms": 25.94
+      }
+    }
+  ],
+  "throttle_cadence": {
+    "normal": {
+      "vsync_ticks": 120,
+      "emitted_frames": 120,
+      "emitted_fps_over_2s": 62.5,
+      "throttle_gate": "unthrottled"
+    },
+    "low_power": {
+      "vsync_ticks": 120,
+      "emitted_frames": 57,
+      "emitted_fps_over_2s": 29.69,
+      "throttle_gate": "lowPowerFrameInterval=33333us"
+    }
+  }
+}

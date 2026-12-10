@@ -1,0 +1,60 @@
+﻿=== git ===
+git version 2.47.1.windows.1
+=== flutter doctor -v ===
+[√] Flutter (Channel stable, 3.50.2, on Microsoft Windows [版本 10.0.19045.6456], locale zh-CN) [411ms]
+    • Flutter version 3.50.2 on channel stable at D:\Tools\xiantu-env\flutter
+    • Upstream repository https://github.com/flutter/flutter.git
+    • Framework revision 7ba05ddf9b (6 days ago), 2026-12-04 15:16:04 -0800
+    • Engine revision 243fd89367
+    • Dart version 3.14.2
+    • DevTools version 2.61.0
+    • Feature flags: enable-web, enable-linux-desktop, enable-macos-desktop, enable-windows-desktop, enable-android, enable-ios, cli-animations, enable-native-assets, enable-record-use, enable-swift-package-manager, omit-legacy-version-file, enable-lldb-debugging, enable-uiscene-migration
+
+[√] Windows Version (10 企业版 64 位, 22H2, 2009) [3.0s]
+
+[√] Android toolchain - develop for Android devices (Android SDK version 36.0.0) [3.0s]
+    • Android SDK at D:\Tools\xiantu-env\android-sdk
+    • Emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+    • Platform android-36, build-tools 36.0.0
+    • ANDROID_HOME = D:\Tools\xiantu-env\android-sdk
+    • ANDROID_SDK_ROOT = D:\Tools\xiantu-env\android-sdk
+    • Java binary at: D:\Tools\xiantu-env\jdk_unpacked\jdk-17.0.21.1+2\bin\java
+      This JDK is specified by the JAVA_HOME environment variable.
+      To manually set the JDK path, use: `flutter config --jdk-dir="path/to/jdk"`.
+    • Java version OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+    • All Android licenses accepted.
+
+[X] Chrome - develop for the web (Cannot find Chrome executable at .\Google\Chrome\Application\chrome.exe) [13ms]
+    ! Cannot find Chrome. Try setting CHROME_EXECUTABLE to a Chrome executable.
+
+[X] Visual Studio - develop Windows apps [12ms]
+    X Visual Studio not installed; this is necessary to develop Windows apps.
+      Download at https://visualstudio.microsoft.com/downloads/.
+      Please install the "Desktop development with C++" workload, including all of its default components
+
+[√] Proxy Configuration [137ms]
+    • HTTP_PROXY is set
+    • NO_PROXY is localhost,127.0.0.1,::1,[::1]
+    • NO_PROXY contains localhost
+    • NO_PROXY contains ::1
+    • NO_PROXY contains 127.0.0.1
+
+[√] Connected device (2 available) [337ms]
+    • Windows (desktop) • windows • windows-x64    • Microsoft Windows [版本 10.0.19045.6456]
+    • Edge (web)        • edge    • web-javascript • Microsoft Edge 158.0.4370.61
+
+[√] Network resources [896ms]
+    • All expected network resources are available.
+
+! Doctor found issues in 2 categories.
+=== adb devices -l ===
+List of devices attached
+
+=== flutter devices ===
+Found 2 connected devices:
+  Windows (desktop) • windows • windows-x64    • Microsoft Windows [版本 10.0.19045.6456]
+  Edge (web)        • edge    • web-javascript • Microsoft Edge 158.0.4370.61
+
+Run "flutter emulators" to list and start any available device emulators.
+
+If you expected another device to be detected, please run "flutter doctor" to diagnose potential issues. You may also try increasing the time to wait for connected devices with the "--device-timeout" flag. Visit https://flutter.dev/setup/ for troubleshooting tips.

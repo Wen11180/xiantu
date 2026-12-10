@@ -1,0 +1,147 @@
+{
+    "generated_at_local":  "2026-12-10T20:37:58.2868156+08:00",
+    "note":  "DEVICE-001 evidence index. logs/ = verbatim command output; data/ = probe-produced JSON/CSV.",
+    "count":  28,
+    "files":  [
+                  {
+                      "path":  "docs/verification/device-001/data/audio_seam_analysis.json",
+                      "bytes":  1525,
+                      "sha256":  "1dc0a8ddaac5a0c19b797302633fef4b9b94ad8265401a653bd7aa963dbe437a"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/data/build_artifacts.json",
+                      "bytes":  1753,
+                      "sha256":  "82b068060ae5d2b06272243560ce5b9139a297c2b5dfaf2a12a6e68e121a0d06"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/data/host_frame_cost.json",
+                      "bytes":  3415,
+                      "sha256":  "effca22b17a628098db973541c9b2f824447e55cc5d69efe0fa1c7823f4e7445"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/data/switch_peak_imagecache.csv",
+                      "bytes":  32538,
+                      "sha256":  "d45d7a3d53d2fac4777e66c066c6f89e51f8ca6fc669da98bfff0e8c01e3a629"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/data/switch_peak_imagecache.json",
+                      "bytes":  6717,
+                      "sha256":  "b3995b4471b83d7d4c2c1b528d20e1fd96517e506c09d08a7db1cd3fd8b2c833"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/asset_gate_dev.log",
+                      "bytes":  345,
+                      "sha256":  "84297a22af9ea95e74b3326b811892c285cd899151f46befd5744df58658fdb3"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/asset_gate_release_negative.log",
+                      "bytes":  1786,
+                      "sha256":  "90da885dad69c963432509301c3eeef80a855e0e5bf025164c7195ab0d2e67f4"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/audio_rebuild_storm_after_fix_25.log",
+                      "bytes":  8982,
+                      "sha256":  "7f7a7d3731172647cd72536e776d49a823ad27eb653fa8131def99b3446e89b9"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/audio_rebuild_storm_before_fix_51.log",
+                      "bytes":  11834,
+                      "sha256":  "762d05ef25deb7eb3a64c9de6f5ae0bbf4564a5143c642ea5368291c0eae76e0"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/baseline_flutter_test.log",
+                      "bytes":  41730,
+                      "sha256":  "dc97d819b15b70636361162dbfda609d05c2e78797f18a93f7d0d1749fe42828"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/build_apk_nonascii_path_FAILED.log",
+                      "bytes":  3568,
+                      "sha256":  "3a368f83b3c445831b60a6b45dbb2a2261b73a1046538928aee095bf96b71d7f"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/build_debug.log",
+                      "bytes":  3570,
+                      "sha256":  "08f5e7d19122e0f0442f282f980ff9d46e733e06ff26c08f5f14d826cf9bdc8e"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/build_web_release.log",
+                      "bytes":  2528,
+                      "sha256":  "bef0cb2431f9e0c4c5902a24e5cfc61947b96812708f52f5bc29e20800b998f8"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/cadence_test.log",
+                      "bytes":  17550,
+                      "sha256":  "791832b7c354b1e8214730b509fb55fcb2c3404c80828d6767130ab19d26c154"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/device_001_probes_after_fix.log",
+                      "bytes":  6040,
+                      "sha256":  "7bc65a95cc947e72496a477320f1efc4653961f0e39e18fe985c09c69c55828c"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/environment.txt",
+                      "bytes":  278,
+                      "sha256":  "df6baeef30b776a4a63e205dda9f029327245232cc93be0e4899a87e33263ec1"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/flutter_analyze.log",
+                      "bytes":  11326,
+                      "sha256":  "730f5f808b4fe0cace9c3a9699f270d26d92f5bfa452f91c0ea1746d00c7bec3"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/flutter_test_full.log",
+                      "bytes":  75058,
+                      "sha256":  "3575f610cd2ff6278262eae9884b6f00610d844e7878976f40ec2252f0527eed"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/flutter_test_non_golden.log",
+                      "bytes":  16389,
+                      "sha256":  "fffc69a03c1f93dd299e6168fe93d40b2c7a98a0c9f543b4d6a2420a3dff5614"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/host_frame_cost_AFTER_FIX_29_69fps.log",
+                      "bytes":  1392,
+                      "sha256":  "b08ebc3f524a4f406632bffb477483c22d626c222975b4c786eb8ee56858b134"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/host_frame_cost_BASELINE_20_83fps.log",
+                      "bytes":  1393,
+                      "sha256":  "521d62c2b9f8216c8a23423fcbf28072dd91e8dfefbbb659eed20504d62368db"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/host_frame_cost_probe.log",
+                      "bytes":  2782,
+                      "sha256":  "cf6bca5d3ed656ded23680d55c11fd1ee206ccb6a7c7fe22b2d39dafaf0f4625"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/switch_peak_probe.log",
+                      "bytes":  3764,
+                      "sha256":  "6970d9f8f98a99020762081b238dec32459f3ac76f834a5be19ad7872ed7720a"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/throttle_regression.log",
+                      "bytes":  16126,
+                      "sha256":  "f6994b71f08e16fe2783643c07b6a534c9bc78e41fb166621045807b7a69219b"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/toolchain.txt",
+                      "bytes":  3342,
+                      "sha256":  "8639105a31e29bc1efb0fd78f109b38b997c83a30d4d2956712f56d95eee4706"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/windows_golden_diff.log",
+                      "bytes":  32828,
+                      "sha256":  "46f50747b0fb38c13439372ada8d8c98e497f56fcf2606105348d7317432a742"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/windows_golden_diff_after_fix.log",
+                      "bytes":  94966,
+                      "sha256":  "83635b71b3975ca31cc6caa5043ddb08f43e0fbf164445af02a205e8ef6453aa"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/manual-audition-checklist.md",
+                      "bytes":  6647,
+                      "sha256":  "69f6d8699a8e891d10c4198200c3117b5360f8c4108bd2f47f83b5008995c5cd"
+                  }
+              ]
+}

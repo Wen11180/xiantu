@@ -266,6 +266,57 @@ void main() {
         driver.dispose();
       },
     );
+
+    // DEVICE-001 regression: the low-power gate used to reject any tick whose
+    // delta from the last *accepted* tick was below 33.33ms, which quantises the
+    // cadence to whole vsync ticks. At 16ms ticks that needed 3 ticks (48ms) per
+    // frame => 20.83fps, a 31% shortfall versus the documented 30fps budget that
+    // reads as stutter. The accumulator must hit the target on average.
+    testWidgets(
+      'DEVICE-001 low-power cadence converges to the 30fps budget on a 60Hz tick stream',
+      (WidgetTester tester) async {
+        Future<int> measure(bool lowPower) async {
+          late ThrottledFrameDriver d;
+          await tester.pumpWidget(
+            _CadenceHarness(
+              key: ValueKey<bool>(lowPower),
+              lowPower: lowPower,
+              onCreated: (ThrottledFrameDriver created) => d = created,
+            ),
+          );
+          // 187 ticks of 16ms = 2.992s. 30fps over that window = ~89 frames.
+          for (int i = 0; i < 187; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          return d.emittedFrames;
+        }
+
+        final int normal = await measure(false);
+        final int lowPower = await measure(true);
+
+        final double normalFps = normal / 2.992;
+        final double lowPowerFps = lowPower / 2.992;
+
+        // ignore: avoid_print
+        print('DEVICE-001 cadence: normal=${normalFps.toStringAsFixed(2)}fps '
+            '($normal frames), low-power=${lowPowerFps.toStringAsFixed(2)}fps '
+            '($lowPower frames) over 2.992s');
+
+        // Normal mode must track the 60Hz stream.
+        expect(normalFps, greaterThan(55.0));
+        // Low-power must land on the 30fps budget, not on a quantised subset.
+        expect(lowPowerFps, greaterThan(28.5));
+        expect(lowPowerFps, lessThan(31.5));
+        // And it must still be a genuine halving, not a passthrough.
+        expect(lowPower, lessThan(normal * 0.6));
+        // Cadence must never exceed one frame per tick.
+        expect(lowPower, lessThanOrEqualTo(187));
+
+        // The harness widgets own their driver lifecycle; replacing the tree
+        // disposes them. Do not dispose them here as well.
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
   });
 
   group('CODEX-003-R1 SceneComposer live motion, Dantian veil, occlusion & cache audit', () {
@@ -842,5 +893,175 @@ void main() {
         await relCoord.disposeAsync();
       },
     );
+
+    // DEVICE-001 regression: the CODEX-003-R1 review flagged (without
+    // reproducing) that "连续相同意图重建可能重复抢占淡入". `MainShell.build()`
+    // calls `applyIntent(...)` on EVERY rebuild, so a widget rebuild storm
+    // re-submits an identical intent while the 1200ms fade-in is still running.
+    test(
+      '10. identical intent rebuild storm never preempts an in-flight fade-in (DEVICE-001)',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend();
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 20),
+        );
+
+        // Kick off the first play (1200ms fade-in = 24 steps of 50ms).
+        final Future<void> first = coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+          pageVisible: true,
+          muted: false,
+        );
+
+        // Rebuild storm: 40 identical intents every 10ms = 400ms of pressure,
+        // exactly like `MainShell.build()` during scrolling / tab churn.
+        for (int i = 0; i < 40; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          // ignore: unawaited_futures
+          coord.applyIntent(
+            allowDevDraftPreview: true,
+            timeOfDay: TimeOfDayMode.dawn,
+            pageVisible: true,
+            muted: false,
+          );
+        }
+
+        // Give the fade a bounded window to actually finish.
+        await first;
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+
+        // ignore: avoid_print
+        print('DEVICE-001 fade-in setVolume call count: ${backend.volumes.length}');
+        // ignore: avoid_print
+        print('DEVICE-001 fade-in volume trail: ${backend.volumes.join(",")}');
+
+        expect(backend.maxConcurrentCalls, 1);
+        expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
+        expect(backend.physicallyPlaying, isTrue);
+        expect(
+          backend.loadedPath,
+          'assets/shared/ambient_mortal_dawn_loop.mp3',
+        );
+        // The whole point: the ramp must reach the target volume, not stall at
+        // a partial value because every rebuild restarted it.
+        expect(backend.volume, closeTo(0.65, 1e-6));
+        expect(coord.currentVolume, closeTo(0.65, 1e-6));
+        // No track restart, no stale play.
+        expect(
+          backend.log.where((String s) => s.startsWith('play:')).length,
+          1,
+        );
+        // Nominal, preemption-free ramp for a 1200ms fade at 20ms steps is
+        // 1 initial `setVolume(0)` + 24 ramp steps. Allow a small margin, but a
+        // re-arming implementation blows far past it (each rebuild adds 24).
+        expect(backend.volumes.length, lessThanOrEqualTo(26));
+        await coord.disposeAsync();
+      },
+    );
+
+    test(
+      '11. identical intent rebuild storm during a switch fade keeps single play + full volume (DEVICE-001)',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend();
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 20),
+        );
+
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+          pageVisible: true,
+          muted: false,
+        );
+        expect(backend.volume, closeTo(0.65, 1e-6));
+
+        // Switch to night; then hammer with identical night intents mid-fade.
+        final Future<void> toNight = coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.night,
+          pageVisible: true,
+          muted: false,
+        );
+        for (int i = 0; i < 60; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          // ignore: unawaited_futures
+          coord.applyIntent(
+            allowDevDraftPreview: true,
+            timeOfDay: TimeOfDayMode.night,
+            pageVisible: true,
+            muted: false,
+          );
+        }
+        await toNight;
+        await Future<void>.delayed(const Duration(milliseconds: 1800));
+
+        expect(backend.maxConcurrentCalls, 1);
+        expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
+        expect(
+          backend.loadedPath,
+          'assets/shared/ambient_mortal_night_loop.mp3',
+        );
+        expect(backend.physicallyPlaying, isTrue);
+        expect(backend.volume, closeTo(0.65, 1e-6));
+        // Exactly one play of the night track: the storm must not restart it.
+        expect(
+          backend.log
+              .where((String s) =>
+                  s == 'play:assets/shared/ambient_mortal_night_loop.mp3')
+              .length,
+          1,
+        );
+        await coord.disposeAsync();
+      },
+    );
   });
+}
+
+/// Hosts a real [ThrottledFrameDriver] so cadence can be counted per mode.
+class _CadenceHarness extends StatefulWidget {
+  const _CadenceHarness({
+    super.key,
+    required this.lowPower,
+    required this.onCreated,
+  });
+
+  final bool lowPower;
+  final ValueChanged<ThrottledFrameDriver> onCreated;
+
+  @override
+  State<_CadenceHarness> createState() => _CadenceHarnessState();
+}
+
+class _CadenceHarnessState extends State<_CadenceHarness>
+    with SingleTickerProviderStateMixin {
+  late final ThrottledFrameDriver _driver;
+
+  @override
+  void initState() {
+    super.initState();
+    _driver = ThrottledFrameDriver(vsync: this);
+    widget.onCreated(_driver);
+    _driver.updateConfig(shouldRun: true, lowPowerMode: widget.lowPower);
+  }
+
+  @override
+  void dispose() {
+    _driver.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _driver,
+      builder: (BuildContext context, Widget? child) => const SizedBox.shrink(),
+    );
+  }
 }

@@ -26,12 +26,27 @@ class ThrottledFrameDriver extends ChangeNotifier {
   late final Ticker _ticker;
 
   double _phase = 0.0;
-  Duration _lastAcceptedElapsed = Duration.zero;
   Duration _accumulatedActive;
   Duration? _lastTickElapsed;
   bool _lowPowerMode = false;
   bool _shouldRun = false;
   int _emittedFrames = 0;
+
+  /// Low-power cadence accumulator.
+  ///
+  /// The previous gate rejected any tick whose delta from the last *accepted*
+  /// tick was below [_lowPowerFrameInterval]. That quantises the cadence to a
+  /// whole number of vsync ticks, so the achieved rate depends on the display
+  /// refresh rate instead of the documented 30fps target. Measured in the
+  /// DEVICE-001 host probe with a 60Hz (16ms) tick stream, the old gate emitted
+  /// 40 frames in 1.92s = **20.83fps** — a 31% shortfall that reads as stutter,
+  /// because accepting needed 3 ticks (48ms) per frame.
+  ///
+  /// The accumulator keeps the remainder instead: after every emission exactly
+  /// one [_lowPowerFrameInterval] is consumed from the carried time, so the
+  /// long-run average cadence equals the target regardless of tick rate
+  /// (30.0fps at 33.333ms), while still emitting at most one frame per tick.
+  Duration _lowPowerCarry = Duration.zero;
 
   double get phase => _phase;
   Duration get accumulatedActive => _accumulatedActive;
@@ -57,7 +72,9 @@ class ThrottledFrameDriver extends ChangeNotifier {
     _shouldRun = shouldRun;
     if (_shouldRun) {
       _lastTickElapsed = null;
-      _lastAcceptedElapsed = Duration.zero;
+      // Start the low-power cadence from a clean slate so a resume does not
+      // immediately burn a carried interval.
+      _lowPowerCarry = Duration.zero;
       if (!_ticker.isActive) {
         _ticker.start();
       }
@@ -74,19 +91,29 @@ class ThrottledFrameDriver extends ChangeNotifier {
       return;
     }
 
-    // Genuine 30fps throttling: skip notifying listeners / repainting when
-    // elapsed delta is below 33.33ms in low-power mode.
-    if (_lowPowerMode &&
-        _lastAcceptedElapsed != Duration.zero &&
-        (elapsed - _lastAcceptedElapsed) < _lowPowerFrameInterval) {
-      return;
-    }
-
     final Duration delta = _lastTickElapsed == null
         ? Duration.zero
         : (elapsed - _lastTickElapsed!);
     _lastTickElapsed = elapsed;
-    _lastAcceptedElapsed = elapsed;
+
+    // Genuine ~30fps throttling with remainder carry (see [_lowPowerCarry]).
+    // `delta` still accumulates into [activeSeconds] for every vsync tick, so
+    // layer phases stay wall-clock accurate; only the repaint notification is
+    // rate-limited.
+    if (_lowPowerMode) {
+      _lowPowerCarry += delta;
+      if (_lowPowerCarry + const Duration(microseconds: 500) <
+          _lowPowerFrameInterval) {
+        _accumulatedActive += delta;
+        return;
+      }
+      // Consume exactly one interval; keep the remainder for the next frame.
+      _lowPowerCarry -= _lowPowerFrameInterval;
+      if (_lowPowerCarry < Duration.zero) {
+        _lowPowerCarry = Duration.zero;
+      }
+    }
+
     _accumulatedActive += delta;
 
     _recomputePhase();
