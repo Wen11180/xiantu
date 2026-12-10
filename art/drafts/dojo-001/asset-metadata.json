@@ -1,0 +1,264 @@
+{
+  "task": "DOJO-001",
+  "git_base_sha": "8590f0baf3bb6f27d7d65c7dd664168f58cd3cd9",
+  "status": "draft",
+  "generated_on": "2026-12-10",
+  "goal": {
+    "file": "originals/target-ui.png",
+    "kind": "generated_static_ui_target",
+    "contains_baked_ui": true,
+    "prompt": "制作《仙途 Xiantu》手机应用唯一一张宽高比 9:16 的凡人道场 UI 成品目标图，画面占满整幅，无手机外壳、无拼版。参考图一是 UI 气质参考，取其中道场这一张的宣纸、朱砂、细工、字色和四页导航语言；参考图二为山野草庐母图，保留传统宋人山水的笔触、静居格局、溪石山松茅屋和晨霞。请调整构图以适配新坐标，画面层次比原参考更有宋画的高远和深远感，颜色为克制的石青石绿、金棕赭石、暖浅象牙色，绢纸纤维和矿物颜料的层层渲染。由上到下：顶端18%是明净低对比的淡暖天光，左上小头像或凡人朱砂小印配道号「逍云」，下方「山野草庐」，右上「清晨 · 晴」。画面中部，浅雾分开远山和中景古松，溪流从左中景蜿蜒到左前景，中景草庐位于 x=0.68–0.84、y=0.49–0.57，取一处朴素温亮的草顶；画面左缘及右缘允许松枝和小叶框景，中部留空。石台必须在画面正中 x=0.50，地表落座点 y=0.72，石台宽约画面36%；一位凡人男修青灰布衣、褐色布发带、乌发束髻、背朝观者面向山河，独坐台上，布衣最下端恰与石台相接 y=0.72，人物画面可见尺寸约为画面宽 33%、画面高 26%，避免人物过大挡山遮屋。石台下方的安静河岸与留白纸色衔接。底部28%是轻薄宣纸底而非笨重面板，显示「今日步数 720」「修为 36 / 100」及一条极细金绿进度线，唯一按键「开始修炼」，朱砂小字「模拟」。底部四枚精细传统线刻图标与标签「道场」「修炼」「仙途」「吾身」。空间留白、文本可阅读、淡金细线与深松绿按钮、四栏等宽。高品质移动端静态艺术设计，古朴真实，独立草庐与石台各一，无假字、无水印、无皮肤渲染感、无华丽光效、无装备道具、无额外导航、无巨大标题、无贯穿边框。",
+    "reference_names": [
+      "a_highly_detailed_elegant_watercolor_ink_style_ui.png",
+      "青绿山水静居图.png"
+    ],
+    "reference_sha256": [
+      "2ad80e9e79d478351862a1e848f6930227a7f95289f68cf6d37b64ddcacd5a7a",
+      "5a2d8454a5da4836eb2cdfed003eb20337905059d1985cc6d6303a1a931965db"
+    ],
+    "native_size_px": [
+      941,
+      1672
+    ],
+    "sha256": "ec71ec77fc922ea2747d01936ca9b44b847cc558006ac56799b156b8d8c8c1f0"
+  },
+  "assets": [
+    {
+      "id": "mortal_scene",
+      "status": "draft",
+      "delivery_path": "assets/mortal/background.webp",
+      "repo_asset_path": "assets/mortal/background.webp",
+      "source": {
+        "kind": "generated_image_edit",
+        "original_file": "originals/background.png",
+        "original_sha256": "2e002e5ac952646b72dcd0e9a0a9866735ca6345eb7abef23e146ca47980a819"
+      },
+      "native_size_px": [
+        941,
+        1672
+      ],
+      "decoded_rgba8_bytes": 14745600,
+      "model": "ChatGPT Image Generation (具体版本与构建号未提供)",
+      "prompt": "从第一张《仙途》山野草庐的成品目标图，反推同一场景的纯山水背景底图。保持同一镜头、左中下溪流、右中部的唯一一座茅屋与松树、远山和晨光方向、宋代青绿绢本的画风。严格删除所有文字、头像、印章、按钮、轮廓、边框、导航、人物和人物投影，恢复自然山水纹理。放满全幅 9:16。修正落座坐标：只保留一块石台，其水平中心是画布 x=50%，石台可坐的顶面占画高 y=70.5–73.4%，具体将人物预留落座点定位在 x=50%, y=72%，石台前缘约 y=74.5%。请不要把台子画在右侧或60%高度。山势取同一张图的石青/苍绿，从远雾至松石层层递进。顶部18%留浅宣纸天光，顶部的小枝仅贴画边。草庐完整置于 x=62–86%，y=55–63%，有石阶走向石台；溪水在左侧，往远方逐层变细。底部25%继续画安静的湿润砂石草地和少量水边，避免像空白界面卡片，细节越近底越淡。请保留参考中自然精细的笔触和材质，尽量少改画面。输出无人物、无动物、无 UI 无字体、无 logo，单一整幅绘画。",
+      "references": [
+        "originals/target-ui.png"
+      ],
+      "license_status": "pending_user_review",
+      "license": null,
+      "alpha": {
+        "mode": "opaque RGB"
+      },
+      "byte_limit": 800000,
+      "limitations": [
+        "以同场景生成式去除角色与 HUD，再重新标定石台。生成后不是目标图的像素级逆合成。",
+        "941×1672 原图缩放至契约尺寸。归一化原落座点 (0.5016, 0.6519) 分段映射至 (0.50, 0.72)。无放大后新增真实细节。"
+      ],
+      "size_px": [
+        1440,
+        2560
+      ],
+      "file_bytes": 765552,
+      "sha256": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd",
+      "format": "WEBP",
+      "color_space": "sRGB",
+      "color_mode": "RGB"
+    },
+    {
+      "id": "male_mortal",
+      "status": "draft",
+      "delivery_path": "assets/characters/male_mortal.png",
+      "repo_asset_path": "assets/characters/male_mortal.png",
+      "source": {
+        "kind": "generated_image_edit",
+        "original_file": "originals/male.png",
+        "original_sha256": "439a4180f99399020f7e6a79a9218b89e44cfe7db9ffd1250bd869cb6c1042d3"
+      },
+      "native_size_px": [
+        1159,
+        1356
+      ],
+      "decoded_rgba8_bytes": 8294400,
+      "model": "ChatGPT Image Generation (具体版本与构建号未提供)",
+      "prompt": "从第一张《仙途》凡人道场 UI 里提取并细化中央男修背影，第二张仅作为前一版凡人背影的发髻、服饰与工笔细节参照。只画同一男修单人单层完整透明PNG，无石台无草地无阴影无背景。竖幅，成年男性，安静盘腿而坐，从正后偏左极少角度观看，画面外左上晨曦，黑发束顶，青褐布发带自然向左落下，青灰麻布外衫、米白布袖、暗褐细腰带，下摆压在膝下，整体朴素。沿用第一张画的略冷青灰质地、对称衣摆、肩背廓形和相同方向。发髻和全身完整，所有画布边缘留透明余量。保持工笔淡彩、绢本自然纤维、宋画青绿场景可匹配的石色。避免写实照片、珠宝、光效、花纹、紫色、文字、脸、手、贴地黑影、外描边。PNG真实 alpha。",
+      "references": [
+        "originals/target-ui.png",
+        "上一轮用户项目中的男修打坐背影"
+      ],
+      "license_status": "pending_user_review",
+      "license": null,
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 1543677,
+        "partial_pixels": 529158
+      },
+      "byte_limit": 1200000,
+      "limitations": [
+        "正面吾身立绘复用情况待工程验收。该文件绘制道场背影。"
+      ],
+      "size_px": [
+        1080,
+        1920
+      ],
+      "file_bytes": 1131470,
+      "sha256": "af77c6cee9cf076822d1a091bcfd622fdc75dd56f809bd03181b413935a8f0fc",
+      "format": "PNG",
+      "color_space": "sRGB",
+      "color_mode": "RGBA"
+    },
+    {
+      "id": "female_mortal",
+      "status": "draft",
+      "delivery_path": "assets/characters/female_mortal.png",
+      "repo_asset_path": "assets/characters/female_mortal.png",
+      "source": {
+        "kind": "generated_image_edit",
+        "original_file": "originals/female.png",
+        "original_sha256": "edf749981092ee3860cbef423ca4789b58d800e5843a6af2374e799d405a2415"
+      },
+      "native_size_px": [
+        1159,
+        1357
+      ],
+      "decoded_rgba8_bytes": 8294400,
+      "model": "ChatGPT Image Generation (具体版本与构建号未提供)",
+      "prompt": "《仙途》凡人道场正式视觉候选的女修透明单层。第一张图是同一个道场用的男性角色原图，用于匹配背影盘坐姿态、取景、光照、比例、场景绘画粒度。第二张是该女修原有凡人背影，用于保持她的身份、肩颈、发型；第三张是已经合成的道场男修截图，用来匹配世界观与用色。只生成一个成年凡人女修，背朝观者，盘腿静坐，头看向左前，五官不出现。腰身较男修纤窄，肩膀自然松弛。乌黑头发在上方束成较小发髻，略有中长披发顺背垂下。青灰布带束发，布带也朝画面左侧自然飘落，与男修同向。米白布袖，青灰偏苔绿布衣，灰青细布腰带，布料层层落在膝下，保留盘坐完整接触面。保持同样从左侧来的暖晨光，温润工笔、宋画绢本肌理、矿物淡彩与真实布料，柔和轮廓。图层只含人物，真实透明 alpha，无其他人物、石台、地面、阴影、背景、道具、文字、装饰光线或 UI。发梢、布带与衣摆完整不裁，四周均留透明空间，人物可见空间比例接近第一张。",
+      "references": [
+        "originals/male.png",
+        "上一轮用户项目中的女修打坐背影",
+        "previews/male-day-9x16.webp"
+      ],
+      "license_status": "pending_user_review",
+      "license": null,
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 1586030,
+        "partial_pixels": 486889
+      },
+      "byte_limit": 1200000,
+      "limitations": [
+        "与男修共用画布布局和相同落座锚点。正面吾身立绘复用情况待工程验收。"
+      ],
+      "size_px": [
+        1080,
+        1920
+      ],
+      "file_bytes": 1056507,
+      "sha256": "72ba4ac5e79c114c747355294c2394eaeed3b78f9a1ea76b93ed7e5b7642a43b",
+      "format": "PNG",
+      "color_space": "sRGB",
+      "color_mode": "RGBA"
+    },
+    {
+      "id": "mortal_foreground",
+      "status": "draft",
+      "delivery_path": "assets/mortal/foreground.png",
+      "repo_asset_path": "assets/mortal/foreground.png",
+      "source": {
+        "kind": "derived_from_generated_mother",
+        "original_file": "originals/background.png",
+        "original_sha256": "2e002e5ac952646b72dcd0e9a0a9866735ca6345eb7abef23e146ca47980a819"
+      },
+      "native_size_px": [
+        941,
+        1672
+      ],
+      "decoded_rgba8_bytes": 14745600,
+      "model": "ChatGPT Image Generation (底图来源，具体版本与构建号未提供)",
+      "prompt": "从第一张《仙途》山野草庐的成品目标图，反推同一场景的纯山水背景底图。保持同一镜头、左中下溪流、右中部的唯一一座茅屋与松树、远山和晨光方向、宋代青绿绢本的画风。严格删除所有文字、头像、印章、按钮、轮廓、边框、导航、人物和人物投影，恢复自然山水纹理。放满全幅 9:16。修正落座坐标：只保留一块石台，其水平中心是画布 x=50%，石台可坐的顶面占画高 y=70.5–73.4%，具体将人物预留落座点定位在 x=50%, y=72%，石台前缘约 y=74.5%。请不要把台子画在右侧或60%高度。山势取同一张图的石青/苍绿，从远雾至松石层层递进。顶部18%留浅宣纸天光，顶部的小枝仅贴画边。草庐完整置于 x=62–86%，y=55–63%，有石阶走向石台；溪水在左侧，往远方逐层变细。底部25%继续画安静的湿润砂石草地和少量水边，避免像空白界面卡片，细节越近底越淡。请保留参考中自然精细的笔触和材质，尽量少改画面。输出无人物、无动物、无 UI 无字体、无 logo，单一整幅绘画。",
+      "references": [
+        "assets/mortal/background.webp"
+      ],
+      "license_status": "pending_user_review",
+      "license": null,
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 3265963,
+        "partial_pixels": 290018,
+        "core_pixels": 1284525,
+        "core_nontransparent_pixels": 0,
+        "outside_permitted_area_nontransparent_pixels": 0
+      },
+      "byte_limit": 600000,
+      "limitations": [
+        "同一底图像素提取，透明遮罩边缘羽化。为体积预算对 RGB 做 5 位量化，保留 8 位 Alpha。",
+        "底图保留完整景物，前景只作固定位置的边缘遮挡。移动前景做独立视差时仍需补绘被遮部分。"
+      ],
+      "size_px": [
+        1440,
+        2560
+      ],
+      "file_bytes": 548211,
+      "sha256": "69d3d7898fd6106f75ab1daa5c16172976d2821a6eaa40aa1ebd504bedf4fbfb",
+      "format": "PNG",
+      "color_space": "sRGB",
+      "color_mode": "RGBA"
+    },
+    {
+      "id": "mist",
+      "status": "draft",
+      "delivery_path": "assets/shared/mist.png",
+      "repo_asset_path": "assets/shared/mist.png",
+      "source": {
+        "kind": "derived_from_generated_mother",
+        "original_file": "originals/background.png",
+        "original_sha256": "2e002e5ac952646b72dcd0e9a0a9866735ca6345eb7abef23e146ca47980a819"
+      },
+      "native_size_px": [
+        941,
+        1672
+      ],
+      "decoded_rgba8_bytes": 4194304,
+      "model": "ChatGPT Image Generation (底图来源，具体版本与构建号未提供)",
+      "prompt": "从第一张《仙途》山野草庐的成品目标图，反推同一场景的纯山水背景底图。保持同一镜头、左中下溪流、右中部的唯一一座茅屋与松树、远山和晨光方向、宋代青绿绢本的画风。严格删除所有文字、头像、印章、按钮、轮廓、边框、导航、人物和人物投影，恢复自然山水纹理。放满全幅 9:16。修正落座坐标：只保留一块石台，其水平中心是画布 x=50%，石台可坐的顶面占画高 y=70.5–73.4%，具体将人物预留落座点定位在 x=50%, y=72%，石台前缘约 y=74.5%。请不要把台子画在右侧或60%高度。山势取同一张图的石青/苍绿，从远雾至松石层层递进。顶部18%留浅宣纸天光，顶部的小枝仅贴画边。草庐完整置于 x=62–86%，y=55–63%，有石阶走向石台；溪水在左侧，往远方逐层变细。底部25%继续画安静的湿润砂石草地和少量水边，避免像空白界面卡片，细节越近底越淡。请保留参考中自然精细的笔触和材质，尽量少改画面。输出无人物、无动物、无 UI 无字体、无 logo，单一整幅绘画。",
+      "references": [
+        "assets/mortal/background.webp"
+      ],
+      "license_status": "pending_user_review",
+      "license": null,
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 122,
+        "transparent_pixels": 456836,
+        "partial_pixels": 591740,
+        "horizontal_seam_max_RGBA_difference": 0
+      },
+      "byte_limit": 400000,
+      "limitations": [
+        "从雾带区域 [0.04,0.315,0.60,0.50] 抽取亮度与色彩，形成独立半透明贴图。边缘通过余弦混合使水平首尾列 RGBA 逐像素相等。",
+        "原始素材为同一背景母图，派生雾层没有独立生成分辨率。"
+      ],
+      "size_px": [
+        1024,
+        1024
+      ],
+      "file_bytes": 220728,
+      "sha256": "41e0e69f2bf7c387c7f45bb8badc30717f323a92988d71df31f1632b01b4efda",
+      "format": "PNG",
+      "color_space": "sRGB",
+      "color_mode": "RGBA"
+    }
+  ],
+  "optional_runtime_derivatives": [
+    {
+      "substitutes": "mortal_foreground",
+      "delivery_path": "optional/foreground-720x1280.png",
+      "status": "draft",
+      "size_px": [
+        720,
+        1280
+      ],
+      "file_bytes": 279114,
+      "sha256": "49dccd2505f7e1b14e33f18144ae603c862683a560ce7ca64a645dcf6daa9f6d",
+      "format": "PNG",
+      "color_space": "sRGB",
+      "color_mode": "RGBA"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "assets": {
+    "mortal_scene": {
+      "status": "pass",
+      "validated": {
+        "size_px": [
+          1440,
+          2560
+        ],
+        "file_bytes": 765552,
+        "sha256": "e7f46f2cd12a972d0a9257b2b6f9e6e86fc82f2245c06ea3dbdfc75bd669fefd",
+        "format": "WEBP",
+        "color_space": "sRGB",
+        "color_mode": "RGB"
+      },
+      "alpha": {
+        "mode": "opaque RGB"
+      }
+    },
+    "male_mortal": {
+      "status": "pass",
+      "validated": {
+        "size_px": [
+          1080,
+          1920
+        ],
+        "file_bytes": 1131470,
+        "sha256": "af77c6cee9cf076822d1a091bcfd622fdc75dd56f809bd03181b413935a8f0fc",
+        "format": "PNG",
+        "color_space": "sRGB",
+        "color_mode": "RGBA"
+      },
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 1543677,
+        "partial_pixels": 529158
+      }
+    },
+    "female_mortal": {
+      "status": "pass",
+      "validated": {
+        "size_px": [
+          1080,
+          1920
+        ],
+        "file_bytes": 1056507,
+        "sha256": "72ba4ac5e79c114c747355294c2394eaeed3b78f9a1ea76b93ed7e5b7642a43b",
+        "format": "PNG",
+        "color_space": "sRGB",
+        "color_mode": "RGBA"
+      },
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 1586030,
+        "partial_pixels": 486889
+      }
+    },
+    "mortal_foreground": {
+      "status": "pass",
+      "validated": {
+        "size_px": [
+          1440,
+          2560
+        ],
+        "file_bytes": 548211,
+        "sha256": "69d3d7898fd6106f75ab1daa5c16172976d2821a6eaa40aa1ebd504bedf4fbfb",
+        "format": "PNG",
+        "color_space": "sRGB",
+        "color_mode": "RGBA"
+      },
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 255,
+        "transparent_pixels": 3265963,
+        "partial_pixels": 290018,
+        "core_pixels": 1284525,
+        "core_nontransparent_pixels": 0,
+        "outside_permitted_area_nontransparent_pixels": 0
+      }
+    },
+    "mist": {
+      "status": "pass",
+      "validated": {
+        "size_px": [
+          1024,
+          1024
+        ],
+        "file_bytes": 220728,
+        "sha256": "41e0e69f2bf7c387c7f45bb8badc30717f323a92988d71df31f1632b01b4efda",
+        "format": "PNG",
+        "color_space": "sRGB",
+        "color_mode": "RGBA"
+      },
+      "alpha": {
+        "mode": "straight RGBA",
+        "min": 0,
+        "max": 122,
+        "transparent_pixels": 456836,
+        "partial_pixels": 591740,
+        "horizontal_seam_max_RGBA_difference": 0
+      }
+    }
+  },
+  "geometry": {
+    "status": "pass",
+    "actor": "same alpha-bounds anchor (local Y rounded near 0.92), center x=0.5, local bottom maps to world y=0.72",
+    "portrait_viewports_px": [
+      [
+        720,
+        1280
+      ],
+      [
+        576,
+        1280
+      ]
+    ],
+    "fixed_dantian_anchor": [
+      0.5,
+      0.56
+    ]
+  },
+  "memory_rgba8_estimate": {
+    "target_bytes": 36000000,
+    "full_size_single_character": {
+      "status": "fail",
+      "bytes": 41979904
+    },
+    "optional_720_overlay_single_character": {
+      "status": "pass",
+      "bytes": 30920704
+    },
+    "optional_720_overlay_both_characters": {
+      "status": "fail",
+      "bytes": 39215104
+    },
+    "device_gpu_measurement": {
+      "status": "not_verified"
+    }
+  },
+  "checks_require_manual_review": [
+    "commercial-use license",
+    "independent visual approval",
+    "Flutter safe area and R8 asset loading",
+    "Android/iOS real-device memory",
+    "literal 5%–8% uniform character margin"
+  ]
+}

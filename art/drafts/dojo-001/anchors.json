@@ -1,0 +1,149 @@
+{
+  "reference_canvas_px": [
+    1440,
+    2560
+  ],
+  "coordinate_system": "Normalized top-left origin. All artwork layers use the same centered cover transform.",
+  "masked_mother_source_ground": [
+    0.5016,
+    0.6519
+  ],
+  "ground_world": [
+    0.5,
+    0.72
+  ],
+  "dantian_world_effect_anchor": [
+    0.5,
+    0.56
+  ],
+  "dantian_flutter_alignment": [
+    0,
+    0.12
+  ],
+  "dantian_note": "Fixed scene effect anchor. Back-facing silhouettes cannot show the abdominal landmark; overlay coordinates verified, anatomical registration not verified.",
+  "actor_texture_height_of_viewport": 0.42,
+  "actor_texture_top_normalized": 0.3336,
+  "actor_fit": "contain",
+  "ground_texture_normalized": [
+    0.5,
+    0.92
+  ],
+  "character_measurements": {
+    "male_mortal": {
+      "alpha_bbox_xyxy_px": [
+        76,
+        664,
+        1004,
+        1766
+      ],
+      "ground_local_normalized": [
+        0.5,
+        0.9197916666666667
+      ],
+      "visible_height_fraction_of_scene": 0.24106,
+      "visible_margins_px": {
+        "top": 664,
+        "left": 76,
+        "right": 76,
+        "bottom": 154
+      }
+    },
+    "female_mortal": {
+      "alpha_bbox_xyxy_px": [
+        76,
+        692,
+        1004,
+        1766
+      ],
+      "ground_local_normalized": [
+        0.5,
+        0.9197916666666667
+      ],
+      "visible_height_fraction_of_scene": 0.23494,
+      "visible_margins_px": {
+        "top": 692,
+        "left": 76,
+        "right": 76,
+        "bottom": 154
+      }
+    }
+  },
+  "contact_shadow": {
+    "generated_preview_only": true,
+    "max_alpha": 0.17647058823529413,
+    "normalized_ellipse_xyxy": [
+      0.357,
+      0.712,
+      0.643,
+      0.728
+    ]
+  },
+  "crop_views": {
+    "9:16": {
+      "visible_x": [
+        0,
+        1
+      ],
+      "source_x_px": [
+        0,
+        1440
+      ],
+      "preview_px": [
+        720,
+        1280
+      ]
+    },
+    "9:20": {
+      "visible_x": [
+        0.1,
+        0.9
+      ],
+      "source_x_px": [
+        144,
+        1296
+      ],
+      "preview_px": [
+        576,
+        1280
+      ]
+    }
+  },
+  "architecture_safe_x": [
+    0.12,
+    0.88
+  ],
+  "foreground_center_zero_alpha": {
+    "x": [
+      0.2,
+      0.8
+    ],
+    "y": [
+      0.2,
+      0.78
+    ]
+  },
+  "mist_texture_preview_transform": {
+    "y_reference_px": 550,
+    "height_reference_px": 810,
+    "alpha_multiplier": 0.42,
+    "tile_x": true
+  },
+  "layer_order": [
+    "background",
+    "mist",
+    "contact_shadow",
+    "character",
+    "aligned_foreground",
+    "color_grade",
+    "HUD"
+  ],
+  "layer_order_note": "Night verification applies the same color grade to the completed art to prevent ungraded foreground edges. Flutter ordering follows integration contract.",
+  "hud_top_band": [
+    0,
+    0.18
+  ],
+  "hud_bottom_band": [
+    0.72,
+    1.0
+  ]
+}
