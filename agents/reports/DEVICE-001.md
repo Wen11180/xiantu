@@ -396,7 +396,7 @@ Bad state: Missing required golden test font for "Songti SC": /usr/share/fonts/o
 
 证据：`logs/windows_golden_diff.log`（改动前）、`logs/windows_golden_diff_after_fix.log`（改动后）。
 
-### 8.4 CI 权威结论（Golden 以 CI 为准）
+### 8.3 CI 权威结论（Golden 以 CI 为准）
 
 GitHub Actions Run [48550518028](https://github.com/Wen11180/xiantu/actions/runs/48550518028)（job 149165964598，head 7ad26a7，ubuntu-22.04 + Flutter 3.50.2 + onts-noto-cjk）**12/12 步骤 success**：
 
@@ -410,7 +410,7 @@ GitHub Actions Run [48550518028](https://github.com/Wen11180/xiantu/actions/runs
 
 ⇒ **Golden 基准在 CI 上零差异通过**，本次两处源码修复**未造成任何视觉回归**；本机 §8.2 的 3 项失败纯属 Windows 字体栈 / 主机 Skia 差异。CI 日志摘录：logs/ci_run_48550518028.log。
 
-### 8.3 增量文件清单
+### 8.4 增量文件清单
 
 | 文件 | 性质 | 默认是否运行 |
 |:--|:--|:--|
