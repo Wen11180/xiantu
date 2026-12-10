@@ -38,17 +38,26 @@
     {
       "id": "CODEX-002",
       "owner": "Codex",
-      "status": "assigned",
+      "status": "review_required",
       "spec": "agents/tasks/CODEX-002.md",
-      "authorization": "user authorized 2026-12-10; draft preview only; pin DOJO-001 SHA and record any R1 replacement"
+      "authorization": "user authorized 2026-12-10; draft preview only; pin DOJO-001 SHA and record any R1 replacement",
+      "report": "agents/reports/CODEX-002.md",
+      "reported_art_sha": "68c265a59748bf5fcf04cfb99935ff8f8b496e1c",
+      "reported_implementation_sha": "442059111df72c30dad0959c8b497723bfd372eb",
+      "recommendation": "R0 report received, independent engineering review outstanding; R1 candidate recommended for follow-up draft integration, not yet runtime verified",
+      "r1_review": "agents/reviews/DOJO-001-R1-review-01.md"
     },
     {
       "id": "DOJO-001-R1",
       "owner": "仙途道场开发GPT",
-      "status": "assigned",
+      "status": "review_required",
       "spec": "agents/tasks/DOJO-001-R1.md",
       "delivery_branch": "art/dojo-001",
-      "authorization": "user authorized parallel refinement 2026-12-10; draft only"
+      "authorization": "user authorized parallel refinement 2026-12-10; draft only",
+      "delivery_sha": "c863d31a07482fd79f5c9ae0ccb22eec7669c752",
+      "review": "agents/reviews/DOJO-001-R1-review-01.md",
+      "recommendation": "visual and binary integrity pass; recommend draft integration and runtime verification; user final sign-off pending",
+      "asset_status": "draft"
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
