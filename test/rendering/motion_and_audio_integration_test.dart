@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xiantu/core/assets/art_asset_registry.dart';
@@ -6,56 +8,125 @@ import 'package:xiantu/core/theme/xiantu_theme.dart';
 import 'package:xiantu/domain/models/cultivator.dart';
 import 'package:xiantu/domain/models/realm.dart';
 import 'package:xiantu/rendering/layers/ambient_motion_overlays.dart';
+import 'package:xiantu/rendering/layers/dantian_aura_layer.dart';
 import 'package:xiantu/rendering/layers/qi_particle_layer.dart';
 import 'package:xiantu/rendering/media/ambient_audio_service.dart';
 import 'package:xiantu/rendering/motion_curves.dart';
 import 'package:xiantu/rendering/scene_composer.dart';
 import 'package:xiantu/rendering/throttled_frame_driver.dart';
 
-class _RecordingAudioBackend implements AmbientAudioBackend {
+/// Controllable-delay fake audio backend that tracks physical player state and
+/// enforces strict single-flight serialization (concurrency <= 1).
+class _ControllableDelayAudioBackend implements AmbientAudioBackend {
   final List<String> log = <String>[];
   final List<double> volumes = <double>[];
-  bool shouldThrowOnPlay = false;
+
+  int _inFlight = 0;
+  int maxConcurrentCalls = 0;
+
+  bool physicallyPlaying = false;
+  bool physicallyPaused = false;
+  String? loadedPath;
+  double volume = 0.0;
+  bool looping = false;
   bool disposed = false;
 
-  @override
-  Future<void> setLooping(bool loop) async {
-    log.add('loop:$loop');
-  }
+  bool shouldThrowOnPlay = false;
+  bool shouldThrowOnSetVolume = false;
 
-  @override
-  Future<void> setVolume(double volume) async {
-    volumes.add(volume);
-  }
+  Completer<void>? playGate;
+  Completer<void>? playStarted;
+  Completer<void>? stopGate;
+  Completer<void>? setVolumeGate;
+  Duration? artificialDelay;
 
-  @override
-  Future<void> playAsset(String assetRelativePath) async {
-    if (shouldThrowOnPlay) {
-      throw StateError('Simulated audio backend failure');
+  Future<T> _guarded<T>(String op, Future<T> Function() body) async {
+    _inFlight++;
+    if (_inFlight > maxConcurrentCalls) {
+      maxConcurrentCalls = _inFlight;
     }
-    log.add('play:$assetRelativePath');
+    try {
+      if (artificialDelay != null && artificialDelay! > Duration.zero) {
+        await Future<void>.delayed(artificialDelay!);
+      }
+      return await body();
+    } finally {
+      _inFlight--;
+    }
   }
 
   @override
-  Future<void> pause() async {
-    log.add('pause');
-  }
+  Future<void> setLooping(bool loop) => _guarded<void>('loop', () async {
+        looping = loop;
+        log.add('loop:$loop');
+      });
 
   @override
-  Future<void> resume() async {
-    log.add('resume');
-  }
+  Future<void> setVolume(double v) => _guarded<void>('volume', () async {
+        if (setVolumeGate != null && !setVolumeGate!.isCompleted) {
+          await setVolumeGate!.future;
+        }
+        if (shouldThrowOnSetVolume) {
+          throw StateError('Simulated setVolume failure');
+        }
+        volume = v;
+        volumes.add(v);
+      });
 
   @override
-  Future<void> stop() async {
-    log.add('stop');
-  }
+  Future<void> playAsset(String assetRelativePath) =>
+      _guarded<void>('play', () async {
+        log.add('play_start:$assetRelativePath');
+        if (playStarted != null && !playStarted!.isCompleted) {
+          playStarted!.complete();
+        }
+        if (playGate != null && !playGate!.isCompleted) {
+          await playGate!.future;
+        }
+        if (shouldThrowOnPlay) {
+          throw StateError('Simulated audio backend failure');
+        }
+        loadedPath = assetRelativePath;
+        physicallyPlaying = true;
+        physicallyPaused = false;
+        log.add('play:$assetRelativePath');
+      });
 
   @override
-  Future<void> dispose() async {
-    disposed = true;
-    log.add('dispose');
-  }
+  Future<void> pause() => _guarded<void>('pause', () async {
+        physicallyPlaying = false;
+        physicallyPaused = loadedPath != null;
+        log.add('pause');
+      });
+
+  @override
+  Future<void> resume() => _guarded<void>('resume', () async {
+        if (loadedPath != null) {
+          physicallyPlaying = true;
+          physicallyPaused = false;
+        }
+        log.add('resume');
+      });
+
+  @override
+  Future<void> stop() => _guarded<void>('stop', () async {
+        if (stopGate != null && !stopGate!.isCompleted) {
+          await stopGate!.future;
+        }
+        physicallyPlaying = false;
+        physicallyPaused = false;
+        loadedPath = null;
+        log.add('stop');
+      });
+
+  @override
+  Future<void> dispose() => _guarded<void>('dispose', () async {
+        physicallyPlaying = false;
+        physicallyPaused = false;
+        loadedPath = null;
+        disposed = true;
+        log.add('dispose');
+      });
 }
 
 void main() {
@@ -197,9 +268,9 @@ void main() {
     );
   });
 
-  group('CODEX-003 SceneComposer live motion layers, occlusion & degradation', () {
+  group('CODEX-003-R1 SceneComposer live motion, Dantian veil, occlusion & cache audit', () {
     testWidgets(
-      'renders shared-texture WaterShimmer (2 instances), FoliageDapple, and places QiParticleLayer BEFORE fixed foreground',
+      'renders WaterShimmer (shared texture), FoliageDapple, DantianForegroundVeil ABOVE character and STRICTLY BEFORE Qi & fixed foreground',
       (WidgetTester tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -236,14 +307,12 @@ void main() {
         );
         expect(w0.image, equals(w1.image));
 
-        // 2. Foliage dapple is rendered in normal power mode
+        // 2. Foliage dapple & foreground Dantian veil are rendered
         expect(find.byType(FoliageDappleLayer), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey<String>('foliage_dapple_layer')),
-          findsOneWidget,
-        );
+        expect(find.byType(DantianForegroundVeilLayer), findsOneWidget);
 
-        // 3. CRITICAL: Fixed foreground MUST appear AFTER QiParticleLayer in Stack children
+        // 3. CRITICAL layer ordering:
+        //    character < foreground Dantian veil < QiParticleLayer < fixed foreground
         final Stack sceneStack = tester.widget<Stack>(
           find
               .descendant(
@@ -254,6 +323,14 @@ void main() {
               )
               .first,
         );
+        final int charIndex = sceneStack.children.indexWhere(
+          (Widget w) =>
+              w.key == const ValueKey<String>('scene_character_aligned'),
+        );
+        final int veilIndex = sceneStack.children.indexWhere(
+          (Widget w) =>
+              w.key == const ValueKey<String>('scene_dantian_foreground_veil'),
+        );
         final int qiIndex = sceneStack.children.indexWhere(
           (Widget w) => w.key == const ValueKey<String>('scene_qi_particles'),
         );
@@ -261,7 +338,9 @@ void main() {
           (Widget w) =>
               w.key == const ValueKey<String>('scene_foreground_aligned'),
         );
-        expect(qiIndex, greaterThanOrEqualTo(0));
+        expect(charIndex, greaterThanOrEqualTo(0));
+        expect(veilIndex, greaterThan(charIndex));
+        expect(qiIndex, greaterThan(veilIndex));
         expect(fgIndex, greaterThan(qiIndex));
 
         // 4. QiParticleLayer receives covered-scene gender-specific Dantian anchor
@@ -275,7 +354,7 @@ void main() {
     );
 
     testWidgets(
-      'low-power mode disables FoliageDapple, reduces WaterShimmer to 1 instance, and halves Qi motes',
+      'low-power mode disables FoliageDapple, reduces WaterShimmer to 1 instance, and keeps Dantian veil visible at 65% night',
       (WidgetTester tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -318,20 +397,28 @@ void main() {
           find.byKey(const ValueKey<String>('scene_global_lighting_layer')),
           findsNothing,
         );
+        expect(
+          find.byKey(const ValueKey<String>('scene_dantian_foreground_veil')),
+          findsOneWidget,
+        );
       },
     );
 
     testWidgets(
-      'evicts motion overlays alongside inactive day/night pair on switch (switch-peak mitigation)',
+      'audits ImageCache keepAlive/live eviction across day/night and gender switches',
       (WidgetTester tester) async {
-        Widget buildScene(TimeOfDayMode timeOfDay) => MaterialApp(
+        PaintingBinding.instance.imageCache.clear();
+        PaintingBinding.instance.imageCache.clearLiveImages();
+
+        Widget buildScene(TimeOfDayMode timeOfDay, CultivatorGender gender) =>
+            MaterialApp(
               theme: XiantuTheme.build(),
               home: SizedBox(
                 width: 390,
                 height: 693,
                 child: SceneComposer(
                   realmId: RealmId.mortal,
-                  gender: CultivatorGender.male,
+                  gender: gender,
                   cultivationProgress: 0.25,
                   settings: AppSettings(
                     devDraftPreviewEnabled: true,
@@ -345,159 +432,414 @@ void main() {
               ),
             );
 
-        await tester.pumpWidget(buildScene(TimeOfDayMode.dawn));
+        await tester.pumpWidget(
+          buildScene(TimeOfDayMode.dawn, CultivatorGender.male),
+        );
         await tester.runAsync(() async {
           final BuildContext ctx = tester.element(find.byType(SceneComposer));
-          await precacheImage(
-            const AssetImage('assets/mortal/water_shimmer.png'),
-            ctx,
-          );
-          await precacheImage(
-            const AssetImage('assets/mortal/foliage_dapple.png'),
-            ctx,
-          );
+          await Future.wait(<Future<void>>[
+            precacheImage(const AssetImage('assets/mortal/background.webp'), ctx),
+            precacheImage(const AssetImage('assets/mortal/foreground.png'), ctx),
+            precacheImage(
+              const AssetImage('assets/mortal/water_shimmer.png'),
+              ctx,
+            ),
+            precacheImage(
+              const AssetImage('assets/mortal/foliage_dapple.png'),
+              ctx,
+            ),
+            precacheImage(
+              const AssetImage('assets/characters/male_mortal.png'),
+              ctx,
+            ),
+          ]);
         });
         await tester.pump();
 
+        late Object dawnBgKey;
+        late Object dawnFgKey;
         late Object waterKey;
         late Object foliageKey;
+        late Object maleKey;
         await tester.runAsync(() async {
+          dawnBgKey = await const AssetImage('assets/mortal/background.webp')
+              .obtainKey(ImageConfiguration.empty);
+          dawnFgKey = await const AssetImage('assets/mortal/foreground.png')
+              .obtainKey(ImageConfiguration.empty);
           waterKey = await const AssetImage('assets/mortal/water_shimmer.png')
               .obtainKey(ImageConfiguration.empty);
-          foliageKey = await const AssetImage('assets/mortal/foliage_dapple.png')
+          foliageKey =
+              await const AssetImage('assets/mortal/foliage_dapple.png')
+                  .obtainKey(ImageConfiguration.empty);
+          maleKey = await const AssetImage('assets/characters/male_mortal.png')
               .obtainKey(ImageConfiguration.empty);
         });
 
         expect(
-          PaintingBinding.instance.imageCache.statusForKey(waterKey).keepAlive,
+          PaintingBinding.instance.imageCache.statusForKey(dawnBgKey).keepAlive,
+          isTrue,
+        );
+        expect(
+          PaintingBinding.instance.imageCache.statusForKey(maleKey).keepAlive,
           isTrue,
         );
 
-        await tester.pumpWidget(buildScene(TimeOfDayMode.night));
+        // Switch Dawn -> Night and Male -> Female
+        await tester.pumpWidget(
+          buildScene(TimeOfDayMode.night, CultivatorGender.female),
+        );
         await tester.pump();
 
-        // Both motion overlays are evicted during pair switch to mitigate transient peak
+        // Inactive dawn pair, old gender, and motion overlays must all be evicted from keepAlive
+        expect(
+          PaintingBinding.instance.imageCache.statusForKey(dawnBgKey).keepAlive,
+          isFalse,
+        );
+        expect(
+          PaintingBinding.instance.imageCache.statusForKey(dawnFgKey).keepAlive,
+          isFalse,
+        );
+        expect(
+          PaintingBinding.instance.imageCache.statusForKey(maleKey).keepAlive,
+          isFalse,
+        );
         expect(
           PaintingBinding.instance.imageCache.statusForKey(waterKey).keepAlive,
           isFalse,
         );
         expect(
-          PaintingBinding.instance.imageCache.statusForKey(foliageKey).keepAlive,
+          PaintingBinding.instance.imageCache
+              .statusForKey(foliageKey)
+              .keepAlive,
           isFalse,
         );
       },
     );
   });
 
-  group('CODEX-003 AmbientAudioCoordinator dual dawn/night, fades & lifecycle', () {
+  group('CODEX-003-R1 P1 AmbientAudioCoordinator serialized latest-intent concurrency & race tests', () {
     test(
-      'maps dawn/night draft MP3s, fades in/out without overlap, survives rebuilds, and blocks release',
+      '1. mute during pending initial playAsset never leaks playing audio and settles muted at volume 0',
       () async {
-        final _RecordingAudioBackend backend = _RecordingAudioBackend();
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend()
+              ..playStarted = Completer<void>()
+              ..playGate = Completer<void>();
         final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
           assetRegistry: devRegistry,
           backend: backend,
-          fadeStepInterval: Duration.zero,
+          fadeStepInterval: const Duration(milliseconds: 10),
         );
 
-        // Start muted by default
-        await coord.setAllowDevDraftPreview(true);
-        await coord.setTimeOfDay(TimeOfDayMode.dawn);
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+        );
+
+        // Start initial playback; it will suspend inside backend.playAsset(...)
+        final Future<void> unmuteFuture = coord.setMuted(false);
+        await backend.playStarted!.future;
+
+        // While initial playAsset is still in flight, user mutes!
+        final Future<void> muteFuture = coord.setMuted(true);
+
+        // Release playAsset; serialized loop must immediately pause & mute it.
+        backend.playGate!.complete();
+        await Future.wait(<Future<void>>[unmuteFuture, muteFuture]);
+
+        expect(backend.maxConcurrentCalls, 1);
         expect(coord.ambientPlaybackState, MediaPlaybackState.muted);
+        expect(coord.backendPhase, BackendPlayerPhase.paused);
+        expect(backend.physicallyPlaying, isFalse);
+        expect(backend.volume, closeTo(0.0, 1e-6));
+        await coord.disposeAsync();
+      },
+    );
 
-        // Unmute -> plays dawn loop with 1200ms fade-in
-        await coord.setMuted(false);
-        expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
-        expect(
-          coord.activeBundlePath,
-          'assets/shared/ambient_mortal_dawn_loop.mp3',
-        );
-        expect(coord.currentVolume, closeTo(0.65, 1e-6));
-        expect(backend.log, contains('loop:true'));
-        expect(
-          backend.log,
-          contains('play:assets/shared/ambient_mortal_dawn_loop.mp3'),
-        );
-
-        // Re-syncing while already playing MUST NOT restart track
-        final int playCountBefore =
-            backend.log.where((String s) => s.startsWith('play:')).length;
-        await coord.syncPlayback();
-        expect(
-          backend.log.where((String s) => s.startsWith('play:')).length,
-          playCountBefore,
+    test(
+      '2. background during pending initial playAsset enforces highest priority (pausedByLifecycle, volume 0)',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend()
+              ..playStarted = Completer<void>()
+              ..playGate = Completer<void>();
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 10),
         );
 
-        // Switch Dawn -> Night: fades out, stops old track, plays night loop, fades in (zero overlap)
-        await coord.setTimeOfDay(TimeOfDayMode.night);
-        expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
-        expect(
-          coord.activeBundlePath,
-          'assets/shared/ambient_mortal_night_loop.mp3',
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
         );
-        final int stopIdx = backend.log.lastIndexOf('stop');
-        final int nightPlayIdx = backend.log.lastIndexOf(
-          'play:assets/shared/ambient_mortal_night_loop.mp3',
-        );
-        expect(stopIdx, greaterThanOrEqualTo(0));
-        expect(nightPlayIdx, greaterThan(stopIdx));
 
-        // Background pauses and foreground resumes cleanly
-        await coord.setAppForeground(false);
+        final Future<void> unmuteFuture = coord.setMuted(false);
+        await backend.playStarted!.future;
+
+        // App goes to background while playAsset is still loading.
+        final Future<void> bgFuture = coord.setAppForeground(false);
+        backend.playGate!.complete();
+        await Future.wait(<Future<void>>[unmuteFuture, bgFuture]);
+
+        expect(backend.maxConcurrentCalls, 1);
         expect(
           coord.ambientPlaybackState,
           MediaPlaybackState.pausedByLifecycle,
         );
-        await coord.setAppForeground(true);
-        expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
-        expect(coord.currentVolume, closeTo(0.65, 1e-6));
+        expect(backend.physicallyPlaying, isFalse);
+        expect(backend.volume, closeTo(0.0, 1e-6));
+        await coord.disposeAsync();
+      },
+    );
 
-        // Page hidden pauses and visible resumes cleanly
+    test(
+      '3. rapid dawn -> night -> dawn with non-zero fades settles cleanly on dawn at full volume without stale night play',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend()
+              ..artificialDelay = const Duration(milliseconds: 4);
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 15),
+        );
+
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+          muted: false,
+        );
+        expect(backend.loadedPath, 'assets/shared/ambient_mortal_dawn_loop.mp3');
+        expect(backend.volume, closeTo(0.65, 1e-6));
+
+        // Rapidly switch dawn -> night -> dawn mid-fadeout!
+        final Future<void> toNight = coord.setTimeOfDay(TimeOfDayMode.night);
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+        final Future<void> backToDawn = coord.setTimeOfDay(TimeOfDayMode.dawn);
+        await Future.wait(<Future<void>>[toNight, backToDawn]);
+
+        expect(backend.maxConcurrentCalls, 1);
+        expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
+        expect(backend.physicallyPlaying, isTrue);
+        expect(backend.loadedPath, 'assets/shared/ambient_mortal_dawn_loop.mp3');
+        expect(backend.volume, closeTo(0.65, 1e-6));
+        // Night track must never have been left active or played after returning to dawn
+        expect(
+          backend.log.where((String s) => s.contains('night_loop.mp3')),
+          isEmpty,
+        );
+        await coord.disposeAsync();
+      },
+    );
+
+    test(
+      '4. mute then rapid unmute mid-fade NEVER leaves half-volume or paused state',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend()
+              ..artificialDelay = const Duration(milliseconds: 4);
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 15),
+        );
+
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+          muted: false,
+        );
+        expect(backend.volume, closeTo(0.65, 1e-6));
+
+        // Trigger mute (starts non-zero fade-out), then immediately unmute mid-fade!
+        final Future<void> fMute = coord.setMuted(true);
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+        final Future<void> fUnmute = coord.setMuted(false);
+        await Future.wait(<Future<void>>[fMute, fUnmute]);
+
+        expect(backend.maxConcurrentCalls, 1);
+        expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
+        expect(backend.physicallyPlaying, isTrue);
+        expect(backend.physicallyPaused, isFalse);
+        expect(backend.volume, closeTo(0.65, 1e-6));
+        expect(coord.currentVolume, closeTo(0.65, 1e-6));
+        await coord.disposeAsync();
+      },
+    );
+
+    test(
+      '5. repeated syncPlayback & atomic applyIntent are idempotent (never restart playing track)',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend();
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 5),
+        );
+
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+          pageVisible: true,
+          muted: false,
+        );
+        final int playCountBefore =
+            backend.log.where((String s) => s.startsWith('play:')).length;
+
+        // Fire concurrent duplicate syncs & atomic intents (simulating rapid widget rebuilds)
+        await Future.wait(<Future<void>>[
+          coord.syncPlayback(),
+          coord.applyIntent(
+            allowDevDraftPreview: true,
+            timeOfDay: TimeOfDayMode.dawn,
+            pageVisible: true,
+            muted: false,
+          ),
+          coord.syncPlayback(),
+        ]);
+
+        expect(backend.maxConcurrentCalls, 1);
+        expect(
+          backend.log.where((String s) => s.startsWith('play:')).length,
+          playCountBefore,
+        );
+        expect(backend.volume, closeTo(0.65, 1e-6));
+        await coord.disposeAsync();
+      },
+    );
+
+    test(
+      '6. page hidden pauses cleanly with non-zero fade and visible restores full volume',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend();
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 10),
+        );
+
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.night,
+          muted: false,
+        );
+        expect(backend.loadedPath, 'assets/shared/ambient_mortal_night_loop.mp3');
+        expect(backend.volume, closeTo(0.65, 1e-6));
+
         await coord.setPageVisible(false);
         expect(
           coord.ambientPlaybackState,
           MediaPlaybackState.pausedByVisibility,
         );
+        expect(backend.physicallyPlaying, isFalse);
+        expect(backend.volume, closeTo(0.0, 1e-6));
+
         await coord.setPageVisible(true);
         expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
+        expect(backend.physicallyPlaying, isTrue);
+        expect(backend.volume, closeTo(0.65, 1e-6));
+        expect(backend.maxConcurrentCalls, 1);
+        await coord.disposeAsync();
+      },
+    );
 
-        // Dispose cleans up backend
-        coord.dispose();
+    test(
+      '7. backend error stops/mutes safely, clears loadedPath, and recovers cleanly on retry',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend()..shouldThrowOnPlay = true;
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 5),
+        );
+
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+          muted: false,
+        );
+        expect(coord.ambientPlaybackState, MediaPlaybackState.errorFallback);
+        expect(coord.lastError, isNotNull);
+        expect(coord.activeBundlePath, isNull);
+        expect(backend.physicallyPlaying, isFalse);
+        expect(backend.volume, closeTo(0.0, 1e-6));
+        expect(backend.log, contains('stop'));
+
+        // Clear fault and retry via syncPlayback -> must recover cleanly
+        backend.shouldThrowOnPlay = false;
+        await coord.syncPlayback();
+        expect(coord.ambientPlaybackState, MediaPlaybackState.playing);
+        expect(coord.lastError, isNull);
+        expect(backend.physicallyPlaying, isTrue);
+        expect(backend.loadedPath, 'assets/shared/ambient_mortal_dawn_loop.mp3');
+        expect(backend.volume, closeTo(0.65, 1e-6));
+        expect(backend.maxConcurrentCalls, 1);
+        await coord.disposeAsync();
+      },
+    );
+
+    test(
+      '8. dispose during in-flight playAsset drains sequentially without concurrent backend calls or uncaught exceptions',
+      () async {
+        final _ControllableDelayAudioBackend backend =
+            _ControllableDelayAudioBackend()
+              ..playStarted = Completer<void>()
+              ..playGate = Completer<void>();
+        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
+          assetRegistry: devRegistry,
+          backend: backend,
+          fadeStepInterval: const Duration(milliseconds: 10),
+        );
+
+        await coord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+        );
+        final Future<void> playFuture = coord.setMuted(false);
+        await backend.playStarted!.future;
+
+        // Dispose while playAsset is still suspended!
+        final Future<void> disposeFuture = coord.disposeAsync();
+        backend.playGate!.complete();
+        await Future.wait(<Future<void>>[playFuture, disposeFuture]);
+
+        expect(backend.maxConcurrentCalls, 1);
         expect(backend.disposed, isTrue);
+        expect(backend.physicallyPlaying, isFalse);
+        expect(backend.volume, closeTo(0.0, 1e-6));
+        expect(backend.log.last, 'dispose');
+        final int stopIdx = backend.log.lastIndexOf('stop');
+        final int disposeIdx = backend.log.lastIndexOf('dispose');
+        expect(stopIdx, greaterThanOrEqualTo(0));
+        expect(disposeIdx, greaterThan(stopIdx));
+      },
+    );
 
-        // Release build MUST strictly block both draft MP3 candidates
-        final _RecordingAudioBackend relBackend = _RecordingAudioBackend();
+    test(
+      '9. release build strictly blocks both draft MP3 candidates regardless of intent',
+      () async {
+        final _ControllableDelayAudioBackend relBackend =
+            _ControllableDelayAudioBackend();
         final AmbientAudioCoordinator relCoord = AmbientAudioCoordinator(
           assetRegistry: releaseRegistry,
           backend: relBackend,
-          fadeStepInterval: Duration.zero,
+          fadeStepInterval: const Duration(milliseconds: 10),
         );
-        await relCoord.setAllowDevDraftPreview(true);
-        await relCoord.setMuted(false);
+        await relCoord.applyIntent(
+          allowDevDraftPreview: true,
+          timeOfDay: TimeOfDayMode.dawn,
+          muted: false,
+        );
         expect(
           relCoord.ambientPlaybackState,
           MediaPlaybackState.unavailablePendingAsset,
         );
         expect(relBackend.log, isEmpty);
-        relCoord.dispose();
-      },
-    );
-
-    test(
-      'audio backend errors degrade cleanly to errorFallback without throwing',
-      () async {
-        final _RecordingAudioBackend failingBackend = _RecordingAudioBackend()
-          ..shouldThrowOnPlay = true;
-        final AmbientAudioCoordinator coord = AmbientAudioCoordinator(
-          assetRegistry: devRegistry,
-          backend: failingBackend,
-          fadeStepInterval: Duration.zero,
-        );
-        await coord.setAllowDevDraftPreview(true);
-        await coord.setMuted(false);
-        expect(coord.ambientPlaybackState, MediaPlaybackState.errorFallback);
-        expect(coord.lastError, isNotNull);
-        coord.dispose();
+        await relCoord.disposeAsync();
       },
     );
   });

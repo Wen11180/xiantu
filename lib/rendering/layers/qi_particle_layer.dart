@@ -126,7 +126,7 @@ class _CoveredSceneQiPainter extends CustomPainter {
     if (size.isEmpty || boundsRect.isEmpty) return;
 
     // Restrained night attenuation so motes read as soft misty qi, not fireflies.
-    final double nightFactor = isNight ? 0.72 : 1.0;
+    final double nightFactor = isNight ? 0.84 : 1.0;
 
     for (int i = 0; i < moteCount; i++) {
       final double seed = (i + 1) * 0.61803398875;
@@ -163,18 +163,18 @@ class _CoveredSceneQiPainter extends CustomPainter {
       if (alpha <= 0.005) continue;
 
       final Offset pos = Offset(x, y);
-      final double radius = 1.15 + (i % 3) * 0.45;
+      final double radius = 1.45 + (i % 3) * 0.55;
 
       // Soft low-alpha radial halo (no trails, no harsh sparkle).
       final Paint haloPaint = Paint()
         ..shader = RadialGradient(
           colors: <Color>[
-            XiantuColors.qiGold.withValues(alpha: alpha * 0.55),
+            XiantuColors.qiGold.withValues(alpha: (alpha * 0.72).clamp(0.0, 0.42)),
             Colors.transparent,
           ],
         ).createShader(Rect.fromCircle(center: pos, radius: radius * 3.0));
       final Paint corePaint = Paint()
-        ..color = XiantuColors.warmSilk.withValues(alpha: alpha * 0.85);
+        ..color = XiantuColors.warmSilk.withValues(alpha: (alpha * 0.95).clamp(0.0, 0.55));
 
       canvas.drawCircle(pos, radius * 3.0, haloPaint);
       canvas.drawCircle(pos, radius, corePaint);

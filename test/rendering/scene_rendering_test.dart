@@ -286,7 +286,7 @@ void main() {
       expect(backend.volume, 0.0);
 
       // Dispose releases player resources cleanly.
-      coordinator.dispose();
+      await coordinator.disposeAsync();
       expect(backend.stopCount, greaterThanOrEqualTo(1));
       expect(backend.disposed, isTrue);
     });

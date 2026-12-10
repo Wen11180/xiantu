@@ -38,6 +38,22 @@ jobs:
       - name: Verify AI art asset manifest and structured pubspec bundling (Dev CI mode)
         run: dart run tool/verify_assets.dart
 
+      - name: Verify formal release asset gate FAILS while assets remain draft/pending (explicit negative check)
+        run: |
+          set +e
+          OUTPUT=$(dart run tool/verify_assets.dart --release 2>&1)
+          EXIT_CODE=$?
+          set -e
+          echo "$OUTPUT"
+          if [ "$EXIT_CODE" -eq 0 ]; then
+            echo "ERROR: Formal release gate unexpectedly PASSED while assets are draft/pending!"
+            exit 1
+          fi
+          echo "$OUTPUT" | grep -q "mode            : RELEASE_GATE"
+          echo "$OUTPUT" | grep -q "release_ready   : false"
+          echo "$OUTPUT" | grep -q "Asset verification FAILED (18 issue(s)):"
+          echo "Release gate negative check PASSED (exit=$EXIT_CODE, 18 non-approved assets blocked)."
+
       - name: Run static analysis
         run: flutter analyze --no-fatal-infos
 
@@ -53,5 +69,5 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Build web release bundle (verification target)
+      - name: Build web release bundle (compilation verification only; NOT formal release approval)
         run: flutter build web --release

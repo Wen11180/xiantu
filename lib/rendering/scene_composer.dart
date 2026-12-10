@@ -524,6 +524,7 @@ class _SceneComposerState extends State<SceneComposer>
                   inhaleAmount: useCoveredMotionSpec ? breath.inhaleAmount : 0.0,
                   feedbackAlphaBoost: feedbackAlphaBoost,
                   intensityMultiplier: activeMultiplier,
+                  isNight: isNight,
                 ),
 
                 // Layer 6: Midground Cultivator Figure (anisotropic breath around ny=0.72)
@@ -570,6 +571,22 @@ class _SceneComposerState extends State<SceneComposer>
                     allowDevDraftPreview: allowDraft,
                     showDevAssetLabels: widget.settings.showDevAssetLabels,
                     showDraftWatermark: false,
+                  ),
+
+                // Layer 6b: Restrained Foreground Lower-Dantian Veil (ABOVE opaque back-view
+                // figure so 0/25/65/100% tiers & 1.8s pulse are legible; STRICTLY BELOW
+                // QiParticleLayer & fixed foreground overlay).
+                if (useCoveredMotionSpec && charResolved.shouldRenderAssetFile)
+                  DantianForegroundVeilLayer(
+                    key: const ValueKey<String>('scene_dantian_foreground_veil'),
+                    center: dantianCenter,
+                    coveredSceneWidth: coveredRect.width,
+                    cultivationProgress: clampedProgress,
+                    reducedMotion: effectiveReducedMotion,
+                    inhaleAmount: breath.inhaleAmount,
+                    feedbackEnvelope: feedbackEnvelope,
+                    intensityMultiplier: activeMultiplier,
+                    isNight: isNight,
                   ),
 
                 // Layer 7: Spiritual Qi Motes (STRICTLY BEFORE fixed foreground so

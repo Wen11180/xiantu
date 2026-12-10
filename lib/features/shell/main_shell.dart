@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/xiantu_colors.dart';
@@ -52,17 +54,19 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final bool hasModalOverlay = ctrl.activeBreakthroughOverlayRealm != null ||
         ctrl.isCorruptedStorageBlocked;
     final bool ambientVisible = (_currentTab == 0 || _currentTab == 1) && !hasModalOverlay;
-    _audioCoordinator.setAllowDevDraftPreview(
-      ctrl.settings.effectiveDevDraftPreview,
+    unawaited(
+      _audioCoordinator.applyIntent(
+        allowDevDraftPreview: ctrl.settings.effectiveDevDraftPreview,
+        timeOfDay: ctrl.settings.timeOfDay,
+        pageVisible: ambientVisible,
+        muted: ctrl.settings.audioMuted,
+      ),
     );
-    _audioCoordinator.setTimeOfDay(ctrl.settings.timeOfDay);
-    _audioCoordinator.setPageVisible(ambientVisible);
-    _audioCoordinator.setMuted(ctrl.settings.audioMuted);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _audioCoordinator.setAppForeground(state == AppLifecycleState.resumed);
+    unawaited(_audioCoordinator.applyIntent(appForeground: state == AppLifecycleState.resumed));
   }
 
   @override
