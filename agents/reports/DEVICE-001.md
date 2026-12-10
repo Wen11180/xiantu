@@ -87,7 +87,7 @@
 BUILD FAILED in 789ms
 ```
 
-日志：`logs/build_apk_nonascii_path_FAILED.log`（该日志中 `C:\Users\?\?\` 处的 `�` 是 Gradle 在 GBK 控制台下输出路径的**原生乱码**，属逐字保留的真实证据，不是文件损坏）。因此构建改在**内容完全一致的 ASCII 路径副本**（`D:\Tools\work\xiantu`）执行，仅对副本 `android/gradle.properties` 做本机适配（`kotlin.incremental=false`、下调 JVM 堆以适配 2.9 GB 可用内存）。**产品与测试源码与仓库零差异**（每次构建前由仓库 `lib/`、`test/`、`assets/`、`pubspec.*` 全量同步）。仓库本身**未**加入 `android.overridePathCheck=true`，以免掩盖他人的真实路径问题。CI 在 `ubuntu-22.04` 无此限制，`.github/workflows/ci.yml` 未修改。
+日志：`logs/build_apk_nonascii_path_FAILED.log`（该日志中路径部分出现 U+FFFD 替换符，是 Gradle 在 GBK 控制台下输出路径的**原生乱码**，属逐字保留的真实证据，不是文件损坏）。因此构建改在**内容完全一致的 ASCII 路径副本**（`D:\Tools\work\xiantu`）执行，仅对副本 `android/gradle.properties` 做本机适配（`kotlin.incremental=false`、下调 JVM 堆以适配 2.9 GB 可用内存）。**产品与测试源码与仓库零差异**（每次构建前由仓库 `lib/`、`test/`、`assets/`、`pubspec.*` 全量同步）。仓库本身**未**加入 `android.overridePathCheck=true`，以免掩盖他人的真实路径问题。CI 在 `ubuntu-22.04` 无此限制，`.github/workflows/ci.yml` 未修改。
 
 > 首次构建还遇到 Kotlin 增量缓存 `Could not close incremental caches ... caches-jvm` 失败（Windows 文件句柄 + 低内存所致），确认属本机环境问题后以 `kotlin.incremental=false` 规避，仅作用于副本，未进仓库。
 
@@ -396,6 +396,20 @@ Bad state: Missing required golden test font for "Songti SC": /usr/share/fonts/o
 
 证据：`logs/windows_golden_diff.log`（改动前）、`logs/windows_golden_diff_after_fix.log`（改动后）。
 
+### 8.4 CI 权威结论（Golden 以 CI 为准）
+
+GitHub Actions Run [48550518028](https://github.com/Wen11180/xiantu/actions/runs/48550518028)（job 149165964598，head 7ad26a7，ubuntu-22.04 + Flutter 3.50.2 + onts-noto-cjk）**12/12 步骤 success**：
+
+| CI 步骤 | 结果 |
+|:--|:--|
+| 7 · Dev 资产门禁 | **PASS**（Total 18 / approved 0 / draft 11 / pending 7 / release_ready false） |
+| 8 · 正式 release 门禁负向断言 | **PASS**：Release gate negative check PASSED (exit=1, 18 non-approved assets blocked). |
+| 9 · 静态分析 | **PASS**（33 issues found，与本地一致，均 info 级） |
+| 10 · 全量测试 + Golden | **PASS**：+65 ~3: All tests passed! —— **含 23 项 Golden 像素基准零差异通过** |
+| 12 · Web 编译验证 | **PASS**（Built build/web，非发布许可） |
+
+⇒ **Golden 基准在 CI 上零差异通过**，本次两处源码修复**未造成任何视觉回归**；本机 §8.2 的 3 项失败纯属 Windows 字体栈 / 主机 Skia 差异。CI 日志摘录：logs/ci_run_48550518028.log。
+
 ### 8.3 增量文件清单
 
 | 文件 | 性质 | 默认是否运行 |
@@ -424,7 +438,9 @@ Bad state: Missing required golden test font for "Songti SC": /usr/share/fonts/o
 | 分支 | `phase/m1-art-slice` |
 | 开工 HEAD | `7bf66cdd3d20283890f6f97938b6ddf181d9b546` |
 | 本次实现提交 | `af5ba1374fe058b7059f148f8ae464a8d5666d84` |
-| CI Run | **push 后由 Actions 触发，结果以 Actions 实际输出为准；本次未预填任何 Run ID** |
+| CI Run | `https://github.com/Wen11180/xiantu/actions/runs/48550518028`（Job `149165964598`，head `7ad26a7`） |
+| CI 结果 | **success**，12/12 步骤通过：Dev 资产门禁、**正式 release 门禁负向断言 `exit=1` 且 18 项阻断**、静态分析、全量测试「+65 ~3: All tests passed!」、Web 编译验证 |
+| CI 耗时 | 创建 `2026-12-10T12:54:39Z`，完成 `12:56:40Z`（约 2 min） |
 
 > 按 `agents/MASTER.md`，执行者只报告自身执行情况，不自行 accepted/approved。CI 未产生前不填链接。
 

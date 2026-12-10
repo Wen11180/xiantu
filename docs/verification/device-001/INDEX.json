@@ -1,7 +1,7 @@
 {
-    "generated_at_local":  "2026-12-10T20:37:58.2868156+08:00",
+    "generated_at_local":  "2026-12-10T21:05:42.4560515+08:00",
     "note":  "DEVICE-001 evidence index. logs/ = verbatim command output; data/ = probe-produced JSON/CSV.",
-    "count":  28,
+    "count":  29,
     "files":  [
                   {
                       "path":  "docs/verification/device-001/data/audio_seam_analysis.json",
@@ -72,6 +72,11 @@
                       "path":  "docs/verification/device-001/logs/cadence_test.log",
                       "bytes":  17550,
                       "sha256":  "791832b7c354b1e8214730b509fb55fcb2c3404c80828d6767130ab19d26c154"
+                  },
+                  {
+                      "path":  "docs/verification/device-001/logs/ci_run_48550518028.log",
+                      "bytes":  16641,
+                      "sha256":  "c3eb36b527cb46d547b1d147091fd725b847e34c12adda851d3ece8bccfd2d17"
                   },
                   {
                       "path":  "docs/verification/device-001/logs/device_001_probes_after_fix.log",
