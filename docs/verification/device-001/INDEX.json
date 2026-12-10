@@ -1,6 +1,8 @@
 {
-    "generated_at_local":  "2026-12-10T21:05:42.4560515+08:00",
-    "note":  "DEVICE-001 evidence index. logs/ = verbatim command output; data/ = probe-produced JSON/CSV.",
+    "schema":  "device-001-evidence-index",
+    "note":  "Hashes are computed over the exact bytes stored in git. docs/verification/** is marked -text in .gitattributes, so these values are reproducible on any checkout regardless of core.autocrlf.",
+    "generated_at_local":  "2026-12-10T21:34:58.7611714+08:00",
+    "algorithm":  "sha256",
     "count":  29,
     "files":  [
                   {

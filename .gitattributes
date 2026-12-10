@@ -1,0 +1,25 @@
+# Xiantu · line-ending policy
+
+# Source code keeps the repository's existing behaviour: normalise to LF in the
+# repository, check out with the platform line ending.
+* text=auto
+
+# DEVICE-001 verification evidence must be byte-identical everywhere.
+# These are machine-produced logs, probe JSON and CSVs whose SHA-256 values are
+# recorded in docs/verification/device-001/INDEX.json. Letting git rewrite their
+# line endings makes every recorded hash unverifiable on a fresh checkout
+# (observed: a `core.autocrlf=true` clone flipped 17 of 29 index entries).
+# `-text` marks them binary for git, so no EOL conversion or merge mangling.
+docs/verification/** -text
+
+# Binary media is never converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp3 binary
+*.mp4 binary
+*.ttc binary
+*.otf binary
+*.zip binary
+*.apk binary
