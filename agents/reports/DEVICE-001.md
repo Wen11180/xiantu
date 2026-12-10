@@ -423,7 +423,7 @@ Bad state: Missing required golden test font for "Songti SC": /usr/share/fonts/o
 |:--|:--|
 | 分支 | `phase/m1-art-slice` |
 | 开工 HEAD | `7bf66cdd3d20283890f6f97938b6ddf181d9b546` |
-| 本次实现提交 | `待回填（见紧随其后的 docs 回填提交）` |
+| 本次实现提交 | `af5ba1374fe058b7059f148f8ae464a8d5666d84` |
 | CI Run | **push 后由 Actions 触发，结果以 Actions 实际输出为准；本次未预填任何 Run ID** |
 
 > 按 `agents/MASTER.md`，执行者只报告自身执行情况，不自行 accepted/approved。CI 未产生前不填链接。
