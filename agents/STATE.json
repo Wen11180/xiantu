@@ -10,9 +10,13 @@
     {
       "id": "DOJO-001",
       "owner": "仙途道场开发GPT",
-      "status": "assigned",
+      "status": "changes_requested",
       "spec": "agents/tasks/DOJO-001.md",
-      "delivery_branch": "art/dojo-001"
+      "delivery_branch": "art/dojo-001",
+      "delivery_sha": "68c265a59748bf5fcf04cfb99935ff8f8b496e1c",
+      "review": "agents/reviews/DOJO-001-review-01.md",
+      "recommendation": "visual direction pass; draft integration conditional on user authorization; formal asset approval withheld",
+      "followup": "agents/tasks/DOJO-001-R1.md"
     },
     {
       "id": "CODEX-001",
@@ -26,7 +30,14 @@
       "id": "MOTION",
       "owner": "动效与音频Agent",
       "status": "blocked",
-      "reason": "等待凡人静态合成验收"
+      "reason": "等待 DOJO-001 静态运行合成及用户签批；仅允许准备技术方案，不锁定素材"
+    },
+    {
+      "id": "CODEX-002",
+      "owner": "Codex",
+      "status": "blocked",
+      "spec": "agents/tasks/CODEX-002.md",
+      "reason": "等待用户授权开发预览集成（不等同正式资产审批）"
     }
   ],
   "trigger": "manual by user; repository is shared task board, not automatic execution",
