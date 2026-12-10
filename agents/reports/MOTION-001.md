@@ -9,7 +9,7 @@
 - 任务固定美术基线：`c863d31a07482fd79f5c9ae0ccb22eec7669c752`
 - 本地交付分支：`art/motion-001`
 - 实现提交：`8c13175b8bfde4ec6301810c26664148ed57c4b2`
-- 推送状态：用户已授权先推送文本文件至独立分支 `art/motion-001`；MP3/FLAC/PNG/WebP 二进制候选尚未进入远端分支，须后补并核对 SHA256。不合并集成分支或 `main`。
+- 推送状态：文本与 MP3/FLAC/PNG/WebP 二进制候选均已推送至独立分支 `art/motion-001`；不合并集成分支或 `main`。
 - 变更范围：仅新增 `art/drafts/motion-001/` 与本报告；未修改 `lib/`、`pubspec.yaml`、正式 `assets/manifest.json`、现有美术、状态板或 `main`。
 
 冲突说明：初始任务书称等待 DOJO-001 验收，但仓库 `agents/STATE.json`、`agents/MOTION.md` 与 `agents/tasks/MOTION-001.md` 已更新为 DOJO-001-R1/CODEX-002-R2 开发预览验收、MOTION-001 草稿生产 assigned。本报告以仓库较新状态为准；正式资产仍为 draft，发布门禁未通过。

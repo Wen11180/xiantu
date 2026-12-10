@@ -3,13 +3,13 @@
   "task_id": "MOTION-001",
   "status": "draft",
   "branch": "art/motion-001",
-  "pushed": "text_snapshot_only; binary assets pending later upload to art/motion-001",
+  "pushed": "complete_on_art/motion-001",
   "baselines": {
     "integration_read_sha": "d41d91258b6e971a2eec5954ce3267f313a23f08",
     "engineering_sha": "76cf8e88df3b0a4cada64afd88d9d5740a2549aa",
     "art_sha": "c863d31a07482fd79f5c9ae0ccb22eec7669c752"
   },
-  "note": "Text snapshot only on remote art/motion-001: MP3/FLAC/PNG/WebP binary candidates listed here are not yet present on the remote branch and must be added later with matching SHA256. draft_manifest.json itself and agents/reports/MOTION-001.md are excluded from file hashes to avoid self-reference. No entry is approved.",
+  "note": "Text and binary draft candidates are present on remote art/motion-001. draft_manifest.json itself and agents/reports/MOTION-001.md are excluded from file hashes to avoid self-reference. No entry is approved.",
   "files": [
     {
       "path": "art/drafts/motion-001/motion_spec.md",
