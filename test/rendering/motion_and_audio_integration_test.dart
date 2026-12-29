@@ -15,6 +15,8 @@ import 'package:xiantu/rendering/motion_curves.dart';
 import 'package:xiantu/rendering/scene_composer.dart';
 import 'package:xiantu/rendering/throttled_frame_driver.dart';
 
+import 'device_001_cadence.dart';
+
 /// Controllable-delay fake audio backend that tracks physical player state and
 /// enforces strict single-flight serialization (concurrency <= 1).
 class _ControllableDelayAudioBackend implements AmbientAudioBackend {
@@ -267,56 +269,36 @@ void main() {
       },
     );
 
-    // DEVICE-001 regression: the low-power gate used to reject any tick whose
-    // delta from the last *accepted* tick was below 33.33ms, which quantises the
-    // cadence to whole vsync ticks. At 16ms ticks that needed 3 ticks (48ms) per
-    // frame => 20.83fps, a 31% shortfall versus the documented 30fps budget that
-    // reads as stutter. The accumulator must hit the target on average.
-    testWidgets(
-      'DEVICE-001 low-power cadence converges to the 30fps budget on a 60Hz tick stream',
-      (WidgetTester tester) async {
-        Future<int> measure(bool lowPower) async {
-          late ThrottledFrameDriver d;
-          await tester.pumpWidget(
-            _CadenceHarness(
-              key: ValueKey<bool>(lowPower),
-              lowPower: lowPower,
-              onCreated: (ThrottledFrameDriver created) => d = created,
-            ),
+    // Preserve the original 187 x 16 ms regression alongside exact refresh
+    // rates. A fixed 16 ms interval represents 62.5 Hz.
+    for (final (hz, ticks, duration) in [
+      (62.5, 187, const Duration(milliseconds: 2992)),
+      for (final hz in [60, 90, 120])
+        (hz.toDouble(), hz * 3, const Duration(seconds: 3)),
+    ]) {
+      testWidgets(
+        'DEVICE-001 low-power driver targets 30 updates/s at $hz Hz',
+        (WidgetTester tester) async {
+          final normal = await countCadenceFrames(
+            tester,
+            ticks: ticks,
+            window: duration,
+            lowPower: false,
           );
-          // 187 ticks of 16ms = 2.992s. 30fps over that window = ~89 frames.
-          for (int i = 0; i < 187; i++) {
-            await tester.pump(const Duration(milliseconds: 16));
-          }
-          return d.emittedFrames;
-        }
-
-        final int normal = await measure(false);
-        final int lowPower = await measure(true);
-
-        final double normalFps = normal / 2.992;
-        final double lowPowerFps = lowPower / 2.992;
-
-        // ignore: avoid_print
-        print('DEVICE-001 cadence: normal=${normalFps.toStringAsFixed(2)}fps '
-            '($normal frames), low-power=${lowPowerFps.toStringAsFixed(2)}fps '
-            '($lowPower frames) over 2.992s');
-
-        // Normal mode must track the 60Hz stream.
-        expect(normalFps, greaterThan(55.0));
-        // Low-power must land on the 30fps budget, not on a quantised subset.
-        expect(lowPowerFps, greaterThan(28.5));
-        expect(lowPowerFps, lessThan(31.5));
-        // And it must still be a genuine halving, not a passthrough.
-        expect(lowPower, lessThan(normal * 0.6));
-        // Cadence must never exceed one frame per tick.
-        expect(lowPower, lessThanOrEqualTo(187));
-
-        // The harness widgets own their driver lifecycle; replacing the tree
-        // disposes them. Do not dispose them here as well.
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
+          final lowPower = await countCadenceFrames(
+            tester,
+            ticks: ticks,
+            window: duration,
+            lowPower: true,
+          );
+          expect(normal, ticks);
+          expect(
+            lowPower,
+            (30 * duration.inMicroseconds) ~/ Duration.microsecondsPerSecond,
+          );
+        },
+      );
+    }
   });
 
   group('CODEX-003-R1 SceneComposer live motion, Dantian veil, occlusion & cache audit', () {
@@ -1022,46 +1004,4 @@ void main() {
       },
     );
   });
-}
-
-/// Hosts a real [ThrottledFrameDriver] so cadence can be counted per mode.
-class _CadenceHarness extends StatefulWidget {
-  const _CadenceHarness({
-    super.key,
-    required this.lowPower,
-    required this.onCreated,
-  });
-
-  final bool lowPower;
-  final ValueChanged<ThrottledFrameDriver> onCreated;
-
-  @override
-  State<_CadenceHarness> createState() => _CadenceHarnessState();
-}
-
-class _CadenceHarnessState extends State<_CadenceHarness>
-    with SingleTickerProviderStateMixin {
-  late final ThrottledFrameDriver _driver;
-
-  @override
-  void initState() {
-    super.initState();
-    _driver = ThrottledFrameDriver(vsync: this);
-    widget.onCreated(_driver);
-    _driver.updateConfig(shouldRun: true, lowPowerMode: widget.lowPower);
-  }
-
-  @override
-  void dispose() {
-    _driver.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _driver,
-      builder: (BuildContext context, Widget? child) => const SizedBox.shrink(),
-    );
-  }
 }

@@ -57,6 +57,9 @@ jobs:
       - name: Run static analysis
         run: flutter analyze --no-fatal-infos
 
+      - name: Test Android memory collector with offline fixtures
+        run: dart tool/device_001/self_test.dart
+
       - name: Run unit, transactional, media, asset gate, rendering, widget & golden tests
         run: flutter test --reporter expanded
 

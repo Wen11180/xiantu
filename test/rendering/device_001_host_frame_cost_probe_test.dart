@@ -1,30 +1,8 @@
 // DEVICE-001 · host frame-cost probe (opt-in).
 //
-// WHY THIS FILE EXISTS
-// --------------------
-// The physical-device frame-time matrix required by `agents/tasks/DEVICE-001.md`
-// §3 (real device, 60fps normal / 30fps low power, UI & raster p50/p95/p99, jank
-// ratio) CANNOT be produced on this host: no Android/iOS device is attached and
-// the Android emulator cannot start (no hypervisor). Those items are recorded as
-// `not_run` in `agents/reports/DEVICE-001.md`.
-//
-// What this probe honestly measures instead, inside `flutter_tester`:
-//   1. `frame_build_paint_ms` — wall-clock cost of one full engine frame
-//      (build + layout + paint + layer-tree update) for four scene states.
-//   2. `raster_to_image_ms`  — wall-clock cost of forcing Skia to actually
-//      rasterise the scene's layer tree into a 390x844 image (software Skia on
-//      the host CPU), which is the closest host analogue of the raster thread.
-//   3. `throttle_cadence`    — how many frames `ThrottledFrameDriver` really
-//      emits under a fixed 60Hz vsync stream, normal vs low-power, proving the
-//      ~30fps behaviour is deliberate throttling and not dropped frames.
-//
-// NON-CLAIMS (also written into the emitted JSON):
-//   * `flutter_tester` rasterises in software on the host CPU. These numbers are
-//     NOT device GPU frame times, NOT display refresh cadence, and NOT a
-//     60fps/30fps verdict for any phone.
-//   * they are only valid for comparing scene modes against each other on this
-//     host with this Flutter version.
-//
+// Host-only wall-clock costs for four scene states (pump and software
+// rasterisation) plus driver notifications over a simulated two seconds.
+// Phone UI/raster times and presented frames require a device profile trace.
 // Usage:
 //   $env:XIANTU_DEVICE001_FRAME_PROBE='1'
 //   flutter test test/rendering/device_001_host_frame_cost_probe_test.dart
@@ -41,12 +19,14 @@ import 'package:xiantu/core/theme/xiantu_theme.dart';
 import 'package:xiantu/domain/models/cultivator.dart';
 import 'package:xiantu/domain/models/realm.dart';
 import 'package:xiantu/rendering/scene_composer.dart';
-import 'package:xiantu/rendering/throttled_frame_driver.dart';
+
+import 'device_001_cadence.dart';
 
 const Size _kViewport = Size(390, 844);
-const String _kEvidenceDir = 'docs/verification/device-001/data';
-const int _kWarmFrames = 20;
-const int _kMeasuredFrames = 120;
+const String _kEvidenceDir = 'build/device-001/frames';
+const int _kWarmPumps = 20;
+const int _kMeasuredPumps = 120;
+const _pumpInterval = Duration(milliseconds: 16);
 const int _kRasterSamples = 5;
 
 final bool _kProbeEnabled =
@@ -79,7 +59,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'DEVICE-001 host probe: frame build/paint cost, software raster cost, low-power throttle cadence',
+    'DEVICE-001 host probe: pump cost, software raster cost, low-power cadence',
     (WidgetTester tester) async {
       final ArtAssetRegistry registry =
           await ArtAssetRegistry.loadFromBundle(isReleaseBuild: false);
@@ -160,18 +140,17 @@ void main() {
         });
         await tester.pump();
 
-        // Warm-up frames (shader warm-up, first paint of every layer).
-        for (int i = 0; i < _kWarmFrames; i++) {
-          await tester.pump(const Duration(milliseconds: 16));
+        for (int i = 0; i < _kWarmPumps; i++) {
+          await tester.pump(_pumpInterval);
         }
 
-        // 1) Frame build + layout + paint wall-clock, measured around the pump.
-        final List<double> frameMs = <double>[];
-        for (int i = 0; i < _kMeasuredFrames; i++) {
+        // A pump can advance only the test clock when no frame is scheduled.
+        final List<double> pumpMs = <double>[];
+        for (int i = 0; i < _kMeasuredPumps; i++) {
           final Stopwatch sw = Stopwatch()..start();
-          await tester.pump(const Duration(milliseconds: 16));
+          await tester.pump(_pumpInterval);
           sw.stop();
-          frameMs.add(sw.elapsedMicroseconds / 1000.0);
+          pumpMs.add(sw.elapsedMicroseconds / 1000.0);
         }
 
         // 2) Software raster: force Skia to render the real layer tree.
@@ -195,7 +174,7 @@ void main() {
           'gender': gender.name,
           'low_power_mode': lowPower,
           'reduced_motion': reducedMotion,
-          'frame_build_paint': _stats('frame_build_paint', frameMs),
+          'pump': _stats('pump', pumpMs),
           'raster_to_image': _stats('raster_to_image', rasterMs),
         };
       }
@@ -211,49 +190,46 @@ void main() {
             CultivatorGender.female, false, true),
       ];
 
-      // 3) Throttle cadence: frames the driver ACTUALLY emits per 60Hz tick.
-      final Map<String, Object?> cadence = <String, Object?>{};
-      for (final bool lowPower in <bool>[false, true]) {
-        late ThrottledFrameDriver driver;
-        await tester.pumpWidget(
-          MaterialApp(
-            home: _DriverHost(
-              lowPower: lowPower,
-              onCreated: (ThrottledFrameDriver d) => driver = d,
-            ),
-          ),
+      // Count driver notifications with an exact 60 Hz input.
+      await tester.pumpWidget(const SizedBox.shrink());
+      const window = Duration(seconds: 2);
+      final ticks = 60 * window.inSeconds;
+      final cadence = <String, Object?>{};
+      for (final lowPower in [false, true]) {
+        final emitted = await countCadenceFrames(
+          tester,
+          ticks: ticks,
+          window: window,
+          lowPower: lowPower,
         );
-        const int ticks = 120; // 120 x 16.67ms = 2.0s of vsync stream
-        for (int i = 0; i < ticks; i++) {
-          await tester.pump(const Duration(milliseconds: 16));
-        }
+        expect(emitted, lowPower ? 60 : 120);
         cadence[lowPower ? 'low_power' : 'normal'] = <String, Object?>{
           'vsync_ticks': ticks,
-          'emitted_frames': driver.emittedFrames,
-          'emitted_fps_over_2s': double.parse(
-              (driver.emittedFrames / (ticks * 16 / 1000.0)).toStringAsFixed(2)),
+          'window_us': window.inMicroseconds,
+          'notifications': emitted,
+          'notifications_per_second': emitted / window.inSeconds,
           'throttle_gate':
               lowPower ? 'lowPowerFrameInterval=33333us' : 'unthrottled',
         };
-        await tester.pumpWidget(const SizedBox.shrink());
       }
 
       final Map<String, Object?> payload = <String, Object?>{
-        'probe': 'DEVICE-001 host frame cost + throttle cadence',
+        'probe': 'DEVICE-001 host pump cost + throttle cadence',
         'generated_at_local': DateTime.now().toIso8601String(),
-        'host':
-            'Windows 10 22H2 x64, Intel i5-14400F, flutter_tester (software Skia)',
+        'host': Platform.operatingSystem,
+        'dart_version': Platform.version,
+        'pump_interval_us': _pumpInterval.inMicroseconds,
         'scope_warning':
-            'HOST-ONLY. flutter_tester rasterises in software on the host CPU. '
-                'These are NOT physical-device GPU frame times, NOT display '
-                'refresh cadence, and NOT a 60fps/30fps device verdict.',
+            'Pump timings include idle ticks. Raster samples measure toImage. '
+                'Cadence counts listeners on a separate simulated 60 Hz clock. '
+                'Physical-device frame rate and GPU timing remain unmeasured.',
         'viewport_logical': <String, double>{
           'width': _kViewport.width,
           'height': _kViewport.height,
         },
         'device_pixel_ratio': 1.0,
-        'warm_frames_discarded': _kWarmFrames,
-        'measured_frames': _kMeasuredFrames,
+        'warm_pumps_discarded': _kWarmPumps,
+        'measured_pumps': _kMeasuredPumps,
         'raster_samples': _kRasterSamples,
         'states': states,
         'throttle_cadence': cadence,
@@ -267,12 +243,11 @@ void main() {
       // ignore: avoid_print
       print('DEVICE-001 host frame probe written to $_kEvidenceDir');
       for (final Map<String, Object?> s in states) {
-        final Map<String, Object?> f =
-            s['frame_build_paint']! as Map<String, Object?>;
+        final Map<String, Object?> f = s['pump']! as Map<String, Object?>;
         final Map<String, Object?> r =
             s['raster_to_image']! as Map<String, Object?>;
         // ignore: avoid_print
-        print('  ${s['state']}: frame p50=${f['p50_ms']}ms p95=${f['p95_ms']}ms '
+        print('  ${s['state']}: pump p50=${f['p50_ms']}ms p95=${f['p95_ms']}ms '
             'p99=${f['p99_ms']}ms | raster p50=${r['p50_ms']}ms '
             'p95=${r['p95_ms']}ms max=${r['max_ms']}ms');
       }
@@ -280,63 +255,14 @@ void main() {
       print('  throttle cadence: $cadence');
 
       expect(states.length, 4);
-      expect(
-        states.every((Map<String, Object?> s) =>
-            ((s['frame_build_paint']! as Map<String, Object?>)['samples']! as int) ==
-                _kMeasuredFrames),
-        isTrue,
-      );
-      // Low power must emit strictly fewer frames than normal under an
-      // identical vsync stream: this is the 30fps throttle, verified.
-      final int normalFrames =
-          (cadence['normal']! as Map<String, Object?>)['emitted_frames']! as int;
-      final int lowPowerFrames = (cadence['low_power']! as Map<String, Object?>)[
-          'emitted_frames']! as int;
-      expect(lowPowerFrames, lessThan(normalFrames));
+      for (final state in states) {
+        final pump = state['pump']! as Map<String, Object?>;
+        final raster = state['raster_to_image']! as Map<String, Object?>;
+        expect(pump['samples'], _kMeasuredPumps);
+        expect(raster['samples'], _kRasterSamples);
+      }
     },
     skip: !_kProbeEnabled,
     timeout: const Timeout(Duration(minutes: 10)),
   );
-}
-
-/// Hosts a real [ThrottledFrameDriver] so the probe can count emitted frames.
-class _DriverHost extends StatefulWidget {
-  const _DriverHost({
-    required this.lowPower,
-    required this.onCreated,
-  });
-
-  final bool lowPower;
-  final ValueChanged<ThrottledFrameDriver> onCreated;
-
-  @override
-  State<_DriverHost> createState() => _DriverHostState();
-}
-
-class _DriverHostState extends State<_DriverHost>
-    with SingleTickerProviderStateMixin {
-  late final ThrottledFrameDriver _driver;
-
-  @override
-  void initState() {
-    super.initState();
-    _driver = ThrottledFrameDriver(vsync: this);
-    widget.onCreated(_driver);
-    _driver.updateConfig(shouldRun: true, lowPowerMode: widget.lowPower);
-  }
-
-  @override
-  void dispose() {
-    _driver.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _driver,
-      builder: (BuildContext context, Widget? child) =>
-          SizedBox.shrink(key: ValueKey<String>('tick')),
-    );
-  }
 }
