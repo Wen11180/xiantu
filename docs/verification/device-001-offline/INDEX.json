@@ -1,0 +1,41 @@
+{
+  "schema": "device-001-offline-v1",
+  "date": "2026-12-29",
+  "baseline_sha": "25339f8bb8932f33683d3b513b794b7d80ec08d6",
+  "implementation_sha": "ebd03289d0e27142ec35ce669a06699a81074c00",
+  "scope": "Host-only Flutter 3.50.2 tests. Independent cache runs use the same sources and count switch requests. Device and GPU measurement remain blocked.",
+  "runs": {
+    "cache": "B session, 80 requests, 2197 samples",
+    "cache-review": "Independent review, 80 requests, 2175 samples",
+    "cadence": "Independent review, 16 ms pump costs and separate two-second 60 Hz simulation"
+  },
+  "algorithm": "sha256",
+  "count": 5,
+  "files": [
+    {
+      "path": "docs/verification/device-001-offline/cache-review/switch_peak_imagecache.csv",
+      "bytes": 1217766,
+      "sha256": "108d426ef9cef187896807fe3dc76914d5ee51155daba1a96bba98a476d5e830"
+    },
+    {
+      "path": "docs/verification/device-001-offline/cache-review/switch_peak_imagecache.json",
+      "bytes": 70300,
+      "sha256": "9a75393e5fdec2e9924648a433b314d7206ed70d9ece2b507f2ff8c29271f0c0"
+    },
+    {
+      "path": "docs/verification/device-001-offline/cache/switch_peak_imagecache.csv",
+      "bytes": 1230329,
+      "sha256": "624f554e8aed0868c0f7b05e75a686174385d7f08001a729429ee106c0300697"
+    },
+    {
+      "path": "docs/verification/device-001-offline/cache/switch_peak_imagecache.json",
+      "bytes": 70303,
+      "sha256": "607296d70d9dd016a9ab34db1c76c453b085f1260872aa0f0022a6a7ee0a8cc4"
+    },
+    {
+      "path": "docs/verification/device-001-offline/cadence/host_frame_cost.json",
+      "bytes": 3446,
+      "sha256": "be0226ec0cb3e4a5fbeab63c9361695da34be5b4d037ace23a309804ce1789c3"
+    }
+  ]
+}

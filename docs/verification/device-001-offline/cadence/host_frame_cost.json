@@ -1,0 +1,134 @@
+{
+  "probe": "DEVICE-001 host pump cost + throttle cadence",
+  "generated_at_local": "2026-12-29T16:17:50.610630",
+  "host": "windows",
+  "dart_version": "3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on \"windows_x64\"",
+  "pump_interval_us": 16000,
+  "scope_warning": "Pump timings include idle ticks. Raster samples measure toImage. Cadence counts listeners on a separate simulated 60 Hz clock. Physical-device frame rate and GPU timing remain unmeasured.",
+  "viewport_logical": {
+    "width": 390.0,
+    "height": 844.0
+  },
+  "device_pixel_ratio": 1.0,
+  "warm_pumps_discarded": 20,
+  "measured_pumps": 120,
+  "raster_samples": 5,
+  "states": [
+    {
+      "state": "dawn_male_normal",
+      "time_of_day": "dawn",
+      "gender": "male",
+      "low_power_mode": false,
+      "reduced_motion": false,
+      "pump": {
+        "label": "pump",
+        "samples": 120,
+        "mean_ms": 9.5251,
+        "p50_ms": 8.844,
+        "p95_ms": 15.136,
+        "p99_ms": 21.152,
+        "max_ms": 24.473
+      },
+      "raster_to_image": {
+        "label": "raster_to_image",
+        "samples": 5,
+        "mean_ms": 45.0578,
+        "p50_ms": 37.984,
+        "p95_ms": 72.116,
+        "p99_ms": 72.116,
+        "max_ms": 72.116
+      }
+    },
+    {
+      "state": "night_female_normal",
+      "time_of_day": "night",
+      "gender": "female",
+      "low_power_mode": false,
+      "reduced_motion": false,
+      "pump": {
+        "label": "pump",
+        "samples": 120,
+        "mean_ms": 7.7423,
+        "p50_ms": 6.823,
+        "p95_ms": 13.15,
+        "p99_ms": 14.862,
+        "max_ms": 15.613
+      },
+      "raster_to_image": {
+        "label": "raster_to_image",
+        "samples": 5,
+        "mean_ms": 39.783,
+        "p50_ms": 37.909,
+        "p95_ms": 48.844,
+        "p99_ms": 48.844,
+        "max_ms": 48.844
+      }
+    },
+    {
+      "state": "night_female_lowpower",
+      "time_of_day": "night",
+      "gender": "female",
+      "low_power_mode": true,
+      "reduced_motion": false,
+      "pump": {
+        "label": "pump",
+        "samples": 120,
+        "mean_ms": 2.4849,
+        "p50_ms": 1.378,
+        "p95_ms": 6.146,
+        "p99_ms": 7.876,
+        "max_ms": 8.965
+      },
+      "raster_to_image": {
+        "label": "raster_to_image",
+        "samples": 5,
+        "mean_ms": 34.6306,
+        "p50_ms": 34.265,
+        "p95_ms": 38.394,
+        "p99_ms": 38.394,
+        "max_ms": 38.394
+      }
+    },
+    {
+      "state": "night_female_reduced_motion",
+      "time_of_day": "night",
+      "gender": "female",
+      "low_power_mode": false,
+      "reduced_motion": true,
+      "pump": {
+        "label": "pump",
+        "samples": 120,
+        "mean_ms": 0.0534,
+        "p50_ms": 0.044,
+        "p95_ms": 0.087,
+        "p99_ms": 0.134,
+        "max_ms": 0.284
+      },
+      "raster_to_image": {
+        "label": "raster_to_image",
+        "samples": 5,
+        "mean_ms": 49.065,
+        "p50_ms": 41.199,
+        "p95_ms": 66.078,
+        "p99_ms": 66.078,
+        "max_ms": 66.078
+      }
+    }
+  ],
+  "throttle_cadence": {
+    "normal": {
+      "vsync_ticks": 120,
+      "window_us": 2000000,
+      "notifications": 120,
+      "notifications_per_second": 60.0,
+      "throttle_gate": "unthrottled"
+    },
+    "low_power": {
+      "vsync_ticks": 120,
+      "window_us": 2000000,
+      "notifications": 60,
+      "notifications_per_second": 30.0,
+      "throttle_gate": "lowPowerFrameInterval=33333us"
+    }
+  }
+}

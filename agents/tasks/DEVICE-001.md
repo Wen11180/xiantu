@@ -1,5 +1,9 @@
 # DEVICE-001 · M1 移动端真机验证、性能收敛与环境音频实际播放
-状态：assigned。负责人：Codex（工程与测试）；项目负责人协助真机操作、主观试听；总控独立审查。授权日期：2026-12-10。仍属 M1.4 验收后的 M1 真机验证，不是 M2。仅开发预览，禁止正式发布、合并 main，资产保持 draft/pending。
+
+状态为 `blocked`。2026-12-29 已完成[离线补证](DEVICE-001-offline.md)与[总控复核](../reviews/DEVICE-001-review-01.md)，待负责人授权连接设备并完成实测、试听和签批。
+
+负责人为 Codex（工程与测试），项目负责人协助真机操作、主观试听，总控独立审查。授权日期为 2026-12-10。仍属 M1.4 验收后的 M1 真机验证。仅开发预览，禁止正式发布、合并 main 或进入 M2，资产保持 draft/pending。
+
 ## 1. 基线与范围
 固定已验收工程 b9254c02e7226298c0ac2b4e688d113751deb11d，交付 e6ffd7ce2b0b3af5538732b5353c68b55a463bc5；R1 美术 c863d31a07482fd79f5c9ae0ccb22eec7669c752；MOTION-001 04fec097551cc5f46aa818e73197ca0cadf99c81。实际开工以 phase/m1-art-slice 最新 HEAD 为准，记录 SHA。先读 AGENTS.md、agents/MASTER.md、agents/STATE.json、agents/reviews/M1.4-owner-approval.md、agents/reviews/CODEX-003-R1-review-01.md、agents/tasks/CODEX-003.md、agents/tasks/CODEX-003-R1.md、agents/reports/CODEX-003-R1.md、产品/美术/集成契约、assets/manifest.json 与实际实现。仅允许为测试、性能及音频可靠性做最小工程修改；禁止改产品规则、重画原画、生产延期资产、实现真实传感器或新境界。
 ## 2. P0 设备与构建可行性

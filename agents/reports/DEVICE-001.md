@@ -1,5 +1,7 @@
 # DEVICE-001 · M1 移动端真机验证、性能收敛与环境音频实际播放验证
 
+> **2026-12-29 总控勘误**　原文保留供追溯。第 0、4、5、8 节涉及的缓存峰值、在途图片和模拟刷新率结论以[独立复核](../reviews/DEVICE-001-review-01.md)为准。旧表 400 行中有 159 行存在加载中的图片。32,870,400 B 仅为 Flutter 缓存采样最大值，36 MB 纹理驻留预算仍待真机验证。固定 16 ms 对应 62.5 Hz。
+
 > 状态：**submitted（待总控独立复验）**。执行者：Codex。本报告不自行标记 accepted / approved。
 > 固定已验收工程 `b9254c02e7226298c0ac2b4e688d113751deb11d`；开发分支 `phase/m1-art-slice`；开工 HEAD `7bf66cdd3d20283890f6f97938b6ddf181d9b546`。
 > 授权依据：`agents/reviews/M1.4-owner-approval.md`、`agents/tasks/DEVICE-001.md`。
